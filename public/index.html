@@ -339,9 +339,6 @@
           </h2>
           <div class="flex items-center gap-2.5 text-xs">
             <span id="homeDateLabel" class="inline-flex items-center gap-1.5 text-slate-500 font-medium"></span>
-            <button onclick="replayIntroLoader()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-slate-700 font-semibold shadow-sm transition">
-              <i data-lucide="play-circle" class="w-3.5 h-3.5 text-[#0D7A5F]"></i> Xem intro
-            </button>
           </div>
         </div>
 
@@ -510,6 +507,22 @@
             </div>
             <div id="mistakeBankList" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto text-xs"></div>
           </div>
+        </div>
+
+        <!-- 3-Tier English Pathway (Basic -> Advanced -> Mastery) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-[#0D7A5F]"></i> Lộ trình Học Tiếng Anh 3 Cấp độ</h3>
+              <p class="text-xs text-slate-500">Chọn cấp độ phù hợp để luyện tập đúng trọng tâm từ Cơ bản → Nâng cao → Cao cấp</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="selectTierPath('basic')" class="tier-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0D7A5F] text-white" data-tier="basic">Cơ bản (A1–A2)</button>
+              <button onclick="selectTierPath('intermediate')" class="tier-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tier="intermediate">Nâng cao (B1–B2)</button>
+              <button onclick="selectTierPath('advanced')" class="tier-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tier="advanced">Cao cấp (C1–C2)</button>
+            </div>
+          </div>
+          <div id="tierPathwayBody" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
         </div>
       </section>
 
@@ -725,6 +738,22 @@
           </div>
           <div id="listenCompBody" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
         </div>
+
+        <!-- Situational Dialogue & AI Roleplay Lab (3 Levels) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="messages-square" class="w-4 h-4 text-[#0D7A5F]"></i> Hội thoại Thực tế &amp; Roleplay (Cơ bản → Cao cấp)</h3>
+              <p class="text-xs text-slate-500">Nghe đối tác AI nói và chọn câu phản hồi tự nhiên nhất theo tình huống thực tế</p>
+            </div>
+            <select id="roleplaySelect" onchange="renderRoleplay()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+              <option value="basic">Cơ bản (A1–A2): Đặt đồ uống tại quán</option>
+              <option value="intermediate">Nâng cao (B1–B2): Phỏng vấn xin việc</option>
+              <option value="advanced">Cao cấp (C1–C2): Đàm phán hợp tác</option>
+            </select>
+          </div>
+          <div id="roleplayBody" class="space-y-3 text-xs sm:text-sm"></div>
+        </div>
       </section>
 
       <!-- TAB 4: GRAMMAR, IDIOMS, IRREGULAR VERBS, ROOTS & ANALYZER -->
@@ -812,6 +841,22 @@
             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i> Cặp Từ Dễ Nhầm Lẫn (Commonly Confused)</h3>
             <div id="confusedWordsGrid" class="space-y-2 text-xs"></div>
           </div>
+        </div>
+
+        <!-- Sentence Transformer (3 Levels) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="wand-2" class="w-4 h-4 text-[#0D7A5F]"></i> Luyện Biến Đổi &amp; Viết Lại Câu (3 Cấp độ)</h3>
+              <p class="text-xs text-slate-500">Rèn phản xạ viết lại câu không đổi nghĩa: Bị động, Gián tiếp, Điều kiện &amp; Đảo ngữ</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="loadSentenceTransform('basic')" class="st-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#0D7A5F] text-white" data-lvl="basic">Cơ bản</button>
+              <button onclick="loadSentenceTransform('intermediate')" class="st-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-lvl="intermediate">Nâng cao</button>
+              <button onclick="loadSentenceTransform('advanced')" class="st-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-lvl="advanced">Cao cấp</button>
+            </div>
+          </div>
+          <div id="sentenceTransformBox" class="space-y-3 text-xs sm:text-sm"></div>
         </div>
       </section>
 
@@ -1056,6 +1101,25 @@
           <div id="battleQuestionBox" class="space-y-3 text-sm">
             <p class="text-xs text-slate-500">Nhấn <strong>"Bắt đầu Anime Đại Chiến"</strong> ở trên để vào trận đấu từ vựng &amp; ngữ pháp!</p>
           </div>
+        </div>
+
+        <!-- Speed Reflex Challenge (3 Levels) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-amber-500"></i> Thử Thách Phản Xạ Dịch Nhanh 45s</h3>
+              <p class="text-xs text-slate-500">Chọn cấp độ và dịch nhanh nhiều cụm từ nhất trong 45 giây!</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="reflexLevelSelect" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+                <option value="basic">Cơ bản (A1–A2)</option>
+                <option value="intermediate">Nâng cao (B1–B2)</option>
+                <option value="advanced">Cao cấp (C1–C2)</option>
+              </select>
+              <button onclick="startReflexChallenge()" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold">Bắt đầu 45s</button>
+            </div>
+          </div>
+          <div id="reflexBox" class="text-xs text-slate-500">Nhấn "Bắt đầu 45s" để kiểm tra tốc độ phản xạ tiếng Anh của bạn!</div>
         </div>
       </section>
 
@@ -1499,6 +1563,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=3.8"></script>
+  <script src="/js/app.js?v=3.9"></script>
 </body>
 </html>

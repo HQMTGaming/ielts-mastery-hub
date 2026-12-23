@@ -2005,6 +2005,9 @@ async function init() {
   calcIeltsOverall();
   renderMistakesPage();
   renderTopicReviewGrid();
+  selectTierPath('basic');
+  renderRoleplay();
+  loadSentenceTransform('basic');
   renderMyClasses();
   renderMyIssuedCerts();
   loadLeaderboard();
@@ -2507,6 +2510,195 @@ function startCustomImportedExam() {
       return `<div class="p-3 rounded-xl border border-slate-200 space-y-2 text-xs"><div class="font-semibold">${escapeHtml(ln)}</div><div class="flex gap-1.5">${['A','B','C','D'].map(L => `<button onclick="this.className='px-3 py-1 rounded-lg border font-bold ' + ('${L}'==='${ans}'?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700')" class="px-3 py-1 rounded-lg border border-slate-200 bg-white font-bold">${L}</button>`).join('')}</div></div>`;
     }).join('');
   }
+}
+
+// 1. Lộ trình 3 Cấp độ (Cơ bản -> Nâng cao -> Cao cấp)
+const TIER_PATHWAYS = {
+  basic: [
+    { title: 'Từ vựng nền tảng', desc: '15 từ/ngày về gia đình, công việc, thói quen và giao tiếp hằng ngày.', action: "switchTab('vocab')", btn: 'Học Từ vựng' },
+    { title: 'Ngữ pháp cốt lõi', desc: '12 thì cơ bản, danh từ, mạo từ, giới từ và câu hỏi đơn giản.', action: "switchTab('roots')", btn: 'Luyện Ngữ pháp' },
+    { title: 'Giao tiếp phản xạ', desc: 'Nghe & nói các mẫu câu chào hỏi, đặt món, hỏi đường chuẩn IPA.', action: "switchTab('speaking')", btn: 'Thực hành Nói' }
+  ],
+  intermediate: [
+    { title: 'Từ vựng B1–B2', desc: 'Collocations, Phrasal Verbs và từ vựng học thuật theo chủ đề xã hội.', action: "switchTab('vocab')", btn: 'Mở Flashcards' },
+    { title: 'Cấu trúc Nâng cao', desc: 'Câu bị động, mệnh đề quan hệ, câu điều kiện loại 1–3 & so sánh kép.', action: "switchTab('roots')", btn: 'Ôn Cấu trúc' },
+    { title: 'Đọc hiểu & Viết đoạn', desc: 'Luyện True/False/Not Given, điền từ ngữ cảnh và viết đoạn mạch lạc.', action: "switchTab('practice')", btn: 'Vào Luyện đề' }
+  ],
+  advanced: [
+    { title: 'Từ vựng C1–C2', desc: 'Từ vựng tinh tế, thành ngữ (Idioms), từ đồng nghĩa học thuật & phân tích sắc thái.', action: "switchTab('roots')", btn: 'Mở Kho Idioms' },
+    { title: 'Đảo ngữ & Nhấn mạnh', desc: 'Đảo ngữ (Not only... but also), câu chẻ (Cleft sentences) & giả định cách.', action: "switchTab('roots')", btn: 'Thử thách Câu' },
+    { title: 'Tranh luận & Tiểu luận', desc: 'Luyện viết bài luận phân tích chuyên sâu và đàm phán tình huống C1–C2.', action: "switchTab('speaking')", btn: 'Roleplay C1–C2' }
+  ]
+};
+function selectTierPath(tier = 'basic') {
+  document.querySelectorAll('.tier-btn').forEach(b => {
+    const on = b.dataset.tier === tier;
+    b.className = 'tier-btn px-3 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-[#0D7A5F] text-white' : 'bg-slate-100 text-slate-700');
+  });
+  const box = document.getElementById('tierPathwayBody');
+  if (!box) return;
+  const items = TIER_PATHWAYS[tier] || TIER_PATHWAYS.basic;
+  box.innerHTML = items.map((x, idx) => `
+    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+      <div class="space-y-1">
+        <div class="text-[11px] font-bold text-[#0D7A5F]">Bước ${idx + 1}</div>
+        <div class="text-sm font-extrabold text-slate-900">${escapeHtml(x.title)}</div>
+        <p class="text-slate-600 leading-relaxed">${escapeHtml(x.desc)}</p>
+      </div>
+      <button onclick="${x.action}" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0D7A5F] text-[#0D7A5F] font-bold text-left flex items-center justify-between">
+        <span>${escapeHtml(x.btn)}</span><span>→</span>
+      </button>
+    </div>`).join('');
+}
+
+// 2. Hội thoại Thực tế & Roleplay (3 Cấp độ)
+const ROLEPLAY_SCENES = {
+  basic: {
+    partner: 'Barista (AI)',
+    line: 'Good morning! What can I get started for you today?',
+    vi: 'Chào buổi sáng! Hôm nay bạn muốn gọi đồ uống gì?',
+    opts: [
+      { text: 'I would like an iced latte with less sugar, please.', ok: true, fb: 'Rất tự nhiên và lịch sự! (Cơ bản A1–A2)' },
+      { text: 'I am go to coffee yesterday.', ok: false, fb: 'Sai ngữ pháp thì và cấu trúc câu.' },
+      { text: 'Give me water fast now.', ok: false, fb: 'Thiếu lịch sự trong giao tiếp thực tế.' }
+    ]
+  },
+  intermediate: {
+    partner: 'Interviewer (AI)',
+    line: 'Could you tell me about a challenge you overcame in your previous project?',
+    vi: 'Bạn có thể kể về một thử thách bạn đã vượt qua ở dự án trước không?',
+    opts: [
+      { text: 'Certainly. When we faced a tight deadline, I prioritized key tasks and coordinated daily check-ins.', ok: true, fb: 'Tuyệt vời! Trả lời có cấu trúc rõ ràng, dùng từ vựng B2 chuẩn xác.' },
+      { text: 'No, I never have any work before.', ok: false, fb: 'Câu trả lời quá ngắn và thiếu chuyên nghiệp.' },
+      { text: 'Because deadline is very hard so I sleep.', ok: false, fb: 'Sai ngữ pháp (không dùng Because... so cùng lúc).' }
+    ]
+  },
+  advanced: {
+    partner: 'Executive Partner (AI)',
+    line: 'While your proposal looks promising, the upfront implementation cost exceeds our quarterly budget.',
+    vi: 'Dù đề xuất của bạn rất triển vọng, chi phí triển khai ban đầu đang vượt ngân sách quý của chúng tôi.',
+    opts: [
+      { text: 'I completely understand your concern. Should we phase the rollout over two quarters, we can significantly mitigate the initial outlay.', ok: true, fb: 'Xuất sắc! Dùng đảo ngữ điều kiện "Should we..." và collocation "mitigate the initial outlay" chuẩn C1–C2.' },
+      { text: 'Our price is fixed, you must pay everything now.', ok: false, fb: 'Thiếu tính đàm phán và linh hoạt.' },
+      { text: 'Maybe we can cheapen the cost little bit.', ok: false, fb: 'Cách diễn đạt chưa tự nhiên trong môi trường cấp cao.' }
+    ]
+  }
+};
+function renderRoleplay() {
+  const key = document.getElementById('roleplaySelect')?.value || 'basic';
+  const s = ROLEPLAY_SCENES[key] || ROLEPLAY_SCENES.basic;
+  const box = document.getElementById('roleplayBody');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-start justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-bold text-[#0D7A5F] uppercase">${escapeHtml(s.partner)}</div>
+        <div class="font-bold text-slate-900 mt-0.5">"${escapeHtml(s.line)}"</div>
+        <div class="text-xs text-slate-600 mt-1">${escapeHtml(s.vi)}</div>
+      </div>
+      <button onclick="speakText('${escapeHtml(s.line).replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-white border border-emerald-200 text-[#0D7A5F] shrink-0"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+    </div>
+    <div class="space-y-2" id="roleplayOpts">${s.opts.map((o, i) => `<button onclick="pickRoleplayOpt('${key}', ${i}, this)" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-[#0D7A5F] bg-slate-50 font-semibold">${escapeHtml(o.text)}</button>`).join('')}</div>
+    <div id="roleplayFeedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>`;
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+function pickRoleplayOpt(key, idx, btn) {
+  const o = ROLEPLAY_SCENES[key].opts[idx];
+  const fb = document.getElementById('roleplayFeedback');
+  btn.className = 'w-full text-left p-3 rounded-xl border font-bold ' + (o.ok ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-400 bg-rose-50 text-rose-700');
+  if (fb) {
+    fb.classList.remove('hidden');
+    fb.className = 'p-3 rounded-xl text-xs font-semibold ' + (o.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700');
+    fb.textContent = o.fb;
+  }
+  if (o.ok) { speakText(o.text); logStudyActivity(2); }
+}
+
+// 3. Luyện Biến Đổi & Viết Lại Câu (3 Cấp độ)
+const SENTENCE_TRANSFORMS = {
+  basic: {
+    origin: 'She cleans the classroom every afternoon. (Chuyển sang Câu bị động)',
+    opts: ['The classroom is cleaned every afternoon.', 'The classroom was clean every afternoon.', 'The classroom is cleaning by her.'],
+    ans: 'The classroom is cleaned every afternoon.',
+    note: 'Hiện tại đơn bị động: S + am/is/are + V3/ed.'
+  },
+  intermediate: {
+    origin: '"I will submit the report tomorrow," Minh said. (Chuyển sang Câu gián tiếp)',
+    opts: ['Minh said that he would submit the report the next day.', 'Minh said that he will submit the report tomorrow.', 'Minh told that he submitted the report.'],
+    ans: 'Minh said that he would submit the report the next day.',
+    note: 'Lùi thì: will → would; tomorrow → the next day.'
+  },
+  advanced: {
+    origin: 'He not only speaks fluent English but also writes academic essays. (Viết lại bằng Đảo ngữ)',
+    opts: ['Not only does he speak fluent English, but he also writes academic essays.', 'Not only he speaks fluent English, but also writes academic essays.', 'Only not does he speak fluent English but also writes.'],
+    ans: 'Not only does he speak fluent English, but he also writes academic essays.',
+    note: 'Đảo ngữ với "Not only": Not only + trợ động từ + S + V(nguyên mẫu)...'
+  }
+};
+function loadSentenceTransform(lvl = 'basic') {
+  document.querySelectorAll('.st-btn').forEach(b => {
+    const on = b.dataset.lvl === lvl;
+    b.className = 'st-btn px-3 py-1 rounded-lg text-xs font-bold ' + (on ? 'bg-[#0D7A5F] text-white' : 'bg-slate-100 text-slate-700');
+  });
+  const item = SENTENCE_TRANSFORMS[lvl] || SENTENCE_TRANSFORMS.basic;
+  const box = document.getElementById('sentenceTransformBox');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900">${escapeHtml(item.origin)}</div>
+    <div class="space-y-2">${item.opts.map((o, i) => `<button onclick="pickSentenceTransform('${lvl}', ${i}, this)" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-[#0D7A5F] bg-white font-semibold">${escapeHtml(o)}</button>`).join('')}</div>
+    <div id="stFeedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>`;
+}
+function pickSentenceTransform(lvl, idx, btn) {
+  const item = SENTENCE_TRANSFORMS[lvl];
+  const chosen = item.opts[idx];
+  const ok = chosen === item.ans;
+  btn.className = 'w-full text-left p-3 rounded-xl border font-bold ' + (ok ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-400 bg-rose-50 text-rose-700');
+  const fb = document.getElementById('stFeedback');
+  if (fb) {
+    fb.classList.remove('hidden');
+    fb.className = 'p-3 rounded-xl text-xs font-semibold ' + (ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700');
+    fb.textContent = (ok ? '✓ Chính xác! ' : '✕ Chưa đúng. ') + item.note;
+  }
+  if (ok) logStudyActivity(2);
+}
+
+// 4. Thử Thách Phản Xạ Dịch Nhanh 45s
+let reflexSec = 45, reflexScore = 0, reflexTimerId = null, reflexTarget = null;
+function startReflexChallenge() {
+  clearInterval(reflexTimerId);
+  reflexSec = 45; reflexScore = 0;
+  nextReflexQuestion();
+  reflexTimerId = setInterval(() => {
+    if (reflexSec > 0) {
+      reflexSec--;
+      const tEl = document.getElementById('reflexTimerLabel');
+      if (tEl) tEl.textContent = reflexSec + 's';
+    } else {
+      clearInterval(reflexTimerId);
+      const box = document.getElementById('reflexBox');
+      if (box) box.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 font-bold text-amber-900">⏱ Hết giờ! Tổng điểm phản xạ: ${reflexScore} điểm!</div>`;
+    }
+  }, 1000);
+}
+function nextReflexQuestion() {
+  const lvl = document.getElementById('reflexLevelSelect')?.value || 'basic';
+  const pool = VOCAB_DATA.filter(v => v.vi && v.vi.length > 2);
+  if (pool.length < 4) return;
+  const filtered = lvl === 'basic' ? pool.slice(0, 300) : lvl === 'intermediate' ? pool.slice(250, 650) : pool.slice(550);
+  const src = filtered.length >= 4 ? filtered : pool;
+  reflexTarget = src[Math.floor(Math.random() * src.length)];
+  const opts = [reflexTarget, ...pool.filter(x => x.word !== reflexTarget.word).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+  const box = document.getElementById('reflexBox');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="flex justify-between font-bold text-xs mb-2"><span>Điểm: <strong class="text-[#0D7A5F]">${reflexScore}</strong></span><span id="reflexTimerLabel" class="font-mono text-rose-600">${reflexSec}s</span></div>
+    <div class="text-lg font-extrabold text-slate-900 mb-3">${escapeHtml(reflexTarget.word)}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opts.map(o => `<button onclick="pickReflex('${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="p-2.5 rounded-xl border border-slate-200 hover:border-[#0D7A5F] bg-slate-50 text-left font-semibold">${escapeHtml(o.vi)}</button>`).join('')}</div>`;
+}
+function pickReflex(w) {
+  if (reflexSec <= 0 || !reflexTarget) return;
+  if (w === reflexTarget.word) reflexScore += 10;
+  nextReflexQuestion();
 }
 
 setTimeout(() => dismissIntroLoader(false), 2400);
