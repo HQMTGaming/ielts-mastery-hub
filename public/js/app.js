@@ -392,25 +392,13 @@ async function parseJsonSafe(res) {
   }
 }
 
-// Unified API fetch helper (sends HttpOnly cookie + Bearer token, with PHP fallback)
+// Unified API fetch helper (sends HttpOnly cookie + Bearer token to Node.js backend)
 async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem(TOKEN_KEY) || '';
   const headers = { ...(options.headers || {}) };
   if (token) headers['Authorization'] = 'Bearer ' + token;
   if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-  const primaryUrl = resolveApiUrl(endpoint);
-  let res = await fetch(primaryUrl, { ...options, headers, credentials: 'include' });
-  const ctype = (res.headers.get('content-type') || '').toLowerCase();
-  if ((res.status === 404 || !ctype.includes('application/json')) && !endpoint.includes('php-api/api.php')) {
-    try {
-      const basePrefix = primaryUrl.slice(0, Math.max(0, primaryUrl.indexOf('/api/')));
-      const fallbackUrl = `${basePrefix}/php-api/api.php?route=${encodeURIComponent(endpoint)}`;
-      const fallbackRes = await fetch(fallbackUrl, { ...options, headers, credentials: 'include' });
-      const ftype = (fallbackRes.headers.get('content-type') || '').toLowerCase();
-      if (ftype.includes('application/json')) return fallbackRes;
-    } catch (e) {}
-  }
-  return res;
+  return fetch(resolveApiUrl(endpoint), { ...options, headers, credentials: 'include' });
 }
 
 // Anti-download & content protection
@@ -584,9 +572,10 @@ async function handleLogin(e) {
     });
     const parsed = await parseJsonSafe(res);
     if (!parsed.isJson) {
+      const ct = res.headers.get('content-type') || 'unknown';
       showAuthError(state.lang === 'en'
-        ? `Server API returned HTTP ${res.status} (non-JSON). Check Node.js / PHP API configuration.`
-        : `API máy chủ trả về HTTP ${res.status} (không phải JSON). Hãy kiểm tra cấu hình Node.js hoặc PHP API.`);
+        ? `Node.js server (server.js) did not return JSON (HTTP ${res.status}, ${ct}). In Plesk > Node.js, verify Application Startup File = server.js, Enable Node.js, and click Restart App.`
+        : `Máy chủ Node.js (server.js) chưa phản hồi JSON (HTTP ${res.status}, ${ct}). Trên Plesk > Node.js, hãy đặt Startup File = server.js, bật Node.js và nhấn Restart App.`);
       return;
     }
     const data = parsed.data;
@@ -626,9 +615,10 @@ async function handleRegister(e) {
     });
     const parsed = await parseJsonSafe(res);
     if (!parsed.isJson) {
+      const ct = res.headers.get('content-type') || 'unknown';
       showAuthError(state.lang === 'en'
-        ? `Server API returned HTTP ${res.status} (non-JSON). Check Node.js / PHP API configuration.`
-        : `API máy chủ trả về HTTP ${res.status} (không phải JSON). Hãy kiểm tra cấu hình Node.js hoặc PHP API.`);
+        ? `Node.js server (server.js) did not return JSON (HTTP ${res.status}, ${ct}). In Plesk > Node.js, verify Application Startup File = server.js, Enable Node.js, and click Restart App.`
+        : `Máy chủ Node.js (server.js) chưa phản hồi JSON (HTTP ${res.status}, ${ct}). Trên Plesk > Node.js, hãy đặt Startup File = server.js, bật Node.js và nhấn Restart App.`);
       return;
     }
     const data = parsed.data;
