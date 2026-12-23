@@ -75,15 +75,35 @@
 
     /* Intro Loader Animations */
     @keyframes hqmtHexPulse {
-      0%, 100% { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.45)) drop-shadow(0 0 30px rgba(99, 102, 241, 0.25)); transform: scale(1); }
-      50% { filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.75)) drop-shadow(0 0 44px rgba(16, 185, 129, 0.35)); transform: scale(1.03); }
+      0%, 100% { filter: drop-shadow(0 0 18px rgba(0, 243, 255, 0.55)) drop-shadow(0 0 36px rgba(255, 128, 255, 0.35)); transform: translateY(0) scale(1); }
+      50% { filter: drop-shadow(0 0 28px rgba(0, 255, 0, 0.65)) drop-shadow(0 0 54px rgba(0, 243, 255, 0.55)); transform: translateY(-4px) scale(1.04); }
     }
-    @keyframes hqmtSpinSlow {
-      0% { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: -120; }
+    @keyframes hqmtOrbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    .hqmt-hex-glow { animation: hqmtHexPulse 2.4s ease-in-out infinite; }
-    .hqmt-hex-dash { animation: hqmtSpinSlow 6s linear infinite; }
+    @keyframes hqmtOrbitReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes hqmtFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes hqmtTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes hqmtPlaneFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(4px, -5px); }
+    }
+    .hqmt-hex-glow { animation: hqmtHexPulse 2.6s ease-in-out infinite; }
+    .hqmt-orbit-cw { animation: hqmtOrbitSpin 5s linear infinite; }
+    .hqmt-orbit-ccw { animation: hqmtOrbitReverse 8s linear infinite; }
+    .hqmt-fade-up { animation: hqmtFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .hqmt-plane-float { animation: hqmtPlaneFloat 3.2s ease-in-out infinite; }
+    .hqmt-star { position: absolute; border-radius: 9999px; background: #E0F2FE; animation: hqmtTwinkle 2.8s ease-in-out infinite; }
 
     /* Anti-print protection */
     @media print {
@@ -100,46 +120,61 @@
 </head>
 <body class="min-h-screen flex antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-  <!-- Professional Starry Lakeside Intro Loader -->
-  <div id="appIntroLoader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-4 transition-opacity duration-500 select-none overflow-hidden" style="background: linear-gradient(180deg, #061133 0%, #0D266B 48%, #1B3B7A 76%, #081838 100%);" role="dialog" aria-label="HQMT English Hub Intro">
-    <!-- Ambient Stars & Horizon Water Glow -->
-    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 38%, rgba(186, 230, 253, 0.22), rgba(56, 189, 248, 0.08) 32%, transparent 65%);"></div>
-    <svg viewBox="0 0 1200 220" preserveAspectRatio="none" class="absolute bottom-0 inset-x-0 w-full h-36 sm:h-48 pointer-events-none opacity-80">
+  <!-- Cinema-Grade Cyber Fox Intro Loader -->
+  <div id="appIntroLoader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-4 transition-all duration-500 select-none overflow-hidden" style="background: radial-gradient(circle at 50% 42%, #071938 0%, #03091A 52%, #000000 100%);" role="dialog" aria-label="HQMT English Hub Intro">
+    <!-- Neon Aurora + Twinkling Stars -->
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 38% 35%, rgba(0, 243, 255, 0.14), transparent 45%), radial-gradient(circle at 65% 55%, rgba(255, 128, 255, 0.12), transparent 45%), radial-gradient(circle at 50% 70%, rgba(0, 255, 0, 0.08), transparent 50%);"></div>
+    <span class="hqmt-star w-1 h-1 top-[18%] left-[22%]" style="animation-delay:0s"></span>
+    <span class="hqmt-star w-1.5 h-1.5 top-[26%] right-[24%]" style="animation-delay:0.6s"></span>
+    <span class="hqmt-star w-1 h-1 top-[64%] left-[18%]" style="animation-delay:1.1s"></span>
+    <span class="hqmt-star w-1.5 h-1.5 top-[34%] left-[72%]" style="animation-delay:1.6s"></span>
+    <span class="hqmt-star w-1 h-1 top-[72%] right-[20%]" style="animation-delay:0.9s"></span>
+
+    <svg viewBox="0 0 1200 220" preserveAspectRatio="none" class="absolute bottom-0 inset-x-0 w-full h-36 sm:h-48 pointer-events-none opacity-85">
       <defs>
         <linearGradient id="lakeSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.2" />
-          <stop offset="100%" stop-color="#040D24" stop-opacity="0.95" />
+          <stop offset="0%" stop-color="#0B2447" stop-opacity="0.25" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.98" />
         </linearGradient>
       </defs>
-      <path d="M0,115 Q260,85 520,115 T1040,110 L1200,118 L1200,220 L0,220 Z" fill="#07132E" />
+      <path d="M0,115 Q260,85 520,115 T1040,110 L1200,118 L1200,220 L0,220 Z" fill="#030A1C" />
       <rect x="0" y="128" width="1200" height="92" fill="url(#lakeSky)" />
-      <ellipse cx="600" cy="158" rx="180" ry="12" fill="rgba(186, 230, 253, 0.14)" />
+      <ellipse cx="600" cy="160" rx="220" ry="12" fill="rgba(0, 243, 255, 0.16)" />
     </svg>
 
     <!-- Top-Right Skip Button -->
-    <button type="button" onclick="dismissIntroLoader(true)" id="skipIntroBtn" class="absolute top-5 right-5 z-20 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-bold text-white inline-flex items-center gap-1.5 backdrop-blur-md transition">
+    <button type="button" onclick="dismissIntroLoader(true)" id="skipIntroBtn" class="absolute top-5 right-5 z-20 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#00F3FF]/40 text-xs font-bold text-white inline-flex items-center gap-1.5 backdrop-blur-md shadow-lg transition">
       <span data-i18n="skipIntro">Bỏ qua ⏭</span>
     </button>
 
-    <!-- Center Moon Emblem + Paper Plane Trail -->
-    <div class="relative z-10 flex flex-col items-center text-center gap-4">
-      <svg viewBox="0 0 360 80" class="w-72 sm:w-96 h-16 -mb-8 pointer-events-none opacity-80">
-        <path d="M10,60 Q95,10 155,48 T295,28" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-dasharray="5 5" />
-        <polygon points="298,25 316,20 304,35" fill="#E0F2FE" />
+    <!-- Center Dual-Orbit Cyber Fox Emblem -->
+    <div class="relative z-10 flex flex-col items-center text-center gap-5">
+      <svg viewBox="0 0 360 80" class="w-72 sm:w-96 h-16 -mb-10 pointer-events-none opacity-85 hqmt-plane-float">
+        <path d="M10,60 Q95,10 155,48 T295,28" fill="none" stroke="rgba(0,243,255,0.55)" stroke-width="1.6" stroke-dasharray="5 5" />
+        <polygon points="298,25 316,20 304,35" fill="#00F3FF" />
       </svg>
 
-      <div class="w-28 h-28 rounded-full bg-black flex items-center justify-center shadow-[0_0_55px_rgba(0,243,255,0.55),0_0_25px_rgba(255,128,255,0.4)] border-2 border-[#00F3FF]/60 overflow-hidden hqmt-hex-glow">
-        <img src="/images/hqmt-logo.jpg" alt="HQMT Cyber Fox Logo" class="w-full h-full object-cover" />
+      <div class="relative w-36 h-36 flex items-center justify-center">
+        <!-- Outer Neon Conic Orbit -->
+        <div class="absolute inset-0 rounded-full p-[2.5px] hqmt-orbit-cw" style="background: conic-gradient(from 0deg, #00F3FF, #00FF00, #FF80FF, transparent 65%, #00F3FF);">
+          <div class="w-full h-full rounded-full bg-[#03091A]"></div>
+        </div>
+        <!-- Inner Dashed Reverse Orbit -->
+        <div class="absolute inset-2 rounded-full border border-dashed border-[#00F3FF]/45 hqmt-orbit-ccw"></div>
+        <!-- Cyber Fox Core -->
+        <div class="relative w-28 h-28 rounded-full bg-black flex items-center justify-center border border-[#00F3FF]/60 overflow-hidden hqmt-hex-glow">
+          <img src="/images/hqmt-logo.jpg" alt="HQMT Cyber Fox Logo" class="w-full h-full object-cover" />
+        </div>
       </div>
 
-      <div class="space-y-1.5">
-        <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-md">HQMT</h1>
-        <div class="text-xs font-bold tracking-[0.42em] text-sky-300 uppercase">ENGLISH HUB</div>
-        <p class="text-xs sm:text-sm text-sky-100/90 font-medium pt-1" data-i18n="introLoading">Học một chút. Tiến xa mỗi ngày.</p>
+      <div class="space-y-1.5 hqmt-fade-up" style="animation-delay:0.12s">
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-[0_0_20px_rgba(0,243,255,0.35)]">HQMT</h1>
+        <div class="text-xs font-bold tracking-[0.44em] text-[#00F3FF] uppercase">ENGLISH HUB</div>
+        <p class="text-xs sm:text-sm text-slate-200/90 font-medium pt-1" data-i18n="introLoading">Học một chút. Tiến xa mỗi ngày.</p>
       </div>
 
-      <div class="w-44 h-1 rounded-full bg-white/15 overflow-hidden mt-2">
-        <div id="introProgressBar" class="h-full w-1/3 bg-gradient-to-r from-sky-300 via-emerald-300 to-white rounded-full transition-all duration-700"></div>
+      <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden mt-1 hqmt-fade-up" style="animation-delay:0.25s">
+        <div id="introProgressBar" class="h-full w-1/3 rounded-full transition-all duration-700" style="background: linear-gradient(90deg, #00F3FF, #00FF00, #FF80FF);"></div>
       </div>
     </div>
   </div>
@@ -151,11 +186,12 @@
       var b = document.getElementById('introProgressBar');
       if (b) b.style.width = '100%';
       l.style.opacity = '0';
+      l.style.transform = 'scale(1.03)';
       l.style.pointerEvents = 'none';
       setTimeout(function () {
         l.style.display = 'none';
         l.classList.add('hidden');
-      }, immediate ? 200 : 450);
+      }, immediate ? 200 : 480);
     };
     setTimeout(function () { window.dismissIntroLoader(false); }, 2200);
   </script>
