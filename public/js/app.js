@@ -285,18 +285,28 @@ const I18N = {
 
 const TAB_TITLES_I18N = {
   vi: {
-    overview: 'Tổng quan & Lộ trình',
-    vocab: 'Kho Từ Vựng & Flashcards',
-    speaking: 'Phòng Nghe & Nói AI',
+    overview: 'Hôm nay',
+    vocab: 'Từ vựng & Flashcards',
+    speaking: 'Kỹ năng Nghe & Nói AI',
     roots: 'Ngữ pháp, Idioms & Gốc từ',
-    practice: 'Trung tâm Luyện & Thi'
+    practice: 'Luyện đề & Thi',
+    focus: 'Góc tập trung • Ôn từ bên hồ',
+    arena: 'Anime Đại Chiến & Đấu trường',
+    mistakes: 'Sổ lỗi sai • Sai đâu, ôn đó',
+    classes: 'Lớp học',
+    certlookup: 'Tra cứu Mã Chứng nhận'
   },
   en: {
-    overview: 'Overview & Roadmap',
+    overview: 'Today',
     vocab: 'Vocabulary & Flashcards',
     speaking: 'AI Listening & Speaking Lab',
     roots: 'Grammar, Idioms & Roots',
-    practice: 'Practice & Mock Tests'
+    practice: 'Practice & Mock Tests',
+    focus: 'Focus Corner • Lakeside Review',
+    arena: 'Anime Battle & Arena',
+    mistakes: 'Mistake Notebook',
+    classes: 'Classes',
+    certlookup: 'Certificate Lookup'
   }
 };
 
@@ -313,6 +323,7 @@ let state = {
   customWords: [], weakWords: [], wordNotes: {}, examDate: '', dailyGoal: 3,
   todayCount: 0, todayDate: '', srsDue: {}, blitzBest: 0, activityLog: {},
   essays: [], grammarDone: [], readingDone: [], missionsDone: {},
+  arenaElo: 1000, classes: [], issuedCerts: [],
   placement: { completed: false, level: 'B1 Foundation', score: 0, recommendedBand: '5.5' },
   vocabMode: 'grid', page: 1, fcIdx: 0, fcFlipped: false
 };
@@ -1578,25 +1589,56 @@ const GRAMMAR_NOTES = {
 function openGrammarCheat(day) { const info = THIRTY_DAYS.find(d => d.day === day); const g = GRAMMAR_NOTES[day]; document.getElementById('grammarModalTitle').textContent = `Day ${day}: ${info?info.title:''}`; document.getElementById('grammarModalBody').innerHTML = g ? `<div class="p-3 rounded-xl bg-indigo-50 font-mono text-xs">${g.f}</div><p class="text-xs sm:text-sm">${g.n}</p>` : '<p class="text-xs sm:text-sm">Chủ đề trọng tâm thuộc bộ 30 Ngày Phủ Xanh IELTS.</p>'; document.getElementById('grammarModal').classList.remove('hidden'); document.getElementById('grammarModal').classList.add('flex'); }
 function closeGrammarModal() { document.getElementById('grammarModal').classList.add('hidden'); document.getElementById('grammarModal').classList.remove('flex'); }
 
-// Certificate Modal
-function openCertificateModal() {
+// Certificate Modal & Registry
+function buildCurrentCertData() {
   const name = currentUser ? currentUser.name : 'Học viên HQMT';
-  const plc = state.placement || { level: 'B1 Foundation' };
-  document.getElementById('certStudentName').textContent = name;
-  document.getElementById('certStatsText').innerHTML = `Đã hoàn thành <strong>${state.mastered.length}</strong> từ vựng học thuật, <strong>${state.daysDone.length}/30</strong> ngày lộ trình IELTS và đạt trình độ <strong>${escapeHtml(plc.level)}</strong>.`;
-  document.getElementById('certDate').textContent = 'Ngày cấp: ' + new Date().toLocaleDateString('vi-VN');
+  const plc = state.placement || { level: 'CEFR B1', recommendedBand: '6.5' };
+  const xp = (state.mastered.length * 10) + (state.daysDone.length * 15) + ((state.essays || []).length * 25);
+  const issueDate = new Date().toLocaleDateString('vi-VN');
+  const code = 'HQMT-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(1000 + ((state.mastered.length * 7 + xp) % 8999));
+  return {
+    code,
+    studentName: name,
+    level: plc.level || 'CEFR B1',
+    masteredCount: state.mastered.length,
+    daysDone: state.daysDone.length,
+    xp,
+    targetLevel: currentUser?.targetBand || plc.recommendedBand || 'B2',
+    issueDate
+  };
+}
+
+async function registerCertificateOnServer(cert) {
+  state.issuedCerts = Array.isArray(state.issuedCerts) ? state.issuedCerts : [];
+  state.issuedCerts = [cert, ...state.issuedCerts.filter(c => c.code !== cert.code)].slice(0, 20);
+  saveState();
+  renderMyIssuedCerts();
+  try {
+    await apiFetch('/api/certificates/issue', {
+      method: 'POST',
+      body: JSON.stringify({ ...cert, token: localStorage.getItem(TOKEN_KEY) || '' })
+    });
+  } catch (e) {}
+}
+
+function openCertificateModal() {
+  const cert = buildCurrentCertData();
+  document.getElementById('certStudentName').textContent = cert.studentName;
+  document.getElementById('certStatsText').innerHTML = `Đã hoàn thành <strong>${cert.masteredCount}</strong> từ vựng, <strong>${cert.daysDone}/30</strong> ngày lộ trình Tiếng Anh và đạt trình độ <strong>${escapeHtml(cert.level)}</strong>. Mã tra cứu: <code class="font-mono font-bold text-indigo-700">${cert.code}</code>`;
+  document.getElementById('certDate').textContent = 'Ngày cấp: ' + cert.issueDate;
   document.getElementById('certificateModal').classList.remove('hidden');
   document.getElementById('certificateModal').classList.add('flex');
+  registerCertificateOnServer(cert);
   lucide.createIcons();
 }
 function closeCertificateModal() { document.getElementById('certificateModal').classList.add('hidden'); document.getElementById('certificateModal').classList.remove('flex'); }
 
-function downloadCertificatePDF() {
-  const name = currentUser ? currentUser.name : 'Học viên HQMT';
-  const plc = state.placement || { level: 'B1 Foundation', recommendedBand: '6.5' };
-  const xp = (state.mastered.length * 10) + (state.daysDone.length * 15) + ((state.essays || []).length * 25);
-  const issueDate = new Date().toLocaleDateString('vi-VN');
-  const certCode = 'HQMT-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(1000 + (state.mastered.length * 7) % 8999);
+function downloadCertificatePDF(certOverride = null) {
+  const cert = certOverride || buildCurrentCertData();
+  if (!certOverride) registerCertificateOnServer(cert);
+  const name = cert.studentName || 'Học viên HQMT';
+  const issueDate = cert.issueDate || new Date().toLocaleDateString('vi-VN');
+  const certCode = cert.code;
 
   const canvas = document.createElement('canvas');
   canvas.width = 1754;
@@ -1607,18 +1649,18 @@ function downloadCertificatePDF() {
   const bgGrad = ctx.createLinearGradient(0, 0, 1754, 1240);
   bgGrad.addColorStop(0, '#FFFDF7');
   bgGrad.addColorStop(0.5, '#FFFFFF');
-  bgGrad.addColorStop(1, '#F8FAFF');
+  bgGrad.addColorStop(1, '#F6FAF8');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 1754, 1240);
 
-  // Outer navy + inner gold double borders
-  ctx.strokeStyle = '#1E1B4B';
+  // Outer emerald-navy + inner gold double borders
+  ctx.strokeStyle = '#0F2922';
   ctx.lineWidth = 18;
   ctx.strokeRect(42, 42, 1670, 1156);
   ctx.strokeStyle = '#D97706';
   ctx.lineWidth = 5;
   ctx.strokeRect(66, 66, 1622, 1108);
-  ctx.strokeStyle = 'rgba(79, 70, 229, 0.22)';
+  ctx.strokeStyle = 'rgba(13, 122, 95, 0.25)';
   ctx.lineWidth = 2;
   ctx.strokeRect(84, 84, 1586, 1072);
 
@@ -1633,9 +1675,9 @@ function downloadCertificatePDF() {
   }
   ctx.closePath();
   const logoGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  logoGrad.addColorStop(0, '#4F46E5');
-  logoGrad.addColorStop(0.55, '#7C3AED');
-  logoGrad.addColorStop(1, '#10B981');
+  logoGrad.addColorStop(0, '#0D7A5F');
+  logoGrad.addColorStop(0.55, '#0F766E');
+  logoGrad.addColorStop(1, '#4F46E5');
   ctx.fillStyle = logoGrad;
   ctx.fill();
   ctx.lineWidth = 4;
@@ -1652,9 +1694,9 @@ function downloadCertificatePDF() {
 
   // Header & Title
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#4F46E5';
+  ctx.fillStyle = '#0D7A5F';
   ctx.font = '800 22px Inter, Arial, sans-serif';
-  ctx.fillText('HQMT • ENGLISH HUB  —  HỆ THỐNG HỌC TIẾNG ANH', 877, 298);
+  ctx.fillText('HQMT • ENGLISH HUB  —  HỆ THỐNG HỌC TIẾNG ANH TOÀN DIỆN', 877, 298);
 
   ctx.fillStyle = '#0F172A';
   ctx.font = '800 60px "Plus Jakarta Sans", Georgia, serif';
@@ -1662,10 +1704,10 @@ function downloadCertificatePDF() {
 
   ctx.fillStyle = '#64748B';
   ctx.font = '600 22px Inter, Arial, sans-serif';
-  ctx.fillText('CERTIFICATE OF ACHIEVEMENT  •  TRÂN TRỌNG CHỨNG NHẬN HỌC VIÊN', 877, 430);
+  ctx.fillText('CERTIFICATE OF ENGLISH ACHIEVEMENT  •  TRÂN TRỌNG CHỨNG NHẬN HỌC VIÊN', 877, 430);
 
   // Student Name
-  ctx.fillStyle = '#312E81';
+  ctx.fillStyle = '#0F2922';
   ctx.font = '800 72px Georgia, "Plus Jakarta Sans", serif';
   ctx.fillText(name, 877, 540);
 
@@ -1680,18 +1722,18 @@ function downloadCertificatePDF() {
   // Achievement details
   ctx.fillStyle = '#334155';
   ctx.font = '500 28px Inter, Arial, sans-serif';
-  ctx.fillText(`Đã xuất sắc hoàn thành chương trình rèn luyện tại HQMT • English Hub`, 877, 635);
+  ctx.fillText('Đã xuất sắc hoàn thành chương trình rèn luyện Tiếng Anh tại HQMT • English Hub', 877, 635);
   ctx.font = '700 26px Inter, Arial, sans-serif';
   ctx.fillStyle = '#1E293B';
   ctx.fillText(
-    `Từ vựng học thuật: ${state.mastered.length} từ   •   Lộ trình 30 ngày: ${state.daysDone.length}/30 ngày   •   Trình độ: ${plc.level}`,
+    `Từ vựng: ${cert.masteredCount} từ   •   Lộ trình 30 ngày: ${cert.daysDone}/30 ngày   •   Trình độ: ${cert.level}`,
     877, 690
   );
-  ctx.fillStyle = '#4F46E5';
+  ctx.fillStyle = '#0D7A5F';
   ctx.font = '700 24px Inter, Arial, sans-serif';
-  ctx.fillText(`Điểm tích lũy: ${xp} XP   •   Band mục tiêu: ${currentUser?.targetBand || plc.recommendedBand || '7.0'}`, 877, 738);
+  ctx.fillText(`Điểm tích lũy: ${cert.xp} XP   •   Mục tiêu: ${cert.targetLevel}`, 877, 738);
 
-  // Gold Official Seal (bottom left-center)
+  // Gold Official Seal
   const sx = 320, sy = 965;
   ctx.beginPath();
   ctx.arc(sx, sy, 86, 0, Math.PI * 2);
@@ -1721,7 +1763,7 @@ function downloadCertificatePDF() {
   ctx.fillText(`Ngày cấp / Issue Date: ${issueDate}`, 877, 940);
   ctx.fillStyle = '#64748B';
   ctx.font = '600 18px "JetBrains Mono", monospace';
-  ctx.fillText(`Mã chứng nhận: ${certCode}`, 877, 978);
+  ctx.fillText(`Mã tra cứu: ${certCode}`, 877, 978);
 
   ctx.fillStyle = '#0F172A';
   ctx.font = 'italic 700 34px Georgia, serif';
@@ -1739,7 +1781,7 @@ function downloadCertificatePDF() {
   // Footer copyright
   ctx.fillStyle = '#64748B';
   ctx.font = '600 18px Inter, Arial, sans-serif';
-  ctx.fillText('© 2026 HQMT • English Hub — Bản quyền thuộc về HQMT English Hub. Xác thực trực tuyến trên hệ thống.', 877, 1135);
+  ctx.fillText('© 2026 HQMT • English Hub — Bản quyền thuộc về HQMT English Hub. Tra cứu mã trực tuyến trên hệ thống.', 877, 1135);
 
   const imgData = canvas.toDataURL('image/png');
   if (window.jspdf && window.jspdf.jsPDF) {
@@ -1961,6 +2003,9 @@ async function init() {
   renderListeningPassage();
   renderCollocationsAndConfused();
   calcIeltsOverall();
+  renderMistakesPage();
+  renderMyClasses();
+  renderMyIssuedCerts();
   loadLeaderboard();
   loadAnnouncements();
   lucide.createIcons();
@@ -2104,6 +2149,228 @@ function calcIeltsOverall() {
   const cefr = band >= 8.5 ? 'C2 Mastery' : band >= 7.0 ? 'C1 Advanced' : band >= 5.5 ? 'B2 Upper-Int' : 'B1 Intermediate';
   const el = document.getElementById('ieltsOverallResult');
   if (el) el.textContent = `Overall: ${band.toFixed(1)} (CEFR ${cefr})`;
+}
+
+// Focus Lake ("Ôn từ bên hồ")
+let focusMinutes = 5, focusDir = 'en2vi', focusQueue = [], focusIdx = 0;
+function setFocusMinutes(m) {
+  focusMinutes = m;
+  document.querySelectorAll('.focus-min-btn').forEach(b => {
+    const on = parseInt(b.dataset.min, 10) === m;
+    b.className = 'focus-min-btn py-2 rounded-xl font-bold ' + (on ? 'bg-white text-slate-900' : 'bg-white/10 text-white');
+  });
+}
+function setFocusDir(d) {
+  focusDir = d;
+  document.querySelectorAll('.focus-dir-btn').forEach(b => {
+    const on = b.dataset.dir === d;
+    b.className = 'focus-dir-btn py-2 rounded-xl font-bold ' + (on ? 'bg-white text-slate-900' : 'bg-white/10 text-white');
+  });
+}
+function startFocusLakeSession() {
+  const pool = VOCAB_DATA.filter(v => v.vi && v.vi.length > 2);
+  if (pool.length < 4) return;
+  focusQueue = [...pool].sort(() => Math.random() - 0.5).slice(0, 8);
+  focusIdx = 0;
+  document.getElementById('focusSetupBox').classList.add('hidden');
+  document.getElementById('focusSessionBox').classList.remove('hidden');
+  renderFocusQuestion();
+}
+function renderFocusQuestion() {
+  const box = document.getElementById('focusSessionBox');
+  if (!box) return;
+  if (focusIdx >= focusQueue.length) {
+    logStudyActivity(3);
+    box.innerHTML = `<div class="text-center space-y-3"><div class="text-xl font-extrabold text-emerald-300">Hoàn thành phiên Ôn từ bên hồ!</div><button onclick="document.getElementById('focusSetupBox').classList.remove('hidden');document.getElementById('focusSessionBox').classList.add('hidden');" class="px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">Ôn lượt mới</button></div>`;
+    return;
+  }
+  const target = focusQueue[focusIdx];
+  const others = VOCAB_DATA.filter(v => v.word !== target.word && v.vi).sort(() => Math.random() - 0.5).slice(0, 3);
+  const opts = [target, ...others].sort(() => Math.random() - 0.5);
+  const prompt = focusDir === 'en2vi' ? target.word : target.vi;
+  box.innerHTML = `
+    <div class="flex justify-between text-xs text-sky-200"><span>Từ ${focusIdx + 1}/${focusQueue.length} (${focusMinutes} phút)</span><button onclick="speakText('${escapeHtml(target.word).replace(/'/g, "\\'")}')" class="underline">🔊 Nghe</button></div>
+    <div class="text-2xl font-extrabold text-white">${escapeHtml(prompt)}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opts.map(o => `<button onclick="pickFocusOpt('${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-left text-white">${escapeHtml(focusDir === 'en2vi' ? o.vi : o.word)}</button>`).join('')}</div>`;
+}
+function pickFocusOpt(chosenWord) {
+  const target = focusQueue[focusIdx];
+  if (chosenWord === target.word) { showToast('Chính xác!'); focusIdx++; }
+  else { showToast('Chưa đúng — từ này sẽ quay lại cuối lượt!'); focusQueue.push(target); focusIdx++; }
+  renderFocusQuestion();
+}
+
+// Anime Đại Chiến (Kai vs Akari AI)
+let kaiHp = 100, akariHp = 100, battleTarget = null;
+function startAnimeBattle() {
+  kaiHp = 100; akariHp = 100;
+  updateBattleBars();
+  nextBattleTurn();
+}
+function updateBattleBars() {
+  const kt = document.getElementById('kaiHpText'), at = document.getElementById('akariHpText');
+  const kb = document.getElementById('kaiHpBar'), ab = document.getElementById('akariHpBar');
+  const pv = document.getElementById('battleStatusPreview');
+  if (kt) kt.textContent = `${kaiHp}/100 HP`;
+  if (at) at.textContent = `${akariHp}/100 HP`;
+  if (kb) kb.style.width = `${kaiHp}%`;
+  if (ab) ab.style.width = `${akariHp}%`;
+  if (pv) pv.textContent = `${kaiHp} HP • ${akariHp} HP`;
+  const elo = document.getElementById('arenaEloLabel');
+  if (elo) elo.textContent = `${state.arenaElo || 1000} Elo`;
+}
+function nextBattleTurn() {
+  const box = document.getElementById('battleQuestionBox');
+  if (!box) return;
+  if (kaiHp <= 0 || akariHp <= 0) {
+    const win = akariHp <= 0;
+    state.arenaElo = (state.arenaElo || 1000) + (win ? 25 : -10);
+    saveState(); updateBattleBars();
+    box.innerHTML = `<div class="p-4 rounded-xl ${win ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'} font-bold text-center space-y-2"><div>${win ? '🏆 Kai chiến thắng! +25 Elo' : '🔥 Akari chiến thắng! -10 Elo'}</div><button onclick="startAnimeBattle()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs">Đấu lại</button></div>`;
+    return;
+  }
+  const pool = VOCAB_DATA.filter(v => v.vi && v.vi.length > 2);
+  if (pool.length < 4) return;
+  battleTarget = pool[Math.floor(Math.random() * pool.length)];
+  const opts = [battleTarget, ...pool.filter(x => x.word !== battleTarget.word).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+  box.innerHTML = `
+    <div class="font-bold text-slate-900">Chọn nghĩa đúng để tung chiêu tấn công Akari: <span class="text-[#0D7A5F] text-base">${escapeHtml(battleTarget.word)}</span></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opts.map(o => `<button onclick="answerBattle('${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="p-3 rounded-xl border border-slate-200 hover:border-[#0D7A5F] text-left text-xs font-semibold bg-slate-50">${escapeHtml(o.vi)}</button>`).join('')}</div>`;
+}
+function answerBattle(w) {
+  if (!battleTarget) return;
+  if (w === battleTarget.word) { akariHp = Math.max(0, akariHp - 25); showToast('💥 Trúng chiêu! Akari -25 HP'); }
+  else { kaiHp = Math.max(0, kaiHp - 25); showToast('🔥 Akari phản công! Bạn -25 HP'); }
+  updateBattleBars();
+  nextBattleTurn();
+}
+
+// Sổ lỗi sai ("Sai đâu, ôn đó")
+function renderMistakesPage() {
+  const list = state.weakWords || [];
+  const cnt = document.getElementById('mistakePageCount');
+  const box = document.getElementById('mistakePageList');
+  if (cnt) cnt.textContent = `${list.length} từ cần ôn`;
+  if (!box) return;
+  box.innerHTML = list.length ? list.map(wid => {
+    const word = wid.includes(':') ? wid.split(':')[1] : wid;
+    return `<div class="p-3 rounded-xl border border-rose-200 bg-rose-50/40 flex items-center justify-between gap-2"><strong class="text-slate-900">${escapeHtml(word)}</strong><div class="flex gap-1.5"><button onclick="speakText('${escapeHtml(word).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded bg-white border text-indigo-600">🔊</button><button onclick="clearWeakWord('${escapeHtml(wid).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">Đã thuộc</button></div></div>`;
+  }).join('') : '<p class="text-slate-500 col-span-full">Chưa có câu hay từ nào cần chữa trong Sổ lỗi sai.</p>';
+}
+function clearWeakWord(wid) {
+  state.weakWords = (state.weakWords || []).filter(x => x !== wid);
+  saveState(); renderMistakeBank(); renderMistakesPage();
+}
+function startFiveQuickCheck() {
+  const box = document.getElementById('fiveCheckBox');
+  if (!box) return;
+  const pool = VOCAB_DATA.filter(v => v.vi && v.vi.length > 3);
+  if (pool.length < 4) return;
+  const qs = [...pool].sort(() => Math.random() - 0.5).slice(0, 5);
+  box.classList.remove('hidden');
+  box.innerHTML = `<div class="font-bold text-sm text-slate-900">Thử sức 5 câu chẩn đoán nhanh</div>` + qs.map((q, i) => {
+    const opts = [q, ...pool.filter(x => x.word !== q.word).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+    return `<div class="p-3 rounded-xl border border-slate-200 space-y-2 text-xs"><div class="font-bold">${i + 1}. ${escapeHtml(q.word)}</div><div class="grid grid-cols-2 gap-1.5">${opts.map(o => `<button onclick="this.className='p-2 rounded-lg border text-left font-bold ' + ('${escapeHtml(o.word).replace(/'/g, "\\'")}'==='${escapeHtml(q.word).replace(/'/g, "\\'")}' ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-rose-50 border-rose-400 text-rose-700')" class="p-2 rounded-lg border border-slate-200 text-left">${escapeHtml(o.vi)}</button>`).join('')}</div></div>`;
+  }).join('');
+}
+
+// Lớp học (Classes)
+function renderMyClasses() {
+  const box = document.getElementById('myClassesList');
+  if (!box) return;
+  const list = state.classes || [];
+  box.innerHTML = list.length ? list.map(c => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"><div><strong class="text-slate-900">${escapeHtml(c.name)}</strong> <span class="font-mono text-[11px] text-[#0D7A5F]">(${escapeHtml(c.code)})</span></div><span class="text-[11px] text-slate-500">${escapeHtml(c.role || 'Học viên')}</span></div>`).join('') : '<p class="text-slate-400">Chưa có lớp nào. Nhập mã lớp hoặc bấm "+ Tạo lớp" ở trên.</p>';
+}
+function joinClassByCode() {
+  const code = (document.getElementById('joinClassCodeInput')?.value || '').trim().toUpperCase();
+  if (code.length < 4) return showToast('Vui lòng nhập mã lớp hợp lệ (tối thiểu 4 ký tự).');
+  state.classes = state.classes || [];
+  if (!state.classes.some(c => c.code === code)) state.classes.unshift({ code, name: `Lớp Tiếng Anh ${code}`, role: 'Thành viên' });
+  document.getElementById('joinClassCodeInput').value = '';
+  saveState(); renderMyClasses(); showToast(`Đã tham gia lớp ${code}!`);
+}
+function createNewClassRoom() {
+  const code = 'HQMT-' + Math.floor(1000 + Math.random() * 8999);
+  state.classes = state.classes || [];
+  state.classes.unshift({ code, name: `Lớp Tiếng Anh của ${currentUser ? currentUser.name : 'tôi'}`, role: 'Giáo viên / Tạo lớp' });
+  saveState(); renderMyClasses(); showToast(`Đã tạo lớp mới! Mã lớp: ${code}`);
+}
+
+// Tra cứu & Tải lại Chứng nhận PDF
+async function lookupCertificateByCode(e) {
+  e.preventDefault();
+  const code = (document.getElementById('certLookupInput')?.value || '').trim().toUpperCase();
+  const box = document.getElementById('certLookupResult');
+  if (!code || !box) return;
+  let found = (state.issuedCerts || []).find(c => c.code === code);
+  try {
+    const res = await apiFetch('/api/certificates/lookup?code=' + encodeURIComponent(code));
+    if (res.ok) {
+      const data = await res.json();
+      if (data.certificate) found = data.certificate;
+    }
+  } catch (err) {}
+
+  box.classList.remove('hidden');
+  if (!found) {
+    box.className = 'p-5 rounded-2xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700';
+    box.textContent = `Không tìm thấy mã chứng nhận "${code}" trên máy chủ.`;
+    return;
+  }
+  window._lastLookedUpCert = found;
+  box.className = 'p-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 space-y-2 text-xs sm:text-sm';
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <strong class="text-emerald-900">✓ Chứng nhận hợp lệ: ${escapeHtml(found.code)}</strong>
+      <button onclick="downloadCertificatePDF(window._lastLookedUpCert)" class="px-4 py-2 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs font-bold inline-flex items-center gap-1.5">📥 Tải lại Chứng nhận PDF</button>
+    </div>
+    <div>Học viên: <strong>${escapeHtml(found.studentName)}</strong> • Trình độ: <strong>${escapeHtml(found.level)}</strong></div>
+    <div class="text-xs text-slate-600">Từ vựng: ${found.masteredCount} từ • Lộ trình: ${found.daysDone}/30 ngày • XP: ${found.xp} • Ngày cấp: ${escapeHtml(found.issueDate)}</div>`;
+}
+
+function renderMyIssuedCerts() {
+  const box = document.getElementById('myIssuedCertsList');
+  if (!box) return;
+  const list = state.issuedCerts || [];
+  box.innerHTML = list.length ? list.map((c, idx) => `
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div><strong class="font-mono text-[#0D7A5F]">${escapeHtml(c.code)}</strong> — ${escapeHtml(c.studentName)} (${escapeHtml(c.issueDate)})</div>
+      <button onclick="downloadCertificatePDF(state.issuedCerts[${idx}])" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0D7A5F] font-bold">Tải PDF</button>
+    </div>`).join('') : '<p class="text-slate-400">Chưa có chứng nhận nào được cấp. Hãy mở mục "Chứng nhận PDF" để tạo.</p>';
+}
+
+// Nhập đề tự luyện (TXT / Dán câu hỏi)
+function openImportExamModal() { document.getElementById('importExamModal').classList.remove('hidden'); document.getElementById('importExamModal').classList.add('flex'); }
+function closeImportExamModal() { document.getElementById('importExamModal').classList.add('hidden'); document.getElementById('importExamModal').classList.remove('flex'); }
+function fillSampleCustomExam() {
+  document.getElementById('customExamText').value = '1. She ___ to English class every morning. A. go B. goes C. going D. gone\n2. They have lived here ___ 2020. A. for B. since C. in D. at';
+  document.getElementById('customExamAns').value = '1.B 2.B';
+}
+function loadExamTxtFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { document.getElementById('customExamText').value = String(r.result || ''); };
+  r.readAsText(file);
+}
+function startCustomImportedExam() {
+  const lines = (document.getElementById('customExamText').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return showToast('Vui lòng nhập ít nhất 1 câu hỏi.');
+  const ansMap = {};
+  (document.getElementById('customExamAns').value || '').toUpperCase().split(/\s+/).forEach(tok => {
+    const m = tok.match(/^(\d+)[\.:]?([A-D])$/);
+    if (m) ansMap[m[1]] = m[2];
+  });
+  closeImportExamModal();
+  switchPracticeSub('quiz');
+  const box = document.getElementById('quizContainer');
+  if (box) {
+    box.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold">Đề tự nhập (${lines.length} câu):</div>` + lines.map((ln, idx) => {
+      const qn = String(idx + 1);
+      const ans = ansMap[qn] || '';
+      return `<div class="p-3 rounded-xl border border-slate-200 space-y-2 text-xs"><div class="font-semibold">${escapeHtml(ln)}</div><div class="flex gap-1.5">${['A','B','C','D'].map(L => `<button onclick="this.className='px-3 py-1 rounded-lg border font-bold ' + ('${L}'==='${ans}'?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700')" class="px-3 py-1 rounded-lg border border-slate-200 bg-white font-bold">${L}</button>`).join('')}</div></div>`;
+    }).join('');
+  }
 }
 
 setTimeout(() => dismissIntroLoader(false), 2400);

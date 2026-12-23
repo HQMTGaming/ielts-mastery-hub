@@ -197,6 +197,14 @@
             <i data-lucide="map" class="w-4 h-4"></i>
             <span>Lộ trình học</span>
           </button>
+          <button data-tab="classes" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="school" class="w-4 h-4"></i>
+            <span>Lớp học</span>
+          </button>
+          <button data-tab="focus" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="orbit" class="w-4 h-4"></i>
+            <span>Góc tập trung</span>
+          </button>
         </div>
 
         <div class="space-y-1">
@@ -217,14 +225,26 @@
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
             <span data-i18n="navPractice">Luyện đề &amp; Thi</span>
           </button>
-          <button onclick="switchTab('overview'); document.getElementById('mistakeBankList')?.scrollIntoView({behavior:'smooth'});" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          <button data-tab="mistakes" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
             <i data-lucide="book-open-check" class="w-4 h-4"></i>
             <span>Sai đâu, ôn đó</span>
           </button>
         </div>
 
         <div class="space-y-1">
+          <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Trò chơi</div>
+          <button data-tab="arena" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="swords" class="w-4 h-4 text-rose-500"></i>
+            <span>Anime Đại Chiến</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
           <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Cá nhân</div>
+          <button data-tab="certlookup" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="search-check" class="w-4 h-4 text-indigo-600"></i>
+            <span>Tra cứu Chứng nhận</span>
+          </button>
           <button onclick="openCertificateModal()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition">
             <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
             <span data-i18n="certBtn">Chứng nhận PDF</span>
@@ -363,7 +383,7 @@
               <div class="w-36 h-36 rounded-3xl bg-white/75 border border-emerald-100 shadow-inner flex flex-col items-center justify-center p-4 text-center">
                 <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0D7A5F] to-indigo-600 text-white flex items-center justify-center shadow-lg mb-2 font-black text-2xl">HQ</div>
                 <span class="text-xs font-extrabold text-slate-800">4 Kỹ năng</span>
-                <span class="text-[11px] text-[#0D7A5F] font-semibold">IELTS • THPT</span>
+                <span class="text-[11px] text-[#0D7A5F] font-semibold">CEFR A1–C2</span>
               </div>
             </div>
           </div>
@@ -797,11 +817,16 @@
 
       <!-- TAB 5: PRACTICE CENTER -->
       <section id="tab-practice" class="tab-panel hidden space-y-5">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="switchPracticeSub('quiz')" data-psub="quiz" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white whitespace-nowrap shadow-sm">1. Trắc nghiệm &amp; Thi thử</button>
-          <button onclick="switchPracticeSub('vocabgames')" data-psub="vocabgames" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">2. Ghép từ &amp; Ngữ cảnh</button>
-          <button onclick="switchPracticeSub('readwrite')" data-psub="readwrite" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">3. Đọc &amp; Viết IELTS</button>
-          <button onclick="switchPracticeSub('roadmap30')" data-psub="roadmap30" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">4. Lộ trình 30 Ngày</button>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="switchPracticeSub('quiz')" data-psub="quiz" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white whitespace-nowrap shadow-sm">1. Trắc nghiệm &amp; Thi thử</button>
+            <button onclick="switchPracticeSub('vocabgames')" data-psub="vocabgames" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">2. Ghép từ &amp; Ngữ cảnh</button>
+            <button onclick="switchPracticeSub('readwrite')" data-psub="readwrite" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">3. Đọc &amp; Viết Tiếng Anh</button>
+            <button onclick="switchPracticeSub('roadmap30')" data-psub="roadmap30" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">4. Lộ trình 30 Ngày</button>
+          </div>
+          <button onclick="openImportExamModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="file-up" class="w-4 h-4 text-[#0D7A5F]"></i> Luyện từ đề của bạn
+          </button>
         </div>
 
         <div id="psub-quiz" class="psub-panel space-y-5">
@@ -932,7 +957,7 @@
         <div id="psub-roadmap30" class="psub-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Lộ trình 30 Ngày Phủ Xanh IELTS</h3>
+              <h3 class="text-base font-bold text-slate-900">Lộ trình 30 Ngày Chinh phục Tiếng Anh</h3>
               <p class="text-xs text-slate-500">Tick hoàn thành từng ngày và bấm "Tóm tắt" để xem công thức ngữ pháp</p>
             </div>
             <span id="daysProgressBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0/30</span>
@@ -940,14 +965,14 @@
           <div id="thirtyDaysList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
 
-        <!-- IELTS Band & CEFR Calculator -->
+        <!-- English 4-Skill Score & CEFR Converter -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i> Tính Điểm IELTS Overall &amp; Quy Đổi CEFR</h3>
-              <p class="text-xs text-slate-500">Áp dụng quy tắc làm tròn chính thức 0.25 → 0.5 và 0.75 → 1.0 của Hội đồng thi</p>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-[#0D7A5F]"></i> Tính Điểm 4 Kỹ Năng Tiếng Anh &amp; Quy Đổi CEFR (A1–C2)</h3>
+              <p class="text-xs text-slate-500">Đánh giá năng lực tổng hợp Nghe • Đọc • Viết • Nói theo khung tham chiếu Châu Âu</p>
             </div>
-            <div id="ieltsOverallResult" class="px-4 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold">Overall: 6.5 (CEFR B2)</div>
+            <div id="ieltsOverallResult" class="px-4 py-1.5 rounded-full bg-[#0D7A5F] text-white text-xs font-extrabold">Overall: 6.5 (CEFR B2)</div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <label class="space-y-1 font-semibold">Listening <input id="calcL" type="number" min="0" max="9" step="0.5" value="6.5" oninput="calcIeltsOverall()" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono"></label>
@@ -958,9 +983,157 @@
         </div>
       </section>
 
+      <!-- TAB 6: GÓC TẬP TRUNG — ÔN TỪ BÊN HỒ -->
+      <section id="tab-focus" class="tab-panel hidden space-y-5">
+        <div class="rounded-3xl bg-gradient-to-br from-[#071026] via-[#0E1E42] to-[#112A46] text-white p-6 sm:p-10 shadow-xl relative overflow-hidden">
+          <div class="max-w-lg mx-auto text-center space-y-5 relative z-10">
+            <div class="w-16 h-16 mx-auto rounded-full bg-amber-200/20 border border-amber-200/40 flex items-center justify-center shadow-[0_0_40px_rgba(253,224,71,0.35)]">
+              <div class="w-10 h-10 rounded-full bg-amber-200"></div>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Góc tập trung • HQMT English Hub</span>
+              <h2 class="text-3xl font-extrabold mt-1">Ôn từ bên hồ</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Chọn đáp án rồi xem ví dụ. Từ trả lời sai sẽ tự động quay lại trong cùng lượt ôn.</p>
+            </div>
+            <div id="focusSetupBox" class="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-4 text-xs">
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="setFocusMinutes(5)" class="focus-min-btn py-2 rounded-xl bg-white text-slate-900 font-bold" data-min="5">5 phút</button>
+                <button onclick="setFocusMinutes(10)" class="focus-min-btn py-2 rounded-xl bg-white/10 text-white font-bold" data-min="10">10 phút</button>
+                <button onclick="setFocusMinutes(15)" class="focus-min-btn py-2 rounded-xl bg-white/10 text-white font-bold" data-min="15">15 phút</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setFocusDir('en2vi')" class="focus-dir-btn py-2 rounded-xl bg-white text-slate-900 font-bold" data-dir="en2vi">Anh → Việt</button>
+                <button onclick="setFocusDir('vi2en')" class="focus-dir-btn py-2 rounded-xl bg-white/10 text-white font-bold" data-dir="vi2en">Việt → Anh</button>
+              </div>
+              <button onclick="startFocusLakeSession()" class="w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm transition">▶ Bắt đầu ôn 8 từ</button>
+            </div>
+            <div id="focusSessionBox" class="hidden p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-4 text-left"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: ANIME ĐẠI CHIẾN & ĐẤU TRƯỜNG CHIẾN BINH -->
+      <section id="tab-arena" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0D7A5F]">Học nghiêm túc. Chơi hết mình.</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Đấu trường Chiến binh &amp; Anime Đại Chiến</h2>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-800">
+            🏆 <span id="arenaEloLabel">1000 Elo</span>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-r from-[#16284C] via-[#1D355E] to-[#27406B] text-white p-6 sm:p-8 shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 max-w-xl">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-sky-300">Chiến binh tri thức</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold">Vào trận với kiến thức. <span class="text-emerald-300 italic">Rời trận với tiến bộ.</span></h3>
+            <p class="text-xs sm:text-sm text-slate-300">Thách đấu Akari AI (100 HP vs 100 HP) hoặc luyện phản xạ 7 câu từ vựng &amp; ngữ pháp!</p>
+            <button onclick="startAnimeBattle()" class="px-5 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition">
+              <i data-lucide="swords" class="w-4 h-4"></i> Bắt đầu Anime Đại Chiến
+            </button>
+          </div>
+          <div class="text-center px-6 py-4 rounded-2xl bg-white/10 border border-white/15 shrink-0">
+            <div class="text-xs font-bold text-amber-300">KAI (BẠN) vs AKARI (AI)</div>
+            <div class="text-lg font-black mt-1" id="battleStatusPreview">100 HP • 100 HP</div>
+          </div>
+        </div>
+
+        <div id="animeBattleArena" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+              <div class="flex justify-between text-xs font-bold text-sky-900 mb-1"><span>Kai • Bạn</span><span id="kaiHpText">100/100 HP</span></div>
+              <div class="h-2.5 rounded-full bg-sky-200 overflow-hidden"><div id="kaiHpBar" class="h-full bg-sky-600 transition-all" style="width:100%"></div></div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="flex justify-between text-xs font-bold text-rose-900 mb-1"><span>Akari • AI</span><span id="akariHpText">100/100 HP</span></div>
+              <div class="h-2.5 rounded-full bg-rose-200 overflow-hidden"><div id="akariHpBar" class="h-full bg-rose-600 transition-all" style="width:100%"></div></div>
+            </div>
+          </div>
+          <div id="battleQuestionBox" class="space-y-3 text-sm">
+            <p class="text-xs text-slate-500">Nhấn <strong>"Bắt đầu Anime Đại Chiến"</strong> ở trên để vào trận đấu từ vựng &amp; ngữ pháp!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: SỔ LỖI SAI & SAI ĐÂU, ÔN ĐÓ -->
+      <section id="tab-mistakes" class="tab-panel hidden space-y-5">
+        <div class="rounded-3xl bg-gradient-to-r from-[#0B393B] via-[#0F524C] to-[#126E5B] text-white p-6 sm:p-8 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-2">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Luyện theo chủ điểm</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">Sai đâu, ôn đó.</h2>
+            <p class="text-xs sm:text-sm text-emerald-100">Thử 5 câu chẩn đoán nhanh hoặc ôn lại toàn bộ từ bạn đã trả lời sai.</p>
+            <button onclick="startFiveQuickCheck()" class="mt-1 px-4 py-2 rounded-xl bg-emerald-300 hover:bg-emerald-200 text-slate-950 text-xs font-extrabold">Thử sức 5 câu →</button>
+          </div>
+        </div>
+
+        <div id="fiveCheckBox" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3"></div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-base font-bold text-slate-900">Sổ lỗi sai của bạn</h3>
+            <span class="text-xs font-bold text-rose-600" id="mistakePageCount">0 từ cần ôn</span>
+          </div>
+          <div id="mistakePageList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB 9: LỚP HỌC -->
+      <section id="tab-classes" class="tab-panel hidden space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Lớp học</h2>
+            <p class="text-xs text-slate-500">Vào lớp bằng mã 9 ký tự hoặc tạo lớp mới để cùng học nhóm trên HQMT • English Hub.</p>
+          </div>
+          <button onclick="createNewClassRoom()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0D7A5F] text-xs font-bold text-slate-800 shadow-sm">+ Tạo lớp</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="flex-1">
+            <div class="text-sm font-bold text-slate-900">Tham gia lớp</div>
+            <div class="text-xs text-slate-500">Nhập mã lớp (ví dụ: HQMT-2026) để tham gia lớp học.</div>
+          </div>
+          <div class="flex gap-2">
+            <input id="joinClassCodeInput" placeholder="Mã lớp" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs uppercase font-mono">
+            <button onclick="joinClassByCode()" class="px-4 py-2 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs font-bold">Vào lớp</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Lớp của bạn</h3>
+          <div id="myClassesList" class="space-y-2 text-xs text-slate-600"></div>
+        </div>
+      </section>
+
+      <!-- TAB 10: TRA CỨU MÃ CHỨNG NHẬN -->
+      <section id="tab-certlookup" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0D7A5F]">Xác thực &amp; Cấp lại Giấy chứng nhận</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Tra cứu Mã Chứng nhận</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Nhập mã chứng nhận (ví dụ: <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">HQMT-20261223-1000</code>) để kiểm tra tính xác thực và tải lại bản PDF phòng trường hợp bị mất file.</p>
+          </div>
+          <form onsubmit="lookupCertificateByCode(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="certLookupInput" required placeholder="Nhập mã chứng nhận (VD: HQMT-20261223-...)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono uppercase">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-sm font-bold inline-flex items-center justify-center gap-2">
+              <i data-lucide="search" class="w-4 h-4"></i> Tra cứu ngay
+            </button>
+          </form>
+          <div id="certLookupResult" class="hidden p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">Chứng nhận đã cấp trên thiết bị / tài khoản này</h3>
+            <button onclick="openCertificateModal()" class="text-xs font-bold text-[#0D7A5F]">+ Cấp chứng nhận mới</button>
+          </div>
+          <div id="myIssuedCertsList" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
       <!-- Copyright Footer -->
       <footer class="pt-4 border-t border-slate-200/80 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <span>© 2026 <strong>HQMT • English Hub</strong>. All rights reserved.</span>
+        <span>© 2026 <strong>HQMT • English Hub</strong>. Bản quyền thuộc về HQMT English Hub.</span>
         <span data-i18n="footerSync">Dữ liệu học tập được bảo vệ &amp; tự động đồng bộ máy chủ.</span>
       </footer>
     </main>
@@ -1249,6 +1422,30 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=3.4"></script>
+  <!-- Import Custom Exam Modal -->
+  <div id="importExamModal" onclick="if(event.target===this) closeImportExamModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Nhập đề đánh số (Tự luyện)</h3>
+        <button onclick="closeImportExamModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Chọn file .txt hoặc dán câu hỏi trắc nghiệm mỗi câu một dòng kèm đáp án để tự luyện trực tiếp trên trình duyệt.</p>
+      <div class="flex items-center gap-2">
+        <label class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer hover:bg-slate-50">
+          📄 Chọn file TXT
+          <input type="file" accept=".txt" onchange="loadExamTxtFile(event)" class="hidden">
+        </label>
+        <button type="button" onclick="fillSampleCustomExam()" class="text-xs font-bold text-[#0D7A5F]">Dán đề mẫu</button>
+      </div>
+      <textarea id="customExamText" rows="5" placeholder="1. I ___ to school yesterday. A. go B. went C. going D. gone" class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+      <input id="customExamAns" placeholder="Đáp án có số thứ tự (VD: 1.B 2.A 3.C)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono">
+      <div class="flex justify-end gap-2">
+        <button onclick="closeImportExamModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold">Hủy</button>
+        <button onclick="startCustomImportedExam()" class="px-4 py-2 rounded-xl bg-[#0D7A5F] text-white text-xs font-bold">Bắt đầu tự luyện</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=3.5"></script>
 </body>
 </html>

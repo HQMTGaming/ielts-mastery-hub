@@ -371,4 +371,42 @@ if (str_starts_with($uriPath, '/api/admin/')) {
     }
 }
 
+$certsFile = get_data_dir() . DIRECTORY_SEPARATOR . 'certificates.json';
+if ($uriPath === '/api/certificates/issue' && $method === 'POST') {
+    $body = read_json_body();
+    $user = get_auth_user((string)($body['token'] ?? ''));
+    $code = strtoupper(trim((string)($body['code'] ?? '')));
+    if (!$code) send_json(400, ['error' => 'Thiếu mã chứng nhận.']);
+    $certs = read_json_file($certsFile, []);
+    if (!is_array($certs)) $certs = [];
+    $record = [
+        'code' => $code,
+        'userId' => $user ? $user['id'] : 'guest',
+        'studentName' => mb_substr(trim((string)($body['studentName'] ?? ($user['name'] ?? 'Học viên HQMT'))), 0, 80),
+        'level' => substr((string)($body['level'] ?? 'CEFR B1'), 0, 40),
+        'masteredCount' => (int)($body['masteredCount'] ?? 0),
+        'daysDone' => (int)($body['daysDone'] ?? 0),
+        'xp' => (int)($body['xp'] ?? 0),
+        'targetLevel' => substr((string)($body['targetLevel'] ?? 'CEFR B2'), 0, 30),
+        'issueDate' => substr((string)($body['issueDate'] ?? date('d/m/Y')), 0, 30),
+        'updatedAt' => gmdate('c')
+    ];
+    $certs = array_values(array_filter($certs, fn($c) => ($c['code'] ?? '') !== $code));
+    array_unshift($certs, $record);
+    atomic_write_json($certsFile, array_slice($certs, 0, 2000));
+    send_json(200, ['ok' => true, 'certificate' => $record]);
+}
+
+if ($uriPath === '/api/certificates/lookup' && $method === 'GET') {
+    $code = strtoupper(trim((string)($_GET['code'] ?? '')));
+    if (!$code) send_json(400, ['error' => 'Vui lòng nhập mã chứng nhận.']);
+    $certs = read_json_file($certsFile, []);
+    $found = null;
+    foreach ($certs as $c) {
+        if (($c['code'] ?? '') === $code) { $found = $c; break; }
+    }
+    if (!$found) send_json(404, ['error' => 'Không tìm thấy mã chứng nhận này trên hệ thống.']);
+    send_json(200, ['ok' => true, 'certificate' => $found]);
+}
+
 send_json(404, ['error' => 'API endpoint not found']);

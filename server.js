@@ -453,6 +453,46 @@ async function handleApi(req, res, pathname) {
     }
   }
 
+  // Certificate Issue & Lookup Registry (persisted in DATA_DIR)
+  const certsFile = path.join(storage.DATA_DIR, 'certificates.json');
+  if (pathname === '/api/certificates/issue' && req.method === 'POST') {
+    const body = await readBody(req);
+    const user = getAuthUser(req, body.token);
+    const code = String(body.code || '').trim().toUpperCase();
+    if (!code) return sendJSON(res, 400, { error: 'Thiếu mã chứng nhận.' });
+    let certs = [];
+    try { if (fs.existsSync(certsFile)) certs = JSON.parse(fs.readFileSync(certsFile, 'utf8')); } catch (e) {}
+    if (!Array.isArray(certs)) certs = [];
+    const existing = certs.find((c) => c.code === code);
+    const record = {
+      code,
+      userId: user ? user.id : 'guest',
+      studentName: String(body.studentName || (user && user.name) || 'Học viên HQMT').slice(0, 80),
+      level: String(body.level || 'CEFR B1').slice(0, 40),
+      masteredCount: Number(body.masteredCount) || 0,
+      daysDone: Number(body.daysDone) || 0,
+      xp: Number(body.xp) || 0,
+      targetLevel: String(body.targetLevel || 'CEFR B2').slice(0, 30),
+      issueDate: String(body.issueDate || new Date().toLocaleDateString('vi-VN')).slice(0, 30),
+      createdAt: existing ? existing.createdAt : new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    const next = [record, ...certs.filter((c) => c.code !== code)].slice(0, 2000);
+    storage.atomicWriteJSON(certsFile, next);
+    return sendJSON(200, { ok: true, certificate: record });
+  }
+
+  if (pathname === '/api/certificates/lookup' && req.method === 'GET') {
+    const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const code = String(parsed.searchParams.get('code') || '').trim().toUpperCase();
+    if (!code) return sendJSON(res, 400, { error: 'Vui lòng nhập mã chứng nhận.' });
+    let certs = [];
+    try { if (fs.existsSync(certsFile)) certs = JSON.parse(fs.readFileSync(certsFile, 'utf8')); } catch (e) {}
+    const found = Array.isArray(certs) ? certs.find((c) => c.code === code) : null;
+    if (!found) return sendJSON(res, 404, { error: 'Không tìm thấy mã chứng nhận này trên hệ thống.' });
+    return sendJSON(200, { ok: true, certificate: found });
+  }
+
   return sendJSON(res, 404, { error: 'API endpoint not found' });
 }
 
