@@ -1,0 +1,13 @@
+{
+  "name": "hqmt-english-hub",
+  "version": "3.0.0",
+  "description": "HQMT • English Hub - Full-stack English Learning Center & PWA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

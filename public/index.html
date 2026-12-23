@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HQMT English">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <title>HQMT • English Hub — Hệ Thống Học Tiếng Anh Toàn Diện</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #F4F7FB; color: #0F172A; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .protected-content { -webkit-user-select: none; user-select: none; }
+    .glass-card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .mic-recording { animation: micPulse 1.3s infinite; }
+
+    /* Dark Mode */
+    html.dark body { background-color: #090E1A; color: #F1F5F9; }
+    html.dark aside, html.dark header, html.dark #mobileNav { background-color: #0F172A !important; border-color: #1E293B !important; }
+    html.dark .bg-white, html.dark .glass-card { background-color: #111827 !important; border-color: #1F2937 !important; color: #F1F5F9; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/60, html.dark .bg-slate-50\/70, html.dark .bg-slate-100 { background-color: #1E293B !important; border-color: #334155 !important; }
+    html.dark .text-slate-900 { color: #F8FAFC !important; }
+    html.dark .text-slate-800, html.dark .text-slate-700 { color: #E2E8F0 !important; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #94A3B8 !important; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #0F172A !important; border-color: #334155 !important; color: #F8FAFC !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #1F2937 !important; }
+
+    /* Anti-print protection */
+    @media print {
+      body * { display: none !important; }
+      body::after {
+        content: "© 2026 HQMT • English Hub. Nội dung bản quyền, vui lòng học trực tiếp trên ứng dụng.";
+        display: block;
+        padding: 40px;
+        font-size: 16px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Desktop Left Sidebar -->
+  <aside id="appSidebar" class="hidden lg:flex flex-col w-72 shrink-0 bg-white border-r border-slate-200/90 sticky top-0 h-screen p-4 justify-between z-30 overflow-y-auto no-scrollbar">
+    <div class="space-y-5">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 pt-1">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25 shrink-0 font-extrabold text-sm">
+          HQ
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-tight text-slate-900 truncate">HQMT • English Hub</h1>
+          <p class="text-[11px] text-slate-500 truncate">Trung Tâm Anh Ngữ Số • PWA</p>
+        </div>
+      </div>
+
+      <!-- Student Account Card -->
+      <div id="sidebarAccountCard" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sidebarAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">HV</div>
+            <div class="min-w-0">
+              <div id="sidebarUserName" class="text-xs font-bold text-slate-900 truncate">Chế độ Khách</div>
+              <div id="syncStatusBadge" class="text-[10px] text-slate-500 truncate">Đăng nhập để lưu tự động</div>
+            </div>
+          </div>
+          <button onclick="openAuthModal()" id="sidebarAuthBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shrink-0 transition">Đăng nhập</button>
+        </div>
+      </div>
+
+      <!-- XP & Band Rank Card -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white space-y-2 shadow-md">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-amber-300 flex items-center gap-1"><i data-lucide="trophy" class="w-3.5 h-3.5"></i><span id="sidebarRank">Band 5.5 Explorer</span></span>
+          <span id="sidebarXP" class="font-mono text-[11px] text-indigo-200">0 XP</span>
+        </div>
+        <div class="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
+          <div id="sidebarXPBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 6%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-300">
+          <span>Thuộc: <strong id="sidebarMastered" class="text-white">0</strong>/<span id="sidebarTotalVocab">900</span></span>
+          <span>Chuỗi: <strong id="sidebarStreak" class="text-orange-300">1</strong> ngày</span>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav class="space-y-1" aria-label="Menu chính">
+        <button data-tab="overview" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Tổng quan &amp; Lộ trình</span>
+        </button>
+        <button data-tab="vocab" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>Kho Từ Vựng &amp; Flashcards</span>
+        </button>
+        <button data-tab="speaking" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          <span>Phòng Nghe &amp; Nói AI</span>
+        </button>
+        <button data-tab="roots" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span>Ngữ pháp, Idioms &amp; Gốc từ</span>
+        </button>
+        <button data-tab="practice" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Trung tâm Luyện &amp; Thi</span>
+        </button>
+        <button id="adminNavBtn" onclick="openAdminModal()" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Quản trị Trung tâm</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Utilities -->
+    <div class="space-y-2 pt-4 border-t border-slate-100">
+      <button onclick="openQuickSearchModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600 transition">
+        <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tra từ nhanh</span>
+        <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px]">Ctrl+K</kbd>
+      </button>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button onclick="togglePomodoroPanel()" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1" title="Pomodoro">
+          <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+          <span id="pomoHeaderTime" class="font-mono">25:00</span>
+        </button>
+        <button onclick="openAudioSettingsModal()" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1" title="Giọng đọc">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+          <span id="headerSpeedBadge">0.9x</span>
+        </button>
+        <button onclick="toggleDarkMode()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center" title="Sáng / Tối">
+          <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <button onclick="openCertificateModal()" class="w-full py-2 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-xs font-semibold text-amber-800 flex items-center justify-center gap-1.5">
+        <i data-lucide="award" class="w-3.5 h-3.5"></i>
+        <span>Chứng nhận Học tập</span>
+      </button>
+      <button onclick="openInstallAppModal()" id="sidebarInstallBtn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span>Lưu thành Ứng dụng</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
+    <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 font-extrabold text-xs">
+          HQ
+        </div>
+        <span id="pageTitleLabel" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Tổng quan &amp; Lộ trình</span>
+        <span id="headerSyncPill" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400" id="headerSyncDot"></span>
+          <span id="headerSyncText">Chế độ Khách</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleZenMode()" id="zenModeBtn" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          <span>Tập trung</span>
+        </button>
+        <button onclick="openAuthModal()" class="lg:hidden px-2.5 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-semibold" id="mobileAuthBtn">Đăng nhập</button>
+        <button onclick="openInstallAppModal()" class="lg:hidden p-2 rounded-full bg-emerald-50 text-emerald-700" title="Lưu thành Ứng dụng"><i data-lucide="smartphone" class="w-4 h-4"></i></button>
+        <button onclick="openQuickSearchModal()" class="lg:hidden p-2 rounded-full bg-slate-100 text-slate-700"><i data-lucide="search" class="w-4 h-4"></i></button>
+        <button onclick="togglePomodoroPanel()" class="lg:hidden px-2.5 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-mono font-bold flex items-center gap-1"><i data-lucide="timer" class="w-3.5 h-3.5"></i><span id="pomoMobileTime">25:00</span></button>
+        <button onclick="toggleDarkMode()" class="lg:hidden p-2 rounded-full bg-slate-100 text-slate-700"><i data-lucide="moon" class="w-4 h-4"></i></button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        <div id="announcementBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <i data-lucide="megaphone" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div class="text-xs sm:text-sm">
+              <strong id="annTitle" class="text-amber-900">Thông báo HQMT • English Hub</strong>
+              <p id="annContent" class="text-amber-800 mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento Hero + Daily Goal -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white p-6 sm:p-8 shadow-lg flex flex-col justify-between gap-5 relative overflow-hidden">
+            <div class="space-y-3 relative z-10">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-200">HQMT • English Hub</span>
+                <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-xs font-bold text-amber-200" id="userRankBadge">Band 5.5 Explorer • 0 XP</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-xs font-bold text-emerald-200" id="placementLevelBadge">Trình độ: B1</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                Nền Tảng Học Tiếng Anh Cao Cấp — Chuẩn Trung Tâm
+              </h2>
+              <p class="text-sm text-slate-300 leading-relaxed max-w-2xl">
+                Học tới đâu tự động lưu lên máy chủ tới đó. Làm chủ 900+ từ vựng học thuật, luyện Nghe &amp; Nói AI, Ngữ pháp Destination B1–C2, Đọc &amp; Viết IELTS và Thi thử tổng hợp.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 relative z-10">
+              <button onclick="switchTab('vocab')" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="play" class="w-4 h-4"></i><span>Học Flashcards</span>
+              </button>
+              <button onclick="switchTab('speaking')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="mic" class="w-4 h-4"></i><span>Luyện Nghe &amp; Nói</span>
+              </button>
+              <button onclick="openPlacementModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="compass" class="w-4 h-4"></i><span>Kiểm tra đầu vào</span>
+              </button>
+              <button onclick="openDailyThree()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 inline-flex items-center gap-2 transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i><span>3 Từ Hôm Nay</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-indigo-600 text-xs font-bold uppercase tracking-wider">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                <span>Mục tiêu &amp; Đếm ngược</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center">
+                  <div class="text-[11px] font-bold text-indigo-600">CÒN LẠI</div>
+                  <div id="examDaysLeft" class="text-xl font-extrabold text-slate-900 mt-0.5">-- ngày</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center">
+                  <div class="text-[11px] font-bold text-emerald-700">HÔM NAY</div>
+                  <div class="text-xl font-extrabold text-slate-900 mt-0.5"><span id="todayMasteredCount">0</span>/<span id="todayGoalTarget">3</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <input id="examDateInput" type="date" onchange="saveExamGoal()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+              <select id="dailyGoalSelect" onchange="saveExamGoal()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                <option value="3">Mục tiêu: 3 từ / ngày (Bear)</option>
+                <option value="5">Mục tiêu: 5 từ / ngày</option>
+                <option value="10">Mục tiêu: 10 từ / ngày</option>
+                <option value="20">Mục tiêu: 20 từ / ngày</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5"><span>TỪ ĐÃ THUỘC</span><i data-lucide="award" class="w-4 h-4 text-emerald-500"></i></div>
+            <div class="text-2xl font-extrabold text-slate-900"><span id="kpiMastered">0</span><span class="text-xs font-medium text-slate-400"> / <span id="kpiTotalVocab">900</span></span></div>
+            <div class="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden"><div id="kpiMasteredBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5"><span>ĐIỂM NÓI TB</span><i data-lucide="mic" class="w-4 h-4 text-rose-500"></i></div>
+            <div class="text-2xl font-extrabold text-slate-900" id="kpiSpeakingAvg">--%</div>
+            <p class="text-xs text-slate-500 mt-1"><span id="kpiSpeakingCount">0</span> lượt luyện nói</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5"><span>30 NGÀY IELTS</span><i data-lucide="calendar-check" class="w-4 h-4 text-indigo-500"></i></div>
+            <div class="text-2xl font-extrabold text-slate-900"><span id="kpiDays">0</span><span class="text-xs font-medium text-slate-400"> / 30</span></div>
+            <div class="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden"><div id="kpiDaysBar" class="h-full bg-indigo-500 rounded-full transition-all" style="width:0%"></div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5"><span>QUIZ CAO NHẤT</span><i data-lucide="zap" class="w-4 h-4 text-violet-500"></i></div>
+            <div class="text-2xl font-extrabold text-slate-900" id="kpiBestQuiz">0%</div>
+            <p class="text-xs text-slate-500 mt-1"><span id="kpiBookmarks">0</span> từ đánh dấu</p>
+          </div>
+        </div>
+
+        <!-- Daily Missions + Weekly Heatmap + POS Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-rose-500"></i> Nhiệm vụ Hôm nay</h3>
+            <div id="dailyMissionsBox" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600"></i> Tiến độ Tuần (W1–W63)</h3>
+              <button onclick="openWeakWordsReview()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1 rounded-full border border-rose-200 transition">Từ hay sai: <strong id="weakWordsCount">0</strong> →</button>
+            </div>
+            <div id="weeklyHeatmap" class="grid grid-cols-7 sm:grid-cols-11 gap-1.5"></div>
+          </div>
+          <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="pie-chart" class="w-4 h-4 text-violet-600"></i> Theo Loại từ</h3>
+            <div id="posBreakdownGrid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Band Calculator, Badges, 7-Day Activity & Leaderboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i> Tính Điểm IELTS</h3>
+            <div class="grid grid-cols-4 gap-2 text-xs">
+              <div><label class="block text-slate-500 mb-1">L</label><input id="bandL" type="number" min="0" max="9" step="0.5" value="6.5" oninput="calcIeltsBand()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 font-bold text-center"></div>
+              <div><label class="block text-slate-500 mb-1">R</label><input id="bandR" type="number" min="0" max="9" step="0.5" value="7.0" oninput="calcIeltsBand()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 font-bold text-center"></div>
+              <div><label class="block text-slate-500 mb-1">W</label><input id="bandW" type="number" min="0" max="9" step="0.5" value="6.0" oninput="calcIeltsBand()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 font-bold text-center"></div>
+              <div><label class="block text-slate-500 mb-1">S</label><input id="bandS" type="number" min="0" max="9" step="0.5" value="6.5" oninput="calcIeltsBand()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 font-bold text-center"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-indigo-900">Overall:</span>
+              <span id="bandOverallResult" class="text-sm font-extrabold text-indigo-700">6.5 (CEFR B2)</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="medal" class="w-4 h-4 text-amber-500"></i> Huy Hiệu Thành Tích</h3>
+            <div id="badgesGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-sky-500"></i> Hoạt động 7 Ngày</h3>
+            <div id="activity7Days" class="grid grid-cols-7 gap-1.5 items-end h-24 pt-1"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4 text-amber-500"></i> Bảng Xếp Hạng</h3>
+              <button onclick="loadLeaderboard()" class="text-[11px] font-semibold text-indigo-600">Làm mới</button>
+            </div>
+            <div id="leaderboardList" class="space-y-1.5 max-h-32 overflow-y-auto text-xs">
+              <p class="text-slate-400">Đang tải...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VOCABULARY & FLASHCARDS -->
+      <section id="tab-vocab" class="tab-panel hidden space-y-5 protected-content">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-col lg:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="vocabSearch" type="text" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt hoặc từ đồng nghĩa..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="weekFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"><option value="all">Tất cả tuần (1–63)</option></select>
+              <select id="posFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
+                <option value="all">Mọi loại từ</option><option value="n">Danh từ (n)</option><option value="v">Động từ (v)</option><option value="adj">Tính từ (adj)</option><option value="adv">Trạng từ (adv)</option>
+              </select>
+              <select id="statusFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
+                <option value="all">Tất cả trạng thái</option><option value="unmastered">Chưa thuộc</option><option value="mastered">Đã thuộc</option><option value="bookmarked">Đã đánh dấu</option><option value="weak">Từ hay sai</option><option value="due">Đến hạn ôn (SRS)</option>
+              </select>
+              <select id="sortFilter" onchange="renderVocab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
+                <option value="week">Theo Tuần</option><option value="az">A → Z</option><option value="za">Z → A</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-600 mr-1"><strong id="vocabMatchCount" class="text-slate-900">0</strong> từ</span>
+              <button id="autoPlaylistBtn" onclick="toggleAudioPlaylist()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="headphones" class="w-3.5 h-3.5"></i><span>Nghe trang này</span></button>
+              <button onclick="openAddWordModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i><span>Thêm từ cá nhân</span></button>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button id="modeGridBtn" onclick="setVocabMode('grid')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm inline-flex items-center gap-1.5"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Thẻ từ</span></button>
+              <button id="modeFlashBtn" onclick="setVocabMode('flashcard')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5"><i data-lucide="gallery-horizontal-end" class="w-3.5 h-3.5"></i><span>Flashcard 3D</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="vocabGridView" class="space-y-4">
+          <div id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          <div id="vocabPagination" class="flex items-center justify-center gap-2 pt-2"></div>
+        </div>
+
+        <div id="vocabFlashcardView" class="hidden max-w-2xl mx-auto space-y-4">
+          <div class="flex items-center justify-between text-xs text-slate-600 flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span>Thẻ <strong id="fcIndex">1</strong> / <strong id="fcTotal">0</strong></span>
+              <button onclick="shuffleFlashcards()" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold inline-flex items-center gap-1"><i data-lucide="shuffle" class="w-3 h-3"></i> Xáo trộn</button>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium"><input id="fcAutoSpeakCheck" type="checkbox" class="rounded text-indigo-600"><span>Tự động đọc</span></label>
+          </div>
+
+          <div class="perspective-1000">
+            <div id="flashcardInner" onclick="flipFlashcard()" class="transform-style-3d relative w-full min-h-[340px] cursor-pointer">
+              <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span id="fcWeekBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">Week 1</span>
+                  <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                    <button onclick="speakCurrentWord()" class="p-2 rounded-xl bg-indigo-50 text-indigo-700"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                    <button onclick="practiceSpeakCurrentWord()" class="p-2 rounded-xl bg-rose-50 text-rose-600"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                    <button id="fcBookmarkBtn" onclick="toggleCurrentBookmark()" class="p-2 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+                <div class="text-center space-y-2.5 my-auto py-4">
+                  <span id="fcPos" class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-mono">adj</span>
+                  <h3 id="fcWord" class="text-3xl sm:text-4xl font-extrabold text-slate-900">Word</h3>
+                  <p id="fcIpa" class="text-base font-mono text-indigo-600"></p>
+                  <div id="fcSpeakResult" class="hidden text-xs font-medium px-3 py-1.5 rounded-xl inline-block"></div>
+                </div>
+                <div class="text-center text-xs text-slate-400">Bấm vào thẻ để lật xem nghĩa &amp; ví dụ</div>
+              </div>
+              <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-950 to-slate-900 text-white rounded-3xl border border-indigo-800 shadow-md p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                <div class="flex items-center justify-between">
+                  <span id="fcBackWord" class="text-lg font-bold text-indigo-200"></span>
+                  <button onclick="event.stopPropagation(); speakCurrentExample()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Đọc ví dụ</span></button>
+                </div>
+                <div class="space-y-3 my-auto py-2">
+                  <div><p id="fcEnDef" class="text-sm sm:text-base text-white font-medium"></p><p id="fcViDef" class="text-sm text-emerald-300 mt-1"></p></div>
+                  <div class="p-3 rounded-2xl bg-white/10 border border-white/10 space-y-1"><p id="fcExEn" class="text-xs sm:text-sm text-slate-100 italic"></p><p id="fcExVi" class="text-xs text-slate-300"></p></div>
+                </div>
+                <div class="text-center text-xs text-indigo-300">Bấm lại để úp thẻ</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="rateSRS(1)" class="py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Khó (1 ngày)</button>
+              <button onclick="rateSRS(3)" class="py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold">Vừa (3 ngày)</button>
+              <button onclick="rateSRS(7)" class="py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">Dễ (7 ngày)</button>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold inline-flex items-center gap-1.5"><i data-lucide="chevron-left" class="w-4 h-4"></i><span>Trước</span></button>
+              <button id="fcMasterBtn" onclick="toggleCurrentMastered()" class="flex-1 max-w-xs px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i><span>Đã thuộc</span></button>
+              <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold inline-flex items-center gap-1.5"><span>Sau</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SPEAKING & LISTENING STUDIO -->
+      <section id="tab-speaking" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="mic" class="w-5 h-5 text-rose-500"></i> Phòng Luyện Nói &amp; Chấm Phát Âm</h2>
+              <button onclick="pickRandomSpeakingItem()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Đổi từ mới</button>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span id="spWeekBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold mb-1">Week 1</span>
+                  <h3 id="spWord" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Word</h3>
+                  <p id="spIpa" class="text-sm font-mono text-indigo-600"></p>
+                </div>
+                <button onclick="speakText(currentSpeakingItem.word)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm"><i data-lucide="volume-2" class="w-4 h-4 text-indigo-600"></i><span>Nghe mẫu từ</span></button>
+              </div>
+              <p class="text-sm font-semibold text-indigo-700" id="spVi"></p>
+              <p class="text-xs text-slate-500" id="spEn"></p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase text-slate-400">Shadowing câu ví dụ</span>
+                  <button onclick="speakText(currentSpeakingItem.ex_en || currentSpeakingItem.word)" class="text-xs font-semibold text-indigo-600 inline-flex items-center gap-1"><i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Nghe cả câu</button>
+                </div>
+                <p id="spExEn" class="text-sm italic text-slate-800"></p>
+                <p id="spExVi" class="text-xs text-slate-500"></p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-2">
+                <button id="spModeWordBtn" onclick="setSpeakingTargetMode('word')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Đọc 1 Từ</button>
+                <button id="spModeSentenceBtn" onclick="setSpeakingTargetMode('sentence')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Đọc Cả Câu Ví Dụ</button>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button id="spMicBtn" onclick="startSpeakingRecognition()" class="flex-1 min-w-[200px] px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm"><i data-lucide="mic" class="w-4 h-4"></i><span id="spMicBtnText">Bấm để Nói &amp; Chấm điểm</span></button>
+                <button id="recBtn" onclick="toggleVoiceRecorder()" class="px-4 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-2"><i data-lucide="circle-dot" class="w-4 h-4 text-rose-500"></i><span id="recBtnText">Ghi âm tự nghe lại</span></button>
+              </div>
+              <div id="spFeedbackBox" class="hidden p-4 rounded-2xl border space-y-2">
+                <div class="flex items-center justify-between"><span class="text-xs font-bold uppercase" id="spScoreLabel">Kết quả</span><span id="spScoreBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold"></span></div>
+                <p class="text-xs text-slate-500">Bạn vừa nói: <strong id="spTranscript" class="text-slate-900"></strong></p>
+                <div id="spWordDiff" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div id="recPlaybackBox" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-semibold text-slate-700">Bản ghi âm:</span>
+                <audio id="recAudioEl" controls class="h-8 flex-1 min-w-[200px]"></audio>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="message-square-quote" class="w-4 h-4 text-indigo-600"></i> Mô phỏng IELTS Speaking Part 2</h3>
+                <button onclick="nextCueCard()" class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Đổi Cue Card</button>
+              </div>
+              <div id="cueCardBox" class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-1.5 text-xs sm:text-sm"></div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span id="cueTimerBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono text-xs font-bold">Chuẩn bị: 01:00</span>
+                <div class="flex gap-2">
+                  <button onclick="startCueTimer(60, 'Chuẩn bị')" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold">1p chuẩn bị</button>
+                  <button onclick="startCueTimer(120, 'Nói Part 2')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">2p nói</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5 h-fit">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="ear" class="w-5 h-5 text-indigo-600"></i> Nghe &amp; Gõ Từ (Dictation)</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Đúng: <span id="dictScore">0</span></span>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2.5">
+              <button onclick="playDictationAudio()" class="w-12 h-12 mx-auto rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-md"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+              <p class="text-xs text-slate-500">Gợi ý: <strong id="dictHintVi" class="text-slate-800">...</strong></p>
+            </div>
+            <form onsubmit="checkDictation(event)" class="space-y-2.5">
+              <input id="dictInput" type="text" autocomplete="off" placeholder="Nhập từ tiếng Anh..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono">
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Kiểm tra</button>
+                <button type="button" onclick="nextDictationWord()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Từ mới</button>
+              </div>
+            </form>
+            <div id="dictFeedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="headphones" class="w-4 h-4 text-violet-600"></i> Nghe &amp; Chọn Nghĩa</h4>
+                <button onclick="nextListeningQuiz()" class="text-xs font-semibold text-indigo-600">Câu khác</button>
+              </div>
+              <button onclick="playListeningQuizAudio()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="volume-2" class="w-4 h-4"></i> Phát âm thanh</button>
+              <div id="listenQuizOptions" class="grid grid-cols-1 gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GRAMMAR, IDIOMS, IRREGULAR VERBS, ROOTS & ANALYZER -->
+      <section id="tab-roots" class="tab-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="book-open-check" class="w-5 h-5 text-indigo-600"></i> Luyện Ngữ Pháp Chuẩn Destination B1 – C2</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Chọn cấp độ để làm bài tập ngữ pháp trọng tâm có giải thích chi tiết.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="loadGrammarQuiz('B1')" data-glvl="B1" class="glvl-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Destination B1</button>
+              <button onclick="loadGrammarQuiz('B2')" data-glvl="B2" class="glvl-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Destination B2</button>
+              <button onclick="loadGrammarQuiz('C1-C2')" data-glvl="C1-C2" class="glvl-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Destination C1–C2</button>
+            </div>
+          </div>
+          <div id="grammarQuizBox" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Idioms & Irregular Verbs Lab -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="quote" class="w-4 h-4 text-amber-500"></i> Idioms IELTS Speaking Band 7.5+</h3>
+            <div id="idiomsGrid" class="space-y-2 max-h-72 overflow-y-auto"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="table" class="w-4 h-4 text-sky-600"></i> Động từ Bất quy tắc</h3>
+              <input id="irregSearch" oninput="renderIrregularVerbs()" placeholder="Tìm động từ..." class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs w-36">
+            </div>
+            <div id="irregTable" class="max-h-72 overflow-y-auto text-xs space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Tiền tố &amp; Gốc từ (Anglo-Saxon • Latin • Greek)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Đoán nghĩa từ mới trong IELTS Reading qua cấu tạo từ.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="rootCategoryBtns">
+              <button data-cat="all" class="root-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Tất cả</button>
+              <button data-cat="anglo" class="root-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Anglo-Saxon</button>
+              <button data-cat="latin-prefix" class="root-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Latin Prefixes</button>
+              <button data-cat="latin-root" class="root-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Latin Roots</button>
+              <button data-cat="greek" class="root-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Greek Elements</button>
+            </div>
+          </div>
+          <div id="rootsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="scan-search" class="w-4 h-4 text-indigo-600"></i> Bộ Quét Từ Học Thuật (Reading / Writing Analyzer)</h3>
+            <button onclick="fillSampleAcademicText()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Dán đoạn mẫu</button>
+          </div>
+          <textarea id="analyzerInput" rows="3" placeholder="Dán đoạn văn tiếng Anh vào đây để tìm từ học thuật..." class="w-full p-3 rounded-xl border border-slate-200 text-sm"></textarea>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <button onclick="analyzeAcademicText()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i> Quét từ học thuật</button>
+            <span id="analyzerStats" class="text-xs font-semibold text-slate-600"></span>
+          </div>
+          <div id="analyzerOutput" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i> Phrasal Verbs &amp; Collocations (Destination B1–C2)</h3>
+            <div class="flex gap-1.5">
+              <button onclick="renderPhrasalLab('all')" class="pv-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white" data-lvl="all">Tất cả</button>
+              <button onclick="renderPhrasalLab('B1')" class="pv-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700" data-lvl="B1">B1</button>
+              <button onclick="renderPhrasalLab('B2')" class="pv-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700" data-lvl="B2">B2</button>
+              <button onclick="renderPhrasalLab('C1-C2')" class="pv-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700" data-lvl="C1-C2">C1–C2</button>
+            </div>
+          </div>
+          <div id="phrasalLabGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PRACTICE CENTER -->
+      <section id="tab-practice" class="tab-panel hidden space-y-5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="switchPracticeSub('quiz')" data-psub="quiz" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white whitespace-nowrap shadow-sm">1. Trắc nghiệm &amp; Thi thử</button>
+          <button onclick="switchPracticeSub('vocabgames')" data-psub="vocabgames" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">2. Ghép từ &amp; Ngữ cảnh</button>
+          <button onclick="switchPracticeSub('readwrite')" data-psub="readwrite" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">3. Đọc &amp; Viết IELTS</button>
+          <button onclick="switchPracticeSub('roadmap30')" data-psub="roadmap30" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">4. Lộ trình 30 Ngày</button>
+        </div>
+
+        <div id="psub-quiz" class="psub-panel space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900">Trắc nghiệm Từ vựng (10 câu)</h3>
+                <button onclick="startNewQuiz()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Đề mới</button>
+              </div>
+              <div id="quizContainer" class="space-y-3.5"></div>
+            </div>
+            <div class="lg:col-span-5 space-y-5">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 class="text-base font-bold text-slate-900">Thử Thách 60s (Speed Blitz)</h3>
+                  <div class="flex items-center gap-2">
+                    <span id="blitzTimer" class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 font-mono text-xs font-bold">60s</span>
+                    <button onclick="startBlitzGame()" id="blitzStartBtn" class="px-3 py-1.5 rounded-xl bg-orange-500 text-white text-xs font-semibold">Chơi ngay</button>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-500">Kỷ lục: <strong id="blitzBestScore">0</strong> điểm</p>
+                <div id="blitzArea" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-center"></div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 class="text-base font-bold text-slate-900">Thi Thử 15 câu (5 phút)</h3>
+                  <div class="flex items-center gap-2">
+                    <span id="examTimerBadge" class="px-2.5 py-1 rounded-full bg-slate-100 font-mono text-xs font-bold">05:00</span>
+                    <button onclick="startMiniExam()" id="startExamBtn" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Bắt đầu</button>
+                  </div>
+                </div>
+                <div id="miniExamArea" class="hidden space-y-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="psub-vocabgames" class="psub-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Ghép Cặp Từ Học Thuật</h3>
+              <button onclick="startMatchingGame()" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold">Ván mới</button>
+            </div>
+            <div id="matchingStatus" class="text-xs font-semibold text-slate-600">Đã ghép: <span id="matchCount">0</span> / 5 cặp</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="matchingBoard"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Điền Từ Vào Ngữ Cảnh (Cloze)</h3>
+              <button onclick="startClozeQuestion()" class="px-3 py-1 rounded-xl bg-sky-50 text-sky-700 text-xs font-semibold">Câu khác</button>
+            </div>
+            <div id="clozeBox" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Ghép Câu Ví Dụ (Scramble)</h3>
+              <button onclick="startScrambleGame()" class="px-3 py-1 rounded-xl bg-teal-50 text-teal-700 text-xs font-semibold">Câu mới</button>
+            </div>
+            <div id="scrambleArea" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Tư duy Tương đồng (Analogies)</h3>
+              <button onclick="nextAnalogySet()" class="px-3 py-1 rounded-xl bg-violet-50 text-violet-700 text-xs font-semibold">Câu khác</button>
+            </div>
+            <div id="analogyBox" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <div id="psub-readwrite" class="psub-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 protected-content">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <select id="readingPassageSelect" onchange="renderReadingPassage()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+                  <option value="air">Bài đọc 1: Air Pollution (Environment)</option>
+                  <option value="ai">Bài đọc 2: Automation &amp; AI (Technology)</option>
+                  <option value="edu">Bài đọc 3: Bilingual Education (Society)</option>
+                </select>
+                <button onclick="checkReadingTFNG()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-semibold">Chấm bài</button>
+              </div>
+              <div id="readingPassageBody" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2 leading-relaxed"></div>
+              <div id="readingQuestionsBox" class="space-y-2 text-xs"></div>
+              <div id="readingFeedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900">Speaking Part 3 Cloze (Day 28)</h3>
+                <button onclick="checkEnvExercise()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Kiểm tra</button>
+              </div>
+              <div id="envExerciseBox" class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-200"></div>
+              <div id="envExerciseFeedback" class="hidden text-xs font-medium p-3 rounded-xl"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 h-fit">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-base font-bold text-slate-900">Phòng Luyện Viết IELTS Writing Lab</h3>
+              <select id="writingPromptSelect" onchange="updateWritingPrompt()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                <option value="env">Task 2: Environment (Day 28)</option>
+                <option value="media">Task 2: Media (Day 30)</option>
+                <option value="law">Task 2: Law &amp; Crime (Day 29)</option>
+                <option value="life">Task 2: Lifestyle (Day 22)</option>
+              </select>
+            </div>
+            <div id="writingPromptBox" class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs sm:text-sm text-indigo-950 font-medium"></div>
+            <div id="writingVocabChips" class="flex flex-wrap gap-1.5"></div>
+            <textarea id="writingEditor" oninput="updateWritingStats()" rows="7" placeholder="Viết bài luận IELTS của bạn tại đây..." class="w-full p-3 rounded-xl border border-slate-200 text-sm"></textarea>
+            <div class="flex items-center justify-between text-xs font-semibold flex-wrap gap-2">
+              <span>Số từ: <strong id="writingWordCount" class="text-indigo-600">0</strong></span>
+              <div class="flex gap-2">
+                <button onclick="checkWritingAcademicWords()" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold">Quét từ vựng</button>
+                <button onclick="submitEssayToServer()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Nộp &amp; Lưu bài viết</button>
+              </div>
+            </div>
+            <div id="writingFeedback" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1"></div>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <h4 class="text-xs font-bold text-slate-700">Lịch sử bài viết đã lưu trên máy chủ</h4>
+              <div id="essayHistoryList" class="space-y-2 max-h-40 overflow-y-auto text-xs text-slate-500">Chưa có bài viết nào.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="psub-roadmap30" class="psub-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Lộ trình 30 Ngày Phủ Xanh IELTS</h3>
+              <p class="text-xs text-slate-500">Tick hoàn thành từng ngày và bấm "Tóm tắt" để xem công thức ngữ pháp</p>
+            </div>
+            <span id="daysProgressBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0/30</span>
+          </div>
+          <div id="thirtyDaysList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Copyright Footer -->
+      <footer class="pt-4 border-t border-slate-200/80 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>© 2026 <strong>HQMT • English Hub</strong>. All rights reserved.</span>
+        <span>Dữ liệu học tập được bảo vệ &amp; tự động đồng bộ máy chủ.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 h-16">
+    <button data-tab="overview" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-indigo-600"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Tổng quan</span></button>
+    <button data-tab="vocab" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="layers" class="w-4 h-4"></i><span>Từ vựng</span></button>
+    <button data-tab="speaking" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="mic" class="w-4 h-4"></i><span>Nghe Nói</span></button>
+    <button data-tab="roots" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="git-branch" class="w-4 h-4"></i><span>Ngữ pháp</span></button>
+    <button data-tab="practice" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="sparkles" class="w-4 h-4"></i><span>Luyện thi</span></button>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg">
+    <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- Auth Modal (Login / Register / Profile / Change Password) -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Tài khoản • HQMT English Hub</h3>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div id="authErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+      <div id="authLoggedOutView" class="space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+          <button onclick="switchAuthTab('login')" id="authTabLoginBtn" class="py-2 rounded-lg bg-white text-slate-900 shadow-sm">Đăng nhập</button>
+          <button onclick="switchAuthTab('register')" id="authTabRegBtn" class="py-2 rounded-lg text-slate-600">Đăng ký mới</button>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3 text-sm">
+          <input id="loginEmail" type="email" required placeholder="Email học viên" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <div class="relative">
+            <input id="loginPassword" type="password" required placeholder="Mật khẩu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 pr-16">
+            <button type="button" onclick="togglePassVisibility('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-semibold">Hiện</button>
+          </div>
+          <button id="loginSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Đăng nhập &amp; Đồng bộ</button>
+        </form>
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3 text-sm">
+          <input id="regName" required placeholder="Họ và tên học viên" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <input id="regEmail" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <div class="relative">
+            <input id="regPassword" type="password" required minlength="6" placeholder="Mật khẩu (tối thiểu 6 ký tự)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 pr-16">
+            <button type="button" onclick="togglePassVisibility('regPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-semibold">Hiện</button>
+          </div>
+          <select id="regTargetBand" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+            <option value="6.0">Mục tiêu: IELTS 6.0</option>
+            <option value="6.5">Mục tiêu: IELTS 6.5</option>
+            <option value="7.0" selected>Mục tiêu: IELTS 7.0</option>
+            <option value="7.5">Mục tiêu: IELTS 7.5+</option>
+            <option value="8.0">Mục tiêu: IELTS 8.0+</option>
+          </select>
+          <button id="regSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">Tạo tài khoản Học viên</button>
+        </form>
+      </div>
+
+      <div id="authLoggedInView" class="hidden space-y-4 text-sm">
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+          <div class="font-bold text-slate-900" id="profileNameLabel"></div>
+          <div class="text-xs text-slate-600" id="profileEmailLabel"></div>
+          <div class="text-xs font-semibold text-indigo-700" id="profileBandLabel"></div>
+        </div>
+        <form onsubmit="handleUpdateProfile(event)" class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+          <div class="font-bold text-slate-700">Cập nhật Hồ sơ</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="profEditName" placeholder="Tên hiển thị" class="px-3 py-2 rounded-lg border border-slate-200">
+            <select id="profEditBand" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+              <option value="6.0">IELTS 6.0</option><option value="6.5">IELTS 6.5</option><option value="7.0">IELTS 7.0</option><option value="7.5">IELTS 7.5+</option><option value="8.0">IELTS 8.0+</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white font-semibold">Lưu Hồ sơ</button>
+        </form>
+        <form onsubmit="handleChangePassword(event)" class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+          <div class="font-bold text-slate-700">Đổi Mật khẩu</div>
+          <input id="oldPassInput" type="password" required placeholder="Mật khẩu hiện tại" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+          <input id="newPassInput" type="password" required minlength="6" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+          <button type="submit" class="w-full py-2 rounded-lg bg-indigo-600 text-white font-semibold">Cập nhật Mật khẩu</button>
+        </form>
+        <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-semibold">Đăng xuất</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Modal -->
+  <div id="certificateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-300 space-y-4 text-center relative">
+      <button onclick="closeCertificateModal()" class="absolute right-4 top-4 p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">HQMT • English Hub</div>
+      <h3 class="text-2xl font-extrabold text-slate-900">CHỨNG NHẬN HỌC TẬP</h3>
+      <p class="text-xs text-slate-500">Chứng nhận học viên</p>
+      <div id="certStudentName" class="text-2xl font-extrabold text-indigo-700">Học viên HQMT</div>
+      <p class="text-xs sm:text-sm text-slate-600" id="certStatsText"></p>
+      <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Cấp bởi: <strong>HQMT • English Hub</strong></span>
+        <span id="certDate"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Placement Test Modal -->
+  <div id="placementModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="compass" class="w-5 h-5 text-amber-500"></i> Kiểm tra Trình độ Đầu vào</h3>
+        <button onclick="closePlacementModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="placementBody" class="space-y-3 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-amber-600"></i> Quản trị HQMT • English Hub</h3>
+        <button onclick="closeAdminModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="adminStatsBox" class="grid grid-cols-3 gap-3 text-center text-xs"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onsubmit="adminAddVocab(event)" class="p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+          <h4 class="font-bold text-sm">Thêm Từ vựng Toàn Trung tâm</h4>
+          <input id="admWord" required placeholder="Từ tiếng Anh" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+          <input id="admVi" required placeholder="Nghĩa tiếng Việt" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+          <input id="admPos" placeholder="Loại từ (n, v, adj)" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+          <input id="admEx" placeholder="Câu ví dụ" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+          <button type="submit" class="w-full py-2 rounded-lg bg-indigo-600 text-white font-semibold">Lưu vào Kho Trung tâm</button>
+        </form>
+        <form onsubmit="adminAddAnnouncement(event)" class="p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+          <h4 class="font-bold text-sm">Đăng Thông báo Học viên</h4>
+          <input id="admAnnTitle" required placeholder="Tiêu đề thông báo" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+          <textarea id="admAnnContent" required rows="3" placeholder="Nội dung thông báo..." class="w-full px-3 py-2 rounded-lg border border-slate-200"></textarea>
+          <button type="submit" class="w-full py-2 rounded-lg bg-amber-600 text-white font-semibold">Đăng thông báo</button>
+        </form>
+      </div>
+      <div class="space-y-2">
+        <h4 class="font-bold text-sm">Danh sách Học viên &amp; Tiến độ</h4>
+        <div id="adminStudentsList" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App Modal -->
+  <div id="installAppModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="smartphone" class="w-5 h-5 text-indigo-600"></i> Lưu thành Ứng dụng (PWA)</h3>
+        <button onclick="closeInstallAppModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600">
+        <p>Cài đặt trực tiếp <strong>HQMT • English Hub</strong> thành Ứng dụng trên điện thoại hoặc máy tính — <strong>không cần tải file</strong>, dữ liệu tự động lưu trên máy chủ.</p>
+        <button id="nativeInstallBtn" onclick="triggerNativeInstall()" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-sm">Cài đặt Ứng dụng Ngay</button>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 space-y-1 text-xs">
+          <strong>Hướng dẫn nhanh trên Điện thoại &amp; Máy tính:</strong>
+          <ul class="list-disc pl-4 space-y-1 mt-1">
+            <li><strong>Android (Chrome):</strong> Bấm biểu tượng <strong>⋮ (Menu)</strong> → chọn <strong>Cài đặt ứng dụng / Thêm vào màn hình chính</strong>.</li>
+            <li><strong>iPhone / iPad (Safari):</strong> Bấm nút <strong>Chia sẻ (Share)</strong> ở thanh dưới → chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong>.</li>
+            <li><strong>Máy tính (Chrome / Edge):</strong> Bấm biểu tượng <strong>Cài đặt (⊕)</strong> ở góc phải thanh địa chỉ.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Search, Pomodoro, Audio Settings, Daily 3, Add Word, Note, Grammar Modals -->
+  <div id="quickSearchModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/50 backdrop-blur-sm p-4 pt-16">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
+        <i data-lucide="search" class="w-4 h-4 text-indigo-600"></i>
+        <input id="quickSearchInput" oninput="runQuickSearch()" placeholder="Gõ từ tiếng Anh hoặc tiếng Việt để tra nhanh..." class="flex-1 text-sm focus:outline-none bg-transparent">
+        <button onclick="closeQuickSearchModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="quickSearchResults" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <div id="pomoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4 text-rose-500"></i> Đồng hồ Pomodoro</h3>
+        <button onclick="togglePomodoroPanel()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="py-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <div id="pomoModeLabel" class="text-xs font-bold uppercase text-rose-600 mb-1">Phiên Học Tập trung</div>
+        <div id="pomoBigTime" class="text-4xl font-extrabold font-mono text-slate-900">25:00</div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <button onclick="setPomoMode('study')" class="py-2 rounded-xl bg-indigo-50 text-indigo-700">Học (25 phút)</button>
+        <button onclick="setPomoMode('break')" class="py-2 rounded-xl bg-emerald-50 text-emerald-700">Nghỉ (5 phút)</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="startStopPomo()" id="pomoPlayBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold">Bắt đầu</button>
+        <button onclick="resetPomo()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold">Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="audioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="volume-2" class="w-5 h-5 text-indigo-600"></i> Cài đặt Giọng đọc</h3>
+        <button onclick="closeAudioSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Giọng đọc tiếng Anh</label>
+          <select id="voiceSelect" onchange="updateAudioPref()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"></select>
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5"><span>Tốc độ đọc</span><span id="speedLabel" class="text-indigo-600 font-bold">0.9x</span></div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="setSpeechRate(0.65)" data-rate="0.65" class="rate-btn py-2 rounded-xl border text-xs font-semibold">0.65x</button>
+            <button onclick="setSpeechRate(0.75)" data-rate="0.75" class="rate-btn py-2 rounded-xl border text-xs font-semibold">0.75x</button>
+            <button onclick="setSpeechRate(0.9)" data-rate="0.9" class="rate-btn py-2 rounded-xl border text-xs font-semibold">0.9x</button>
+            <button onclick="setSpeechRate(1.0)" data-rate="1.0" class="rate-btn py-2 rounded-xl border text-xs font-semibold">1.0x</button>
+            <button onclick="setSpeechRate(1.15)" data-rate="1.15" class="rate-btn py-2 rounded-xl border text-xs font-semibold">1.15x</button>
+          </div>
+        </div>
+        <button onclick="speakText('Simultaneously, we can mitigate environmental challenges.')" class="w-full py-2.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe thử giọng đọc</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dailyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">3 Từ Vựng Hôm Nay (Chuẩn Bear)</h3>
+        <button onclick="closeDailyModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="dailyModalContent" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="addWordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Thêm Từ Vựng Cá Nhân</h3>
+        <button onclick="closeAddWordModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveCustomWord(event)" class="space-y-3 text-sm">
+        <input id="cwWord" required placeholder="Từ tiếng Anh (vd: Ubiquitous)" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cwPos" placeholder="Loại từ (adj, v, n)" class="px-3 py-2 rounded-xl border border-slate-200">
+          <input id="cwIpa" placeholder="IPA" class="px-3 py-2 rounded-xl border border-slate-200 font-mono text-xs">
+        </div>
+        <input id="cwVi" required placeholder="Nghĩa tiếng Việt" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+        <input id="cwEn" placeholder="Đồng nghĩa tiếng Anh" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+        <input id="cwEx" placeholder="Câu ví dụ (tùy chọn)" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-semibold">Lưu lên Máy chủ</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Ghi chú: <span id="noteWordTitle" class="text-indigo-600"></span></h3>
+        <button onclick="closeNoteModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <textarea id="noteTextarea" rows="4" placeholder="Nhập mẹo nhớ, collocations..." class="w-full p-3 rounded-xl border border-slate-200 text-sm"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeNoteModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Hủy</button>
+        <button onclick="saveWordNote()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="grammarModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="grammarModalTitle" class="text-base font-bold text-slate-900">Tóm tắt</h3>
+        <button onclick="closeGrammarModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="grammarModalBody" class="text-sm text-slate-700 space-y-3"></div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

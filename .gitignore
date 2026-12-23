@@ -1,0 +1,17 @@
+# Environment & Secrets
+.env
+.env.local
+
+# Persistent User Data (NEVER overwrite on git pull / deploy)
+../ielts-hub-data/
+../hqmt-english-data/
+ielts-hub-data/
+hqmt-english-data/
+storage-data/
+*.tmp.*
+
+# Dependencies & Logs
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db

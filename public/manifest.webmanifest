@@ -1,0 +1,26 @@
+{
+  "name": "HQMT • English Hub",
+  "short_name": "HQMT English",
+  "description": "HQMT • English Hub — Hệ thống học Tiếng Anh toàn diện: Từ vựng học thuật, Nghe Nói AI, Đọc Viết IELTS, Ngữ pháp & Thi thử.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F7FB",
+  "theme_color": "#4F46E5",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

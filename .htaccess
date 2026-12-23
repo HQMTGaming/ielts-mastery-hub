@@ -1,0 +1,17 @@
+RewriteEngine On
+
+# Block direct access to internal folders & sensitive files
+RewriteRule ^(src|data|php-api|storage-data)/ - [F,L]
+RewriteRule ^(\.env|package\.json|server\.js|router\.php)$ - [F,L]
+
+# Route /api/* to PHP API handler when running on Apache/cPanel PHP
+RewriteRule ^api/(.*)$ php-api/api.php [QSA,L]
+
+# Serve static files from public/
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
+RewriteRule ^(.*)$ public/$1 [L]
+
+# SPA fallback to public/index.html
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^ public/index.html [L]

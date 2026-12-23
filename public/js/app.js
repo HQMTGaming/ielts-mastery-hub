@@ -1,0 +1,1547 @@
+'use strict';
+
+let BASE_VOCAB_DATA = [];
+let VOCAB_DATA = [];
+
+const ROOTS_DATA = [
+  { cat: 'anglo', title: 'FORE-', meaning: 'Trước, phía trước (Beforehand, front)', examples: ['Forecast', 'Foresee', 'Foresight', 'Foremost'] },
+  { cat: 'anglo', title: 'MIS-', meaning: 'Sai, xấu, nhầm lẫn (Bad, badly, wrong)', examples: ['Misbehave', 'Misfortune', 'Mislead', 'Mistrust'] },
+  { cat: 'anglo', title: 'OVER-', meaning: 'Quá mức, vượt quá (Too, excessively, beyond)', examples: ['Overcome', 'Overlook', 'Overwhelmed', 'Overestimate'] },
+  { cat: 'anglo', title: 'UN-', meaning: 'Không, ngược lại (Not, lack of, opposite)', examples: ['Unanimous', 'Unassuming', 'Unprecedented', 'Unwarranted'] },
+  { cat: 'anglo', title: 'UNDER-', meaning: 'Dưới, không đủ (Beneath, lower, insufficient)', examples: ['Undermine', 'Underestimate', 'Underlying', 'Undergo'] },
+  { cat: 'anglo', title: 'WITH-', meaning: 'Lùi lại, chống lại (Back, away, against)', examples: ['Withdraw', 'Withhold', 'Withstand'] },
+  { cat: 'latin-prefix', title: 'AD-', meaning: 'Hướng tới, gần (To, toward, near)', examples: ['Adjacent', 'Adhere', 'Advocate', 'Adverse'] },
+  { cat: 'latin-prefix', title: 'ANTE- / POST-', meaning: 'Trước (Before) / Sau (After)', examples: ['Antecedent', 'Postpone', 'Postscript', 'Posterior'] },
+  { cat: 'latin-prefix', title: 'BENE- / MAL-', meaning: 'Tốt (Good, well) / Xấu (Bad, ill)', examples: ['Beneficial', 'Benevolent', 'Malicious', 'Malfunction'] },
+  { cat: 'latin-prefix', title: 'CIRCUM-', meaning: 'Xung quanh (Around, round)', examples: ['Circumvent', 'Circumstance', 'Circumscribe'] },
+  { cat: 'latin-prefix', title: 'CON- / CO- / COL-', meaning: 'Cùng nhau, hoàn toàn (Together, with)', examples: ['Concur', 'Concurrent', 'Collaborate', 'Coherent'] },
+  { cat: 'latin-prefix', title: 'DE- / DIS-', meaning: 'Xuống, tách rời, ngược lại (Down, apart, opposite)', examples: ['Demolish', 'Deteriorate', 'Discontent', 'Discrepancy'] },
+  { cat: 'latin-prefix', title: 'EX- / E-', meaning: 'Ra ngoài, trước đây (Out, former)', examples: ['Exonerate', 'Extemporaneous', 'Eradicate', 'Evade'] },
+  { cat: 'latin-prefix', title: 'IN- / IL- / IM- / IR-', meaning: 'Không (Not) hoặc Vào trong (In, into)', examples: ['Illegible', 'Inadvertently', 'Impartial', 'Irrelevant'] },
+  { cat: 'latin-prefix', title: 'INTER- / INTRA-', meaning: 'Giữa (Between) / Bên trong (Within)', examples: ['Intervene', 'Interim', 'Intramural', 'Intravenous'] },
+  { cat: 'latin-prefix', title: 'PER- / PRE- / PRO-', meaning: 'Xuyên qua / Trước / Tiến về phía trước', examples: ['Permanent', 'Pervasive', 'Preclude', 'Prohibit'] },
+  { cat: 'latin-root', title: 'AM, AMOR', meaning: 'Yêu thích, thân thiện (Love, friendliness)', examples: ['Amicable', 'Amorous', 'Enamored'] },
+  { cat: 'latin-root', title: 'ANIM', meaning: 'Tâm trí, tinh thần (Mind, will, spirit)', examples: ['Unanimous', 'Animosity', 'Magnanimous'] },
+  { cat: 'latin-root', title: 'FIN', meaning: 'Kết thúc, giới hạn (End, boundary, limit)', examples: ['Finite', 'Infinite', 'Confine', 'Definitive'] },
+  { cat: 'latin-root', title: 'FLU, FLUC, FLUX', meaning: 'Chảy, trôi (Flow)', examples: ['Fluctuate', 'Fluent', 'Affluent', 'Influx'] },
+  { cat: 'latin-root', title: 'GEN, GENER', meaning: 'Sinh ra, chủng loại (Birth, kind, class)', examples: ['Generate', 'Homogeneous', 'Indigenous', 'Degenerate'] },
+  { cat: 'latin-root', title: 'LUC, LUM', meaning: 'Ánh sáng (Light)', examples: ['Lucid', 'Illuminate', 'Elucidate'] },
+  { cat: 'latin-root', title: 'MAN, MANU', meaning: 'Bàn tay (Hand)', examples: ['Manual', 'Manipulate', 'Manuscript', 'Emancipate'] },
+  { cat: 'latin-root', title: 'PEND, PENS', meaning: 'Treo, cân nhắc (Hang, weigh)', examples: ['Suspend', 'Impending', 'Compensate', 'Indispensable'] },
+  { cat: 'latin-root', title: 'SCRIB, SCRIPT', meaning: 'Viết (Write)', examples: ['Circumscribe', 'Prescribe', 'Inscribe', 'Transcript'] },
+  { cat: 'latin-root', title: 'SOLV, SOLUT', meaning: 'Nới lỏng, giải quyết (Loosen)', examples: ['Resolve', 'Dissolve', 'Absolve', 'Resolute'] },
+  { cat: 'latin-root', title: 'VER, VERI', meaning: 'Sự thật (True, truth)', examples: ['Verify', 'Verdict', 'Veracity'] },
+  { cat: 'latin-root', title: 'VID, VIS', meaning: 'Nhìn, thấy (See, look, sight)', examples: ['Evident', 'Improvise', 'Supervise', 'Visible'] },
+  { cat: 'greek', title: 'AUT, AUTO', meaning: 'Tự thân (Self)', examples: ['Authentic', 'Autonomous', 'Autobiography'] },
+  { cat: 'greek', title: 'CHRON, CHRONO', meaning: 'Thời gian (Time)', examples: ['Chronic', 'Chronological', 'Synchronize'] },
+  { cat: 'greek', title: 'DEM, DEMO / CRACY', meaning: 'Nhân dân (People) / Chính quyền (Government)', examples: ['Democracy', 'Demographic', 'Epidemic', 'Bureaucracy'] },
+  { cat: 'greek', title: 'PAN, PANTO', meaning: 'Tất cả, toàn thể (All, complete)', examples: ['Panacea', 'Pandemic', 'Panorama'] },
+  { cat: 'greek', title: 'ORTHO / PED', meaning: 'Thẳng, đúng (Straight) / Trẻ em (Child)', examples: ['Orthodox', 'Pediatrician', 'Pedagogy'] },
+  { cat: 'greek', title: 'GRAM, GRAPH', meaning: 'Chữ viết, vẽ (Letter, writing)', examples: ['Graphic', 'Monograph', 'Diagram'] },
+  { cat: 'greek', title: 'THERM, THERMO / METER', meaning: 'Nhiệt (Heat) / Đo lường (Measure)', examples: ['Thermometer', 'Thermal', 'Perimeter', 'Symmetry'] },
+  { cat: 'greek', title: 'PROT, PROTO / ANT, ANTI', meaning: 'Đầu tiên (First) / Chống lại (Against)', examples: ['Protocol', 'Prototype', 'Antagonist', 'Antidote'] }
+];
+
+const IDIOMS_DATA = [
+  { idiom: 'A blessing in disguise', vi: 'Trong cái rủi có cái may', ex: 'Losing that job was a blessing in disguise.' },
+  { idiom: 'Hit the nail on the head', vi: 'Nói trúng trọng tâm vấn đề', ex: 'Your analysis really hit the nail on the head.' },
+  { idiom: 'Once in a blue moon', vi: 'Rất hiếm khi xảy ra', ex: 'We meet up once in a blue moon.' },
+  { idiom: 'Burn the midnight oil', vi: 'Thức khuya làm việc / học bài', ex: 'She had to burn the midnight oil before the IELTS exam.' },
+  { idiom: 'Cut corners', vi: 'Làm ẩu, cắt xén cho nhanh', ex: 'Never cut corners when building safety systems.' },
+  { idiom: 'Go the extra mile', vi: 'Nỗ lực vượt mong đợi', ex: 'Great teachers always go the extra mile for students.' },
+  { idiom: 'On the same page', vi: 'Cùng chung quan điểm, hiểu nhau', ex: 'Let us make sure everyone is on the same page.' }
+];
+
+const IRREGULAR_VERBS = [
+  ['be', 'was/were', 'been', 'thì, là, ở'],
+  ['begin', 'began', 'begun', 'bắt đầu'],
+  ['break', 'broke', 'broken', 'làm vỡ'],
+  ['bring', 'brought', 'brought', 'mang lại'],
+  ['build', 'built', 'built', 'xây dựng'],
+  ['choose', 'chose', 'chosen', 'chọn lựa'],
+  ['come', 'came', 'come', 'đến'],
+  ['do', 'did', 'done', 'làm'],
+  ['draw', 'drew', 'drawn', 'vẽ, rút ra'],
+  ['drive', 'drove', 'driven', 'lái xe'],
+  ['eat', 'ate', 'eaten', 'ăn'],
+  ['fall', 'fell', 'fallen', 'ngã, giảm'],
+  ['find', 'found', 'found', 'tìm thấy'],
+  ['forget', 'forgot', 'forgotten', 'quên'],
+  ['give', 'gave', 'given', 'cho, tặng'],
+  ['go', 'went', 'gone', 'đi'],
+  ['grow', 'grew', 'grown', 'phát triển, mọc'],
+  ['have', 'had', 'had', 'có'],
+  ['keep', 'kept', 'kept', 'giữ'],
+  ['know', 'knew', 'known', 'biết'],
+  ['lead', 'led', 'led', 'dẫn dắt'],
+  ['make', 'made', 'made', 'tạo ra, làm'],
+  ['read', 'read', 'read', 'đọc'],
+  ['rise', 'rose', 'risen', 'tăng lên, mọc'],
+  ['see', 'saw', 'seen', 'nhìn thấy'],
+  ['speak', 'spoke', 'spoken', 'nói'],
+  ['take', 'took', 'taken', 'lấy, cầm'],
+  ['teach', 'taught', 'taught', 'dạy học'],
+  ['think', 'thought', 'thought', 'suy nghĩ'],
+  ['understand', 'understood', 'understood', 'hiểu'],
+  ['write', 'wrote', 'written', 'viết']
+];
+
+const THIRTY_DAYS = [
+  { day: 1, title: 'Present simple tense (Thì Hiện tại đơn)', type: 'Grammar' },
+  { day: 2, title: 'Present continuous tense (Thì Hiện tại tiếp diễn)', type: 'Grammar' },
+  { day: 3, title: 'Present perfect tense (Thì Hiện tại hoàn thành)', type: 'Grammar' },
+  { day: 4, title: 'Past simple tense (Thì Quá khứ đơn)', type: 'Grammar' },
+  { day: 5, title: 'Past continuous tense (Thì Quá khứ tiếp diễn)', type: 'Grammar' },
+  { day: 6, title: 'Past perfect tense (Thì Quá khứ hoàn thành)', type: 'Grammar' },
+  { day: 7, title: 'Future simple tense (Thì Tương lai đơn)', type: 'Grammar' },
+  { day: 8, title: 'Near future tense (Thì Tương lai gần)', type: 'Grammar' },
+  { day: 9, title: 'Verbs (Động từ)', type: 'Grammar' },
+  { day: 10, title: 'Nouns (Danh từ)', type: 'Grammar' },
+  { day: 11, title: 'Articles (Mạo từ)', type: 'Grammar' },
+  { day: 12, title: 'Pronouns, determiners (Đại từ, từ hạn định)', type: 'Grammar' },
+  { day: 13, title: 'Adjectives (Tính từ)', type: 'Grammar' },
+  { day: 14, title: 'Subject–Verb agreement (1)', type: 'Grammar' },
+  { day: 15, title: 'Subject–Verb agreement (2)', type: 'Grammar' },
+  { day: 16, title: 'Passive Voices (Câu bị động)', type: 'Grammar' },
+  { day: 17, title: 'Relative clause (Mệnh đề quan hệ)', type: 'Grammar' },
+  { day: 18, title: 'Conjunctions (Liên từ)', type: 'Grammar' },
+  { day: 19, title: 'Conditional sentence (Câu điều kiện)', type: 'Grammar' },
+  { day: 20, title: 'Prepositions (Giới từ)', type: 'Grammar' },
+  { day: 21, title: 'People (Con người)', type: 'Topic Vocab' },
+  { day: 22, title: 'Lifestyle (Lối sống)', type: 'Topic Vocab' },
+  { day: 23, title: 'Communication (Giao tiếp)', type: 'Topic Vocab' },
+  { day: 24, title: 'History, Art, Culture (Lịch sử, Nghệ thuật, Văn hóa)', type: 'Topic Vocab' },
+  { day: 25, title: 'Entertainment, Art, Sports, Media', type: 'Topic Vocab' },
+  { day: 26, title: 'Travel (Du lịch)', type: 'Topic Vocab' },
+  { day: 27, title: 'Shopping and consumerism (Mua sắm & Tiêu dùng)', type: 'Topic Vocab' },
+  { day: 28, title: 'Environment (Môi trường)', type: 'Topic Vocab' },
+  { day: 29, title: 'Law & Crime (Luật pháp & Tội phạm)', type: 'Topic Vocab' },
+  { day: 30, title: 'Media (Truyền thông)', type: 'Topic Vocab' }
+];
+
+const GRAMMAR_QUIZZES = {
+  B1: [
+    { q: 'She _____ to the library every Tuesday afternoon.', opts: ['go', 'goes', 'is going', 'went'], ans: 'goes', exp: 'Thói quen lặp đi lặp lại ở hiện tại dùng Hiện tại đơn (goes).' },
+    { q: 'While I _____ dinner, the phone rang.', opts: ['cooked', 'was cooking', 'am cooking', 'have cooked'], ans: 'was cooking', exp: 'Hành động đang diễn ra trong quá khứ (was cooking) bị hành động khác xen vào.' },
+    { q: 'We have lived in Hanoi _____ 2018.', opts: ['for', 'since', 'during', 'from'], ans: 'since', exp: 'Since + mốc thời gian (2018) trong thì Hiện tại hoàn thành.' },
+    { q: 'This book is _____ than the one I read last week.', opts: ['interesting', 'more interesting', 'most interesting', 'interestinger'], ans: 'more interesting', exp: 'So sánh hơn với tính từ dài dùng more + adj.' }
+  ],
+  B2: [
+    { q: 'The new policy _____ by the committee next Monday.', opts: ['will announce', 'will be announced', 'is announcing', 'announced'], ans: 'will be announced', exp: 'Câu bị động ở thì Tương lai đơn: will + be + V3/ed.' },
+    { q: 'If I _____ earlier, I wouldn’t have missed the flight.', opts: ['left', 'had left', 'would leave', 'leave'], ans: 'had left', exp: 'Câu điều kiện loại 3 (giả định trái quá khứ): If + S + had + V3/ed.' },
+    { q: 'The number of students enrolling in IELTS courses _____ increasing rapidly.', opts: ['are', 'is', 'were', 'have been'], ans: 'is', exp: '"The number of + N số nhiều" luôn đi với động từ số ít (is).' },
+    { q: 'Despite _____ hard, he could not solve the problem.', opts: ['try', 'tried', 'trying', 'to try'], ans: 'trying', exp: 'Despite / In spite of + V-ing hoặc cụm danh từ.' }
+  ],
+  'C1-C2': [
+    { q: 'Not until the report was published _____ the severity of the crisis.', opts: ['did the public realize', 'the public realized', 'realized the public', 'was the public realize'], ans: 'did the public realize', exp: 'Đảo ngữ với Not until ở đầu câu: Not until + mệnh đề + trợ động từ + S + V.' },
+    { q: 'Had the government enacted stricter laws, pollution _____ mitigated.', opts: ['would be', 'would have been', 'will be', 'had been'], ans: 'would have been', exp: 'Đảo ngữ điều kiện loại 3: Had + S + V3, S + would have + V3.' },
+    { q: 'Scarcely _____ the room when the alarm went off.', opts: ['had he entered', 'he had entered', 'did he enter', 'entered he'], ans: 'had he entered', exp: 'Cấu trúc đảo ngữ Scarcely + had + S + V3 + when + S + V2.' },
+    { q: 'The phenomenon, _____ scientists have studied for decades, remains enigmatic.', opts: ['which', 'that', 'what', 'whom'], ans: 'which', exp: 'Mệnh đề quan hệ không xác định (có dấu phẩy) không dùng "that", dùng "which".' }
+  ]
+};
+
+const PLACEMENT_QS = [
+  { q: '1. Choose the synonym of "Mitigate":', opts: ['Aggravate', 'Lessen', 'Ignore', 'Postpone'], ans: 'Lessen' },
+  { q: '2. If she _____ harder, she would pass the exam.', opts: ['studies', 'studied', 'had studied', 'study'], ans: 'studied' },
+  { q: '3. Choose the correct meaning of "Unanimous":', opts: ['Của một người', 'Nhất trí hoàn toàn', 'Không công bằng', 'Bất thường'], ans: 'Nhất trí hoàn toàn' },
+  { q: '4. Neither the teacher nor the students _____ ready.', opts: ['is', 'are', 'was', 'be'], ans: 'are' },
+  { q: '5. "Simultaneously" means:', opts: ['At the same time', 'Beforehand', 'Gradually', 'Reluctantly'], ans: 'At the same time' },
+  { q: '6. Not only _____ late, but he also forgot his notes.', opts: ['he arrived', 'did he arrive', 'arrived he', 'was he arrive'], ans: 'did he arrive' },
+  { q: '7. A person who is new to an activity is a:', opts: ['Novice', 'Culprit', 'Autocrat', 'Luminary'], ans: 'Novice' },
+  { q: '8. The project is not _____ given our current budget.', opts: ['feasible', 'fragile', 'hostile', 'dormant'], ans: 'feasible' },
+  { q: '9. By next year, they _____ the bridge.', opts: ['will finish', 'will have finished', 'finished', 'are finishing'], ans: 'will have finished' },
+  { q: '10. "Indispensable" is closest in meaning to:', opts: ['Superfluous', 'Essential', 'Temporary', 'Dubious'], ans: 'Essential' }
+];
+
+const READING_PASSAGES = {
+  air: {
+    paragraphs: [
+      '<strong>A.</strong> Air pollution is increasingly becoming the focus of government and citizen concern around the globe. Unless pollution reduction measures keep pace with urban growth, air quality in major cities will deteriorate beyond reason.',
+      '<strong>B.</strong> Local authorities in London are campaigning to be allowed to enforce anti-pollution laws themselves; at present only the police have the power to do so.',
+      '<strong>C.</strong> Britain\'s Royal Automobile Club monitored 60,000 vehicles and found that 12 percent of them produced more than half the total pollution, including quite new cars that were badly tuned.'
+    ],
+    questions: [
+      { id: 1, q: '1. Local authorities in London currently enforce anti-pollution laws.', ans: 'FALSE' },
+      { id: 2, q: '2. 12% of monitored vehicles produced over half the total pollution.', ans: 'TRUE' },
+      { id: 3, q: '3. All new cars tested had zero emissions.', ans: 'FALSE' }
+    ]
+  },
+  ai: {
+    paragraphs: [
+      '<strong>A.</strong> Rapid advances in automation have transformed manufacturing and service industries alike. While routine manual tasks are increasingly performed by algorithms and robots, demand for analytical and interpersonal skills continues to grow.',
+      '<strong>B.</strong> Economists remain divided on whether automation will permanently eliminate jobs or merely shift workers into emerging sectors. Historical precedents suggest that technological revolutions initially disrupt employment before creating new categories of work.'
+    ],
+    questions: [
+      { id: 1, q: '1. Automation only affects manufacturing industries.', ans: 'FALSE' },
+      { id: 2, q: '2. Demand for analytical skills is declining.', ans: 'FALSE' },
+      { id: 3, q: '3. All economists agree on the long-term impact of automation.', ans: 'FALSE' }
+    ]
+  },
+  edu: {
+    paragraphs: [
+      '<strong>A.</strong> Bilingual education programs have gained popularity worldwide as globalization accelerates. Research indicates that children raised with two languages often demonstrate superior executive control and cognitive flexibility.',
+      '<strong>B.</strong> However, implementing effective bilingual curricula requires substantial investment in teacher training and culturally responsive materials.'
+    ],
+    questions: [
+      { id: 1, q: '1. Bilingual children often show stronger cognitive flexibility.', ans: 'TRUE' },
+      { id: 2, q: '2. Bilingual programs require no additional teacher training.', ans: 'FALSE' },
+      { id: 3, q: '3. Bilingual education is mandatory in every country.', ans: 'NOT GIVEN' }
+    ]
+  }
+};
+
+const TAB_TITLES = {
+  overview: 'Tổng quan & Lộ trình',
+  vocab: 'Kho Từ Vựng & Flashcards',
+  speaking: 'Phòng Nghe & Nói AI',
+  roots: 'Ngữ pháp, Idioms & Gốc từ',
+  practice: 'Trung tâm Luyện & Thi'
+};
+
+const STORAGE_KEY = 'hqmt_english_hub_v3';
+const TOKEN_KEY = 'hqmt_auth_token';
+let currentUser = null;
+let syncTimer = null;
+let pendingSync = false;
+
+let state = {
+  mastered: [], bookmarks: [], daysDone: [], bestQuiz: 0, speakingScores: [],
+  speechRate: 0.9, voiceURI: '', darkMode: false, streak: 1, lastStudyDate: '',
+  customWords: [], weakWords: [], wordNotes: {}, examDate: '', dailyGoal: 3,
+  todayCount: 0, todayDate: '', srsDue: {}, blitzBest: 0, activityLog: {},
+  essays: [], grammarDone: [], readingDone: [], missionsDone: {},
+  placement: { completed: false, level: 'B1 Foundation', score: 0, recommendedBand: '5.5' },
+  vocabMode: 'grid', page: 1, fcIdx: 0, fcFlipped: false
+};
+
+// Unified API fetch helper (sends both HttpOnly cookie + Bearer token)
+async function apiFetch(url, options = {}) {
+  const token = localStorage.getItem(TOKEN_KEY) || '';
+  const headers = { ...(options.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  return fetch(url, { ...options, headers, credentials: 'include' });
+}
+
+// Anti-download & content protection
+(function initContentProtection() {
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+      showToast(e.key.toLowerCase() === 's' ? 'HQMT • English Hub không cho tải file về. Hãy dùng "Lưu thành Ứng dụng"!' : 'Nội dung được bảo vệ bản quyền HQMT • English Hub.');
+    }
+  });
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.protected-content')) e.preventDefault();
+  });
+})();
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ielts_toefl_mastery_v2');
+    if (raw) {
+      const p = JSON.parse(raw);
+      Object.assign(state, p);
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    if (!state.lastStudyDate) { state.lastStudyDate = today; state.streak = 1; }
+    else if (state.lastStudyDate !== today) {
+      const diff = Math.round((new Date(today) - new Date(state.lastStudyDate)) / 86400000);
+      state.streak = diff === 1 ? (state.streak || 1) + 1 : 1;
+      state.lastStudyDate = today;
+    }
+    if (state.todayDate !== today) { state.todayDate = today; state.todayCount = 0; }
+    if (state.darkMode) document.documentElement.classList.add('dark');
+  } catch (e) {}
+}
+
+function setSyncStatus(text, status = 'idle') {
+  const el = document.getElementById('syncStatusBadge');
+  if (el) el.textContent = text;
+  const ht = document.getElementById('headerSyncText');
+  const hd = document.getElementById('headerSyncDot');
+  if (ht) ht.textContent = text;
+  if (hd) {
+    hd.className = 'w-1.5 h-1.5 rounded-full ' + (status === 'ok' ? 'bg-emerald-500' : status === 'syncing' ? 'bg-amber-500 animate-pulse' : 'bg-slate-400');
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  if (currentUser) {
+    pendingSync = true;
+    clearTimeout(syncTimer);
+    setSyncStatus('Đang lưu lên máy chủ...', 'syncing');
+    syncTimer = setTimeout(() => { syncProgressToServer(true); }, 350);
+  }
+}
+
+async function syncProgressToServer(silent = false) {
+  if (!currentUser) {
+    if (!silent) openAuthModal();
+    return;
+  }
+  try {
+    const res = await apiFetch('/api/progress/sync', {
+      method: 'POST',
+      body: JSON.stringify({ progress: state })
+    });
+    if (res.ok) {
+      pendingSync = false;
+      const data = await res.json();
+      const t = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus(`Đã lưu máy chủ (${t})`, 'ok');
+      if (!silent) showToast('Đã đồng bộ tiến độ lên máy chủ!');
+      if (data.progress) {
+        Object.assign(state, data.progress);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+      loadLeaderboard();
+    } else {
+      setSyncStatus('Chờ đồng bộ lại...', 'idle');
+    }
+  } catch (e) {
+    setSyncStatus('Ngoại tuyến (sẽ tự lưu)', 'idle');
+  }
+}
+
+// Flush pending sync when user closes tab or switches app
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && currentUser && pendingSync && navigator.sendBeacon) {
+    const token = localStorage.getItem(TOKEN_KEY) || '';
+    navigator.sendBeacon('/api/progress/sync', new Blob([JSON.stringify({ progress: state, token })], { type: 'application/json' }));
+    pendingSync = false;
+  }
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.remove('hidden'); t.classList.add('flex');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Auth System
+function showAuthError(msg) {
+  const box = document.getElementById('authErrorBox');
+  if (!box) return;
+  if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+  box.textContent = msg;
+  box.classList.remove('hidden');
+}
+
+function togglePassVisibility(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  btn.textContent = isPass ? 'Ẩn' : 'Hiện';
+}
+
+function updateAuthUI() {
+  const loggedIn = Boolean(currentUser);
+  document.getElementById('sidebarUserName').textContent = loggedIn ? currentUser.name : 'Chế độ Khách';
+  document.getElementById('sidebarAvatar').textContent = loggedIn ? currentUser.name.slice(0, 2).toUpperCase() : 'HV';
+  document.getElementById('sidebarAuthBtn').textContent = loggedIn ? 'Hồ sơ' : 'Đăng nhập';
+  document.getElementById('mobileAuthBtn').textContent = loggedIn ? currentUser.name.split(' ').slice(-1)[0] : 'Đăng nhập';
+  setSyncStatus(loggedIn ? 'Đã đồng bộ máy chủ ✓' : 'Chế độ Khách (chưa đồng bộ)', loggedIn ? 'ok' : 'idle');
+
+  document.getElementById('authLoggedOutView').classList.toggle('hidden', loggedIn);
+  document.getElementById('authLoggedInView').classList.toggle('hidden', !loggedIn);
+  document.getElementById('adminNavBtn').classList.toggle('hidden', !(loggedIn && currentUser.role === 'admin'));
+
+  if (loggedIn) {
+    document.getElementById('profileNameLabel').textContent = currentUser.name + (currentUser.role === 'admin' ? ' (Admin)' : '');
+    document.getElementById('profileEmailLabel').textContent = currentUser.email;
+    document.getElementById('profileBandLabel').textContent = 'Mục tiêu IELTS: ' + (currentUser.targetBand || '7.0');
+    document.getElementById('profEditName').value = currentUser.name || '';
+    document.getElementById('profEditBand').value = currentUser.targetBand || '7.0';
+  }
+  renderEssayHistory();
+}
+
+function openAuthModal() { showAuthError(''); document.getElementById('authModal').classList.remove('hidden'); document.getElementById('authModal').classList.add('flex'); updateAuthUI(); }
+function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); document.getElementById('authModal').classList.remove('flex'); }
+function switchAuthTab(tab) {
+  showAuthError('');
+  document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('authTabLoginBtn').className = 'py-2 rounded-lg ' + (tab === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+  document.getElementById('authTabRegBtn').className = 'py-2 rounded-lg ' + (tab === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  showAuthError('');
+  const btn = document.getElementById('loginSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Đang đăng nhập...';
+  try {
+    const res = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) { showAuthError(data.error || 'Email hoặc mật khẩu không đúng.'); return; }
+    if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
+    currentUser = data.user;
+    if (data.progress) Object.assign(state, data.progress);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    await fetchVocabFromServer();
+    updateAuthUI(); updateKPIs(); renderVocab(); renderThirtyDays(); loadLeaderboard();
+    closeAuthModal();
+    showToast('Chào mừng ' + currentUser.name + '!');
+  } catch (err) {
+    showAuthError('Không thể kết nối máy chủ. Vui lòng kiểm tra lại mạng.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Đăng nhập & Đồng bộ';
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  showAuthError('');
+  const btn = document.getElementById('regSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Đang tạo tài khoản...';
+  try {
+    const res = await apiFetch('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value,
+        targetBand: document.getElementById('regTargetBand').value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) { showAuthError(data.error || 'Đăng ký thất bại.'); return; }
+    if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
+    currentUser = data.user;
+    await syncProgressToServer(true);
+    updateAuthUI(); updateKPIs(); loadLeaderboard();
+    closeAuthModal();
+    showToast('Tạo tài khoản thành công!');
+  } catch (err) {
+    showAuthError('Không thể kết nối máy chủ.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Tạo tài khoản Học viên';
+  }
+}
+
+async function handleUpdateProfile(e) {
+  e.preventDefault();
+  showAuthError('');
+  try {
+    const res = await apiFetch('/api/profile', {
+      method: 'PUT',
+      body: JSON.stringify({
+        name: document.getElementById('profEditName').value,
+        targetBand: document.getElementById('profEditBand').value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAuthError(data.error || 'Không thể cập nhật');
+    currentUser = data.user;
+    updateAuthUI(); loadLeaderboard();
+    showToast('Đã cập nhật hồ sơ!');
+  } catch (e) { showAuthError('Lỗi kết nối máy chủ.'); }
+}
+
+async function handleChangePassword(e) {
+  e.preventDefault();
+  showAuthError('');
+  try {
+    const res = await apiFetch('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({
+        oldPassword: document.getElementById('oldPassInput').value,
+        newPassword: document.getElementById('newPassInput').value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAuthError(data.error || 'Không thể đổi mật khẩu');
+    e.target.reset();
+    showToast('Đổi mật khẩu thành công!');
+  } catch (e) { showAuthError('Lỗi kết nối máy chủ.'); }
+}
+
+async function handleLogout() {
+  try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+  localStorage.removeItem(TOKEN_KEY);
+  currentUser = null;
+  updateAuthUI();
+  closeAuthModal();
+  showToast('Đã đăng xuất.');
+}
+
+async function checkSessionOnBoot() {
+  try {
+    const res = await apiFetch('/api/auth/me');
+    if (res.ok) {
+      const data = await res.json();
+      currentUser = data.user;
+      if (data.progress) Object.assign(state, data.progress);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  } catch (e) {}
+  updateAuthUI();
+}
+
+async function fetchVocabFromServer() {
+  try {
+    const res = await apiFetch('/api/vocab');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.vocab)) {
+        BASE_VOCAB_DATA = data.vocab;
+        VOCAB_DATA = [...(state.customWords || []), ...BASE_VOCAB_DATA];
+        populateWeekFilter();
+      }
+    }
+  } catch (e) {}
+}
+
+async function loadLeaderboard() {
+  try {
+    const res = await apiFetch('/api/leaderboard');
+    if (!res.ok) return;
+    const data = await res.json();
+    const box = document.getElementById('leaderboardList');
+    const list = data.leaderboard || [];
+    box.innerHTML = list.length ? list.map((u, idx) => `
+      <div class="flex items-center justify-between p-2 rounded-xl ${idx === 0 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50'}">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-extrabold text-indigo-600 w-4">#${idx + 1}</span>
+          <span class="font-semibold text-slate-800 truncate">${escapeHtml(u.name)}</span>
+        </div>
+        <span class="font-mono font-bold text-emerald-700 shrink-0">${u.xp} XP</span>
+      </div>`).join('') : '<p class="text-slate-400">Chưa có học viên nào.</p>';
+  } catch (e) {}
+}
+
+async function loadAnnouncements() {
+  try {
+    const res = await apiFetch('/api/announcements');
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = data.announcements || [];
+    if (list.length) {
+      document.getElementById('annTitle').textContent = list[0].title;
+      document.getElementById('annContent').textContent = list[0].content;
+      document.getElementById('announcementBanner').classList.remove('hidden');
+    }
+  } catch (e) {}
+}
+
+// Audio Engine
+let availableVoices = [];
+let currentAudioObj = null;
+function populateVoices() {
+  if (!('speechSynthesis' in window)) return;
+  availableVoices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+  const sel = document.getElementById('voiceSelect');
+  if (!sel) return;
+  sel.innerHTML = availableVoices.length
+    ? availableVoices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')
+    : '<option value="">Giọng mặc định (en-US)</option>';
+  if (state.voiceURI && availableVoices.some(v => v.voiceURI === state.voiceURI)) sel.value = state.voiceURI;
+}
+if ('speechSynthesis' in window) { populateVoices(); window.speechSynthesis.onvoiceschanged = populateVoices; }
+
+function stopAllAudio() {
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  try { if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; } } catch (e) {}
+}
+
+async function playFallbackAudio(text, onEnd) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  const tryPlay = (url) => new Promise((res, rej) => {
+    try {
+      const a = new Audio(url);
+      a.playbackRate = state.speechRate || 0.9;
+      currentAudioObj = a;
+      a.onended = () => { if (typeof onEnd === 'function') onEnd(); res(true); };
+      a.onerror = () => rej(new Error('err'));
+      const p = a.play(); if (p && p.catch) p.catch(rej);
+    } catch (e) { rej(e); }
+  });
+  if (/^[A-Za-z\-']+$/.test(clean)) {
+    try {
+      const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(clean.toLowerCase()));
+      if (r.ok) {
+        const d = await r.json();
+        const f = ((d && d[0] && d[0].phonetics) || []).find(x => x && x.audio && x.audio.length > 5);
+        if (f) { await tryPlay(f.audio.startsWith('//') ? 'https:' + f.audio : f.audio); return; }
+      }
+    } catch (e) {}
+  }
+  try { await tryPlay('https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=' + encodeURIComponent(clean.slice(0, 180))); return; } catch (e) {}
+  if (typeof onEnd === 'function') onEnd();
+}
+
+function speakText(text, onEnd) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  stopAllAudio();
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { playFallbackAudio(clean, onEnd); return; }
+  try {
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'en-US'; u.rate = state.speechRate || 0.9;
+    const m = availableVoices.find(v => v.voiceURI === state.voiceURI);
+    if (m) u.voice = m;
+    let done = false;
+    u.onend = () => { if (!done) { done = true; if (typeof onEnd === 'function') onEnd(); } };
+    u.onerror = () => { if (!done) { done = true; playFallbackAudio(clean, onEnd); } };
+    window.speechSynthesis.speak(u);
+  } catch (e) { playFallbackAudio(clean, onEnd); }
+}
+
+function setSpeechRate(rate) { state.speechRate = rate; saveState(); updateRateButtons(); }
+function updateAudioPref() { state.voiceURI = document.getElementById('voiceSelect').value; saveState(); }
+function updateRateButtons() {
+  document.getElementById('speedLabel').textContent = state.speechRate + 'x';
+  document.getElementById('headerSpeedBadge').textContent = state.speechRate + 'x';
+  document.querySelectorAll('.rate-btn').forEach(b => {
+    const on = parseFloat(b.dataset.rate) === state.speechRate;
+    b.className = 'rate-btn py-2 rounded-xl border text-xs font-semibold ' + (on ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600');
+  });
+}
+function openAudioSettingsModal() { populateVoices(); updateRateButtons(); document.getElementById('audioModal').classList.remove('hidden'); document.getElementById('audioModal').classList.add('flex'); }
+function closeAudioSettingsModal() { document.getElementById('audioModal').classList.add('hidden'); document.getElementById('audioModal').classList.remove('flex'); }
+
+// Navigation
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  document.getElementById('pageTitleLabel').textContent = TAB_TITLES[tabId] || '';
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const active = b.dataset.tab === tabId;
+    if (b.closest('aside')) {
+      b.className = 'tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ' + (active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900');
+    } else {
+      b.className = 'tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ' + (active ? 'text-indigo-600' : 'text-slate-500');
+    }
+  });
+  lucide.createIcons();
+}
+document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+let zenActive = false;
+function toggleZenMode() {
+  zenActive = !zenActive;
+  const sb = document.getElementById('appSidebar');
+  if (zenActive) { sb.classList.remove('lg:flex'); sb.classList.add('hidden'); }
+  else { sb.classList.add('lg:flex'); }
+  document.getElementById('zenModeBtn').innerHTML = zenActive
+    ? '<i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span>Hiện menu</span>'
+    : '<i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span>Tập trung</span>';
+  lucide.createIcons();
+}
+
+function switchPracticeSub(subId) {
+  document.querySelectorAll('.psub-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('psub-' + subId).classList.remove('hidden');
+  document.querySelectorAll('.psub-btn').forEach(b => {
+    const active = b.dataset.psub === subId;
+    b.className = 'psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ' + (active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50');
+  });
+}
+
+// KPIs & Missions
+function logStudyActivity(pts) {
+  const today = new Date().toISOString().slice(0, 10);
+  state.activityLog[today] = (state.activityLog[today] || 0) + (pts || 1);
+  saveState();
+  renderActivity7Days();
+  renderDailyMissions();
+}
+
+function renderDailyMissions() {
+  const box = document.getElementById('dailyMissionsBox');
+  if (!box) return;
+  const missions = [
+    { label: `Học ${state.dailyGoal || 3} từ mới hôm nay`, done: (state.todayCount || 0) >= (state.dailyGoal || 3), action: "switchTab('vocab')" },
+    { label: 'Luyện phát âm AI (Speaking)', done: (state.speakingScores || []).length > 0, action: "switchTab('speaking')" },
+    { label: 'Hoàn thành 1 bài Quiz / Ngữ pháp', done: (state.bestQuiz || 0) > 0, action: "switchTab('practice')" }
+  ];
+  box.innerHTML = missions.map(m => `
+    <div onclick="${m.action}" class="p-2.5 rounded-xl border cursor-pointer flex items-center justify-between gap-2 ${m.done ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300'}">
+      <span class="font-semibold ${m.done ? 'line-through' : ''}">${escapeHtml(m.label)}</span>
+      <span class="text-[11px] font-bold">${m.done ? '✓ Xong' : 'Làm →'}</span>
+    </div>`).join('');
+}
+
+function updateKPIs() {
+  const totalV = Math.max(1, VOCAB_DATA.length);
+  const mCount = state.mastered.length;
+  document.getElementById('kpiMastered').textContent = mCount;
+  document.getElementById('kpiTotalVocab').textContent = totalV;
+  document.getElementById('sidebarTotalVocab').textContent = totalV;
+  document.getElementById('kpiMasteredBar').style.width = Math.min(100, Math.round((mCount / totalV) * 100)) + '%';
+  document.getElementById('kpiBookmarks').textContent = state.bookmarks.length;
+  document.getElementById('kpiDays').textContent = state.daysDone.length;
+  document.getElementById('kpiDaysBar').style.width = Math.round((state.daysDone.length / 30) * 100) + '%';
+  document.getElementById('kpiBestQuiz').textContent = state.bestQuiz + '%';
+  document.getElementById('daysProgressBadge').textContent = state.daysDone.length + '/30';
+  document.getElementById('kpiSpeakingCount').textContent = state.speakingScores.length;
+  document.getElementById('kpiSpeakingAvg').textContent = state.speakingScores.length
+    ? Math.round(state.speakingScores.reduce((a, b) => a + b, 0) / state.speakingScores.length) + '%'
+    : '--%';
+  document.getElementById('weakWordsCount').textContent = state.weakWords.length;
+  document.getElementById('sidebarMastered').textContent = mCount;
+  document.getElementById('sidebarStreak').textContent = state.streak;
+
+  const plc = state.placement || { level: 'B1 Foundation' };
+  document.getElementById('placementLevelBadge').textContent = 'Trình độ: ' + plc.level;
+
+  const essaysCount = (state.essays || []).length;
+  const xp = (mCount * 10) + (state.daysDone.length * 25) + (state.speakingScores.length * 5) + (essaysCount * 20) + Math.round(state.bestQuiz / 2);
+  let rank = 'Band 5.5 Explorer'; let pct = Math.min(100, Math.round((xp / 250) * 100));
+  if (xp >= 1500) { rank = 'Band 8.5+ Master'; pct = 100; }
+  else if (xp >= 700) { rank = 'Band 7.5 Achiever'; pct = Math.round(((xp - 700) / 800) * 100); }
+  else if (xp >= 250) { rank = 'Band 6.5 Builder'; pct = Math.round(((xp - 250) / 450) * 100); }
+  document.getElementById('userRankBadge').textContent = rank + ' • ' + xp + ' XP';
+  document.getElementById('sidebarRank').textContent = rank;
+  document.getElementById('sidebarXP').textContent = xp + ' XP';
+  document.getElementById('sidebarXPBar').style.width = Math.max(6, pct) + '%';
+
+  const bb = document.getElementById('blitzBestScore');
+  if (bb) bb.textContent = state.blitzBest || 0;
+
+  renderDailyMissions();
+  renderWeeklyHeatmap();
+  renderPOSBreakdown();
+  renderBadges();
+  renderActivity7Days();
+  renderExamGoalUI();
+  calcIeltsBand();
+}
+
+function renderWeeklyHeatmap() {
+  const box = document.getElementById('weeklyHeatmap');
+  const weeks = [...new Set(BASE_VOCAB_DATA.map(v => v.w))].filter(w => w > 0).sort((a, b) => a - b);
+  box.innerHTML = weeks.map(w => {
+    const total = BASE_VOCAB_DATA.filter(v => v.w === w).length;
+    const done = BASE_VOCAB_DATA.filter(v => v.w === w && state.mastered.includes(v.w + ':' + v.word)).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    let bg = 'bg-slate-100 text-slate-600 border-slate-200';
+    if (pct === 100) bg = 'bg-emerald-500 text-white border-emerald-600';
+    else if (pct >= 50) bg = 'bg-emerald-200 text-emerald-900 border-emerald-300';
+    else if (pct > 0) bg = 'bg-indigo-100 text-indigo-800 border-indigo-200';
+    return `<button onclick="jumpToWeek(${w})" class="p-1 rounded-lg border text-[10px] font-bold text-center hover:scale-105 transition ${bg}" title="Week ${w}: ${done}/${total}">W${w}</button>`;
+  }).join('');
+}
+function jumpToWeek(w) { switchTab('vocab'); setVocabMode('grid'); document.getElementById('weekFilter').value = String(w); document.getElementById('vocabSearch').value = ''; state.page = 1; renderVocab(); }
+function openWeakWordsReview() { switchTab('vocab'); document.getElementById('statusFilter').value = 'weak'; document.getElementById('weekFilter').value = 'all'; setVocabMode('flashcard'); state.fcIdx = 0; renderVocab(); }
+
+function renderPOSBreakdown() {
+  const box = document.getElementById('posBreakdownGrid');
+  const cats = [{ key: 'n', label: 'Danh từ', color: 'bg-sky-500' }, { key: 'v', label: 'Động từ', color: 'bg-emerald-500' }, { key: 'adj', label: 'Tính từ', color: 'bg-violet-500' }, { key: 'adv', label: 'Trạng từ', color: 'bg-amber-500' }];
+  box.innerHTML = cats.map(c => {
+    const total = BASE_VOCAB_DATA.filter(v => (v.pos || '').toLowerCase().includes(c.key)).length;
+    const done = BASE_VOCAB_DATA.filter(v => (v.pos || '').toLowerCase().includes(c.key) && state.mastered.includes(v.w + ':' + v.word)).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return `<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1.5"><div class="flex justify-between text-[11px] font-bold"><span>${c.label}</span><span>${done}/${total}</span></div><div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${c.color}" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+
+function calcIeltsBand() {
+  const avg = ((+document.getElementById('bandL').value || 0) + (+document.getElementById('bandR').value || 0) + (+document.getElementById('bandW').value || 0) + (+document.getElementById('bandS').value || 0)) / 4;
+  const ov = Math.round(avg * 2) / 2;
+  let cefr = ov >= 8.5 ? 'C2' : ov >= 7.0 ? 'C1' : ov >= 5.5 ? 'B2' : 'B1';
+  document.getElementById('bandOverallResult').textContent = ov.toFixed(1) + ' (CEFR ' + cefr + ')';
+}
+
+function renderBadges() {
+  const badges = [
+    { name: 'Khởi đầu', desc: '10 từ', ok: state.mastered.length >= 10 },
+    { name: 'Bách khoa', desc: '100 từ', ok: state.mastered.length >= 100 },
+    { name: 'Bền bỉ', desc: '3 ngày', ok: state.streak >= 3 },
+    { name: 'Nói chuẩn', desc: '5 lượt', ok: state.speakingScores.length >= 5 },
+    { name: 'Phủ Xanh', desc: '15 ngày', ok: state.daysDone.length >= 15 },
+    { name: 'Blitz Pro', desc: '100+ đ', ok: (state.blitzBest || 0) >= 100 }
+  ];
+  document.getElementById('badgesGrid').innerHTML = badges.map(b => `<div class="p-2 rounded-xl border text-center ${b.ok ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60'}"><div class="text-[11px] font-extrabold">${b.name}</div><div class="text-[10px]">${b.desc}</div></div>`).join('');
+}
+
+function renderActivity7Days() {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    days.push({ lbl: d.getDate() + '/' + (d.getMonth() + 1), val: (state.activityLog && state.activityLog[d.toISOString().slice(0, 10)]) || 0 });
+  }
+  const max = Math.max(5, ...days.map(x => x.val));
+  document.getElementById('activity7Days').innerHTML = days.map(d => `<div class="flex flex-col items-center gap-1 h-full justify-end"><span class="text-[10px] font-bold text-slate-500">${d.val}</span><div class="w-full max-w-[26px] rounded-t-md ${d.val ? 'bg-sky-500' : 'bg-slate-200'}" style="height:${Math.max(10, Math.round((d.val / max) * 100))}%"></div><span class="text-[10px] text-slate-400">${d.lbl}</span></div>`).join('');
+}
+
+function saveExamGoal() {
+  state.examDate = document.getElementById('examDateInput').value;
+  state.dailyGoal = parseInt(document.getElementById('dailyGoalSelect').value, 10) || 3;
+  saveState(); renderExamGoalUI(); renderDailyMissions(); showToast('Đã lưu mục tiêu!');
+}
+function renderExamGoalUI() {
+  document.getElementById('examDateInput').value = state.examDate || '';
+  document.getElementById('dailyGoalSelect').value = String(state.dailyGoal || 3);
+  document.getElementById('todayMasteredCount').textContent = state.todayCount || 0;
+  document.getElementById('todayGoalTarget').textContent = state.dailyGoal || 3;
+  const diff = state.examDate ? Math.ceil((new Date(state.examDate) - new Date()) / 86400000) : null;
+  document.getElementById('examDaysLeft').textContent = diff === null ? '-- ngày' : (diff >= 0 ? diff + ' ngày' : 'Đã qua');
+}
+
+// Vocab & Flashcards
+function populateWeekFilter() {
+  const wf = document.getElementById('weekFilter');
+  wf.innerHTML = '<option value="all">Tất cả tuần (1–63)</option>';
+  [...new Set(VOCAB_DATA.map(v => v.w))].sort((a,b) => a-b).forEach(w => {
+    const o = document.createElement('option');
+    o.value = String(w); o.textContent = w === 0 ? 'Từ cá nhân / Trung tâm' : 'Week ' + w;
+    wf.appendChild(o);
+  });
+}
+
+function getFilteredVocab() {
+  const q = document.getElementById('vocabSearch').value.trim().toLowerCase();
+  const w = document.getElementById('weekFilter').value;
+  const pos = document.getElementById('posFilter').value;
+  const st = document.getElementById('statusFilter').value;
+  const res = VOCAB_DATA.filter(item => {
+    if (w !== 'all' && String(item.w) !== w) return false;
+    if (pos !== 'all' && !(item.pos || '').toLowerCase().includes(pos)) return false;
+    const id = item.w + ':' + item.word;
+    if (st === 'mastered' && !state.mastered.includes(id)) return false;
+    if (st === 'unmastered' && state.mastered.includes(id)) return false;
+    if (st === 'bookmarked' && !state.bookmarks.includes(id)) return false;
+    if (st === 'weak' && !state.weakWords.includes(id)) return false;
+    if (st === 'due' && (!state.srsDue[id] || state.srsDue[id] > Date.now())) return false;
+    if (q && !(item.word + ' ' + item.en + ' ' + item.vi).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sortBy = document.getElementById('sortFilter').value;
+  if (sortBy === 'az') res.sort((a, b) => a.word.localeCompare(b.word));
+  else if (sortBy === 'za') res.sort((a, b) => b.word.localeCompare(a.word));
+  else res.sort((a, b) => a.w - b.w);
+  return res;
+}
+
+function toggleMastered(id) {
+  const idx = state.mastered.indexOf(id);
+  if (idx >= 0) state.mastered.splice(idx, 1);
+  else { state.mastered.push(id); state.todayCount++; logStudyActivity(1); }
+  saveState(); updateKPIs(); renderVocab();
+}
+function toggleBookmark(id) {
+  const idx = state.bookmarks.indexOf(id);
+  if (idx >= 0) { state.bookmarks.splice(idx, 1); showToast('Đã bỏ đánh dấu'); }
+  else { state.bookmarks.push(id); showToast('Đã lưu đánh dấu'); }
+  saveState(); updateKPIs(); renderVocab();
+}
+function setVocabMode(mode) {
+  state.vocabMode = mode;
+  document.getElementById('vocabGridView').classList.toggle('hidden', mode !== 'grid');
+  document.getElementById('vocabFlashcardView').classList.toggle('hidden', mode === 'grid');
+  document.getElementById('modeGridBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ' + (mode === 'grid' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+  document.getElementById('modeFlashBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ' + (mode === 'flashcard' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+  renderVocab();
+}
+
+const PER_PAGE = 24;
+function renderVocab() {
+  const list = getFilteredVocab();
+  document.getElementById('vocabMatchCount').textContent = list.length;
+  if (state.vocabMode === 'grid') {
+    const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    if (state.page > totalPages) state.page = totalPages;
+    const slice = list.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
+    const grid = document.getElementById('vocabGrid');
+    grid.innerHTML = slice.length ? slice.map(item => {
+      const id = item.w + ':' + item.word;
+      const isM = state.mastered.includes(id);
+      const isB = state.bookmarks.includes(id);
+      const sw = escapeHtml(item.word).replace(/'/g, "\\'");
+      const se = escapeHtml(item.ex_en).replace(/'/g, "\\'");
+      const sid = escapeHtml(id).replace(/'/g, "\\'");
+      return `
+        <article class="bg-white rounded-2xl border ${isM ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3 hover:shadow-md transition">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap"><h4 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(item.word)}</h4>${item.pos ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-mono">${escapeHtml(item.pos)}</span>` : ''}</div>
+                ${item.ipa ? `<p class="text-xs font-mono text-indigo-600">${escapeHtml(item.ipa)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="speakText('${sw}')" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                <button onclick="sendToSpeakingStudio('${sid}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                <button onclick="toggleBookmark('${sid}')" class="p-1.5 rounded-lg hover:bg-amber-50 ${isB ? 'text-amber-500' : 'text-slate-400'}"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm">${item.en ? `<p class="font-medium text-slate-800">${escapeHtml(item.en)}</p>` : ''}${item.vi ? `<p class="text-indigo-700 font-medium mt-0.5">${escapeHtml(item.vi)}</p>` : ''}</div>
+            ${item.ex_en ? `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1"><div class="flex justify-between gap-2"><p class="italic">"${escapeHtml(item.ex_en)}"</p><button onclick="speakText('${se}')" class="text-indigo-600 shrink-0"><i data-lucide="play-circle" class="w-3.5 h-3.5"></i></button></div>${item.ex_vi ? `<p class="text-slate-500">${escapeHtml(item.ex_vi)}</p>` : ''}</div>` : ''}
+            ${state.wordNotes[id] ? `<div class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800"><strong>Ghi chú:</strong> ${escapeHtml(state.wordNotes[id])}</div>` : ''}
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-2"><span class="text-[11px] font-semibold text-slate-400">${item.w ? 'W' + item.w : 'Bổ sung'}</span><button onclick="openNoteModal('${sid}', '${sw}')" class="text-[11px] font-semibold text-indigo-600 hover:underline">Ghi chú</button></div>
+            <button onclick="toggleMastered('${sid}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${isM ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${isM ? 'Đã thuộc' : 'Thuộc từ này'}</button>
+          </div>
+        </article>`;
+    }).join('') : '<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">Không tìm thấy từ phù hợp.</div>';
+    document.getElementById('vocabPagination').innerHTML = totalPages > 1 ? `<button onclick="goPage(${state.page-1})" ${state.page<=1?'disabled':''} class="px-3 py-1.5 rounded-lg border bg-white text-xs font-semibold disabled:opacity-40">Trước</button><span class="text-xs px-2">${state.page}/${totalPages}</span><button onclick="goPage(${state.page+1})" ${state.page>=totalPages?'disabled':''} class="px-3 py-1.5 rounded-lg border bg-white text-xs font-semibold disabled:opacity-40">Sau</button>` : '';
+  } else {
+    renderFlashcard(list);
+  }
+  lucide.createIcons();
+}
+function goPage(p) { state.page = Math.max(1, p); renderVocab(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function renderFlashcard(list) {
+  if (!list.length) { document.getElementById('fcTotal').textContent = 0; document.getElementById('fcWord').textContent = 'Trống'; return; }
+  if (state.fcIdx >= list.length) state.fcIdx = 0; if (state.fcIdx < 0) state.fcIdx = list.length - 1;
+  const item = list[state.fcIdx]; const id = item.w + ':' + item.word;
+  document.getElementById('fcIndex').textContent = state.fcIdx + 1;
+  document.getElementById('fcTotal').textContent = list.length;
+  document.getElementById('fcWeekBadge').textContent = item.w ? 'Week ' + item.w : 'Bổ sung';
+  document.getElementById('fcPos').textContent = item.pos || 'academic';
+  document.getElementById('fcWord').textContent = item.word;
+  document.getElementById('fcIpa').textContent = item.ipa || '';
+  document.getElementById('fcBackWord').textContent = item.word;
+  document.getElementById('fcEnDef').textContent = item.en || '';
+  document.getElementById('fcViDef').textContent = item.vi || '';
+  document.getElementById('fcExEn').textContent = item.ex_en || '';
+  document.getElementById('fcExVi').textContent = item.ex_vi || '';
+  document.getElementById('fcSpeakResult').classList.add('hidden');
+  document.getElementById('fcBookmarkBtn').className = 'p-2 rounded-xl ' + (state.bookmarks.includes(id) ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-600');
+  document.getElementById('fcMasterBtn').textContent = state.mastered.includes(id) ? 'Đã thuộc (Bấm bỏ)' : 'Đánh dấu đã thuộc';
+  document.getElementById('flashcardInner').classList.toggle('rotate-y-180', state.fcFlipped);
+}
+function flipFlashcard() { state.fcFlipped = !state.fcFlipped; document.getElementById('flashcardInner').classList.toggle('rotate-y-180', state.fcFlipped); if (document.getElementById('fcAutoSpeakCheck').checked) { state.fcFlipped ? speakCurrentExample() : speakCurrentWord(); } }
+function nextFlashcard() { state.fcIdx++; state.fcFlipped = false; renderVocab(); if (document.getElementById('fcAutoSpeakCheck').checked) speakCurrentWord(); }
+function prevFlashcard() { state.fcIdx--; state.fcFlipped = false; renderVocab(); if (document.getElementById('fcAutoSpeakCheck').checked) speakCurrentWord(); }
+function speakCurrentWord() { const l = getFilteredVocab(); if (l[state.fcIdx]) speakText(l[state.fcIdx].word); }
+function speakCurrentExample() { const l = getFilteredVocab(); if (l[state.fcIdx]) speakText(l[state.fcIdx].ex_en || l[state.fcIdx].word); }
+function toggleCurrentBookmark() { const l = getFilteredVocab(); if (l[state.fcIdx]) toggleBookmark(l[state.fcIdx].w + ':' + l[state.fcIdx].word); }
+function toggleCurrentMastered() { const l = getFilteredVocab(); if (l[state.fcIdx]) toggleMastered(l[state.fcIdx].w + ':' + l[state.fcIdx].word); }
+function shuffleFlashcards() { VOCAB_DATA = [...VOCAB_DATA].sort(() => Math.random() - 0.5); state.fcIdx = 0; state.fcFlipped = false; renderVocab(); showToast('Đã xáo trộn thẻ!'); }
+function rateSRS(days) { const l = getFilteredVocab(); const it = l[state.fcIdx]; if (!it) return; state.srsDue[it.w + ':' + it.word] = Date.now() + days * 86400000; saveState(); showToast(`Hẹn ôn "${it.word}" sau ${days} ngày`); nextFlashcard(); }
+function practiceSpeakCurrentWord() { const l = getFilteredVocab(); const it = l[state.fcIdx]; if (!it) return; runSpeechRecognition(it.word, (tr, pct) => { const r = document.getElementById('fcSpeakResult'); r.classList.remove('hidden'); r.className = 'text-xs font-semibold px-3 py-1 rounded-xl inline-block ' + (pct >= 80 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'); r.textContent = `"${tr}" — ${pct}%`; }); }
+
+let playlistActive = false, playlistTimer = null;
+function toggleAudioPlaylist() {
+  const btn = document.getElementById('autoPlaylistBtn');
+  if (playlistActive) { playlistActive = false; clearTimeout(playlistTimer); stopAllAudio(); btn.innerHTML = '<i data-lucide="headphones" class="w-3.5 h-3.5"></i><span>Nghe trang này</span>'; lucide.createIcons(); return; }
+  const list = getFilteredVocab().slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
+  if (!list.length) return;
+  playlistActive = true; btn.innerHTML = '<i data-lucide="square" class="w-3.5 h-3.5"></i><span>Dừng</span>'; lucide.createIcons();
+  let i = 0;
+  const next = () => { if (!playlistActive || i >= list.length) { if (playlistActive) toggleAudioPlaylist(); return; } const it = list[i++]; speakText(it.ex_en ? `${it.word}. ${it.ex_en}` : it.word, () => { playlistTimer = setTimeout(next, 650); }); };
+  next();
+}
+
+// Speaking Studio
+let currentSpeakingItem = { w: 1, word: 'Mitigate', ipa: '/ˈmɪtɪɡeɪt/', vi: 'Làm giảm nhẹ', en: 'Make less severe', ex_en: 'Measures to mitigate pollution are essential.' };
+let speakingTargetMode = 'word';
+
+function sendToSpeakingStudio(id) { const f = VOCAB_DATA.find(v => (v.w + ':' + v.word) === id); if (f) { currentSpeakingItem = f; renderSpeakingStudio(); switchTab('speaking'); } }
+function pickRandomSpeakingItem() { const p = VOCAB_DATA.filter(v => v.ex_en && v.ex_en.length > 15); if (p.length) currentSpeakingItem = p[Math.floor(Math.random() * p.length)]; document.getElementById('spFeedbackBox').classList.add('hidden'); renderSpeakingStudio(); }
+function setSpeakingTargetMode(m) { speakingTargetMode = m; document.getElementById('spModeWordBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold ' + (m === 'word' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'); document.getElementById('spModeSentenceBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold ' + (m === 'sentence' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'); }
+function renderSpeakingStudio() {
+  document.getElementById('spWeekBadge').textContent = 'Week ' + currentSpeakingItem.w;
+  document.getElementById('spWord').textContent = currentSpeakingItem.word;
+  document.getElementById('spIpa').textContent = currentSpeakingItem.ipa || '';
+  document.getElementById('spVi').textContent = currentSpeakingItem.vi || '';
+  document.getElementById('spEn').textContent = currentSpeakingItem.en || '';
+  document.getElementById('spExEn').textContent = currentSpeakingItem.ex_en || currentSpeakingItem.word;
+  document.getElementById('spExVi').textContent = currentSpeakingItem.ex_vi || '';
+}
+function normalizeWords(s) { return (s || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean); }
+function runSpeechRecognition(targetText, cb) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Trình duyệt chưa hỗ trợ nhận diện giọng nói. Hãy dùng nút Ghi âm nhé!'); return; }
+  const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false;
+  const btn = document.getElementById('spMicBtn'), txt = document.getElementById('spMicBtnText');
+  if (btn) btn.classList.add('mic-recording'); if (txt) txt.textContent = 'Đang nghe...';
+  rec.onresult = (ev) => {
+    const tr = ev.results[0][0].transcript;
+    const tw = normalizeWords(targetText), sw = normalizeWords(tr);
+    let m = 0; tw.forEach(w => { if (sw.includes(w)) m++; });
+    const pct = tw.length ? Math.round((m / tw.length) * 100) : 0;
+    state.speakingScores.push(pct); logStudyActivity(1); saveState(); updateKPIs();
+    cb(tr, pct, tw, sw);
+  };
+  rec.onerror = () => showToast('Chưa nghe rõ hoặc chưa cấp quyền Micro.');
+  rec.onend = () => { if (btn) btn.classList.remove('mic-recording'); if (txt) txt.textContent = 'Bấm để Nói & Chấm điểm'; };
+  try { rec.start(); } catch (e) {}
+}
+function startSpeakingRecognition() {
+  const target = speakingTargetMode === 'sentence' ? (currentSpeakingItem.ex_en || currentSpeakingItem.word) : currentSpeakingItem.word;
+  runSpeechRecognition(target, (tr, pct, tw, sw) => {
+    const box = document.getElementById('spFeedbackBox'), badge = document.getElementById('spScoreBadge');
+    box.classList.remove('hidden');
+    box.className = 'p-4 rounded-2xl border space-y-2 ' + (pct >= 80 ? 'border-emerald-200 bg-emerald-50/70' : 'border-amber-200 bg-amber-50/70');
+    badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold text-white ' + (pct >= 80 ? 'bg-emerald-600' : 'bg-amber-500');
+    badge.textContent = pct + '%';
+    document.getElementById('spTranscript').textContent = tr;
+    document.getElementById('spWordDiff').innerHTML = tw.map(w => `<span class="px-2 py-0.5 rounded text-xs font-semibold ${sw.includes(w) ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${escapeHtml(w)}</span>`).join('');
+  });
+}
+let mediaRecorder = null, recChunks = [], isRec = false;
+async function toggleVoiceRecorder() {
+  const btn = document.getElementById('recBtn'), txt = document.getElementById('recBtnText');
+  if (isRec && mediaRecorder) { mediaRecorder.stop(); isRec = false; btn.classList.remove('mic-recording'); txt.textContent = 'Ghi âm tự nghe lại'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast('Không hỗ trợ ghi âm.'); return; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = []; mediaRecorder = new MediaRecorder(st);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      document.getElementById('recAudioEl').src = URL.createObjectURL(new Blob(recChunks, { type: 'audio/webm' }));
+      document.getElementById('recPlaybackBox').classList.remove('hidden');
+      st.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start(); isRec = true; btn.classList.add('mic-recording'); txt.textContent = 'Đang ghi (Bấm dừng)';
+  } catch (e) { showToast('Không thể truy cập Micro.'); }
+}
+
+const CUE_CARDS = [
+  { topic: 'Describe an environmental problem in your country.', bullets: ['What the problem is', 'What causes it', 'How it affects people', 'What can mitigate it'], vocab: 'mitigate, enact, biodegradable, sustainable' },
+  { topic: 'Describe a piece of news that you recently read.', bullets: ['What it was about', 'Where you read it', 'Who was involved', 'Why it was memorable'], vocab: 'pervasive, credible, manifest, verify' },
+  { topic: 'Describe an important decision you made.', bullets: ['What the decision was', 'When you made it', 'How you decided', 'How you felt'], vocab: 'concur, permanent, restrain, astute' }
+];
+let cueIdx = 0, cueTimerId = null;
+function nextCueCard() { cueIdx = (cueIdx + 1) % CUE_CARDS.length; renderCueCard(); }
+function renderCueCard() { const c = CUE_CARDS[cueIdx]; document.getElementById('cueCardBox').innerHTML = `<p class="font-bold text-slate-900">${escapeHtml(c.topic)}</p><ul class="list-disc pl-5 text-slate-700">${c.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul><p class="text-[11px] text-indigo-700"><strong>Từ gợi ý:</strong> ${escapeHtml(c.vocab)}</p>`; }
+function startCueTimer(sec, lbl) {
+  clearInterval(cueTimerId); let left = sec;
+  const badge = document.getElementById('cueTimerBadge');
+  const fmt = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  badge.textContent = lbl + ': ' + fmt(left);
+  cueTimerId = setInterval(() => { if (left > 0) { left--; badge.textContent = lbl + ': ' + fmt(left); } else { clearInterval(cueTimerId); playPomoChime(); badge.textContent = lbl + ': Hết giờ!'; } }, 1000);
+}
+
+let dictItem = null, dictScore = 0;
+function nextDictationWord() { const p = VOCAB_DATA.filter(v => v.word.length >= 4 && !v.word.includes(' ')); if (!p.length) return; dictItem = p[Math.floor(Math.random() * p.length)]; document.getElementById('dictHintVi').textContent = dictItem.vi; document.getElementById('dictInput').value = ''; document.getElementById('dictFeedback').classList.add('hidden'); }
+function playDictationAudio() { if (dictItem) speakText(dictItem.word); }
+function checkDictation(e) {
+  e.preventDefault(); if (!dictItem) return;
+  const val = document.getElementById('dictInput').value.trim().toLowerCase(), fb = document.getElementById('dictFeedback');
+  fb.classList.remove('hidden');
+  if (val === dictItem.word.toLowerCase()) { dictScore++; document.getElementById('dictScore').textContent = dictScore; fb.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800'; fb.textContent = `Chính xác: "${dictItem.word}"`; logStudyActivity(1); }
+  else { fb.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-800'; fb.textContent = `Đáp án là "${dictItem.word}"`; }
+}
+
+let lqTarget = null, lqOpts = [], lqPicked = null;
+function nextListeningQuiz() { const p = VOCAB_DATA.filter(v => v.vi && v.vi.length > 3); if (p.length < 4) return; lqTarget = p[Math.floor(Math.random() * p.length)]; lqOpts = [lqTarget, ...p.filter(x => x.word !== lqTarget.word).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5); lqPicked = null; renderListeningQuiz(); }
+function playListeningQuizAudio() { if (lqTarget) speakText(lqTarget.word); }
+function pickListeningQuiz(w) { if (lqPicked) return; lqPicked = w; renderListeningQuiz(); }
+function renderListeningQuiz() {
+  document.getElementById('listenQuizOptions').innerHTML = lqOpts.map(o => {
+    let cls = 'border-slate-200 bg-white text-slate-700';
+    if (lqPicked) cls = o.word === lqTarget.word ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold' : (o.word === lqPicked ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-slate-100 text-slate-400');
+    return `<button onclick="pickListeningQuiz('${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="text-left px-3 py-2 rounded-xl border text-xs ${cls}">${escapeHtml(o.vi)}${lqPicked && o.word === lqTarget.word ? ' (' + escapeHtml(o.word) + ')' : ''}</button>`;
+  }).join('');
+}
+
+// Grammar, Idioms, Irregular Verbs
+let currentGrammarLvl = 'B1', grammarAns = {};
+function loadGrammarQuiz(lvl) {
+  currentGrammarLvl = lvl; grammarAns = {};
+  document.querySelectorAll('.glvl-btn').forEach(b => {
+    b.className = 'glvl-btn px-3 py-1.5 rounded-lg text-xs font-semibold ' + (b.dataset.glvl === lvl ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700');
+  });
+  renderGrammarQuiz();
+}
+function pickGrammarOpt(idx, opt) {
+  if (grammarAns[idx]) return;
+  grammarAns[idx] = opt;
+  const qs = GRAMMAR_QUIZZES[currentGrammarLvl] || [];
+  if (qs[idx] && opt === qs[idx].ans) logStudyActivity(1);
+  renderGrammarQuiz();
+}
+function renderGrammarQuiz() {
+  const qs = GRAMMAR_QUIZZES[currentGrammarLvl] || [];
+  document.getElementById('grammarQuizBox').innerHTML = qs.map((q, idx) => {
+    const ch = grammarAns[idx];
+    return `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+      <p class="text-xs sm:text-sm font-bold text-slate-900">${idx + 1}. ${escapeHtml(q.q)}</p>
+      <div class="grid grid-cols-2 gap-1.5">${q.opts.map(o => `<button onclick="pickGrammarOpt(${idx}, '${escapeHtml(o).replace(/'/g, "\\'")}')" class="text-left px-2.5 py-1.5 rounded-lg border text-xs ${ch ? (o === q.ans ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold' : (o === ch ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-400')) : 'border-slate-200 bg-white hover:border-indigo-400'}">${escapeHtml(o)}</button>`).join('')}</div>
+      ${ch ? `<p class="text-[11px] text-indigo-700 font-medium">${escapeHtml(q.exp)}</p>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderIdioms() {
+  const box = document.getElementById('idiomsGrid');
+  if (!box) return;
+  box.innerHTML = IDIOMS_DATA.map(i => `
+    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1">
+      <div class="flex items-center justify-between gap-2">
+        <strong class="text-xs sm:text-sm text-slate-900">${escapeHtml(i.idiom)}</strong>
+        <button onclick="speakText('${escapeHtml(i.ex).replace(/'/g, "\\'")}')" class="text-indigo-600"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="text-xs font-semibold text-indigo-700">${escapeHtml(i.vi)}</div>
+      <div class="text-xs italic text-slate-600">"${escapeHtml(i.ex)}"</div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function renderIrregularVerbs() {
+  const box = document.getElementById('irregTable');
+  if (!box) return;
+  const q = (document.getElementById('irregSearch')?.value || '').trim().toLowerCase();
+  const rows = q ? IRREGULAR_VERBS.filter(r => r.join(' ').toLowerCase().includes(q)) : IRREGULAR_VERBS;
+  box.innerHTML = rows.map(r => `
+    <div class="grid grid-cols-4 gap-2 p-2 rounded-lg bg-slate-50 border border-slate-100 items-center">
+      <strong class="font-mono text-indigo-700">${r[0]}</strong>
+      <span class="font-mono">${r[1]}</span>
+      <span class="font-mono">${r[2]}</span>
+      <span class="text-slate-600 truncate">${r[3]}</span>
+    </div>`).join('');
+}
+
+// Roots, Analyzer & Phrasal Verbs
+let activeRootCat = 'all';
+function renderRoots() {
+  const list = activeRootCat === 'all' ? ROOTS_DATA : ROOTS_DATA.filter(r => r.cat === activeRootCat);
+  document.getElementById('rootsGrid').innerHTML = list.map(r => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"><div class="flex justify-between"><span class="font-extrabold font-mono text-slate-900">${escapeHtml(r.title)}</span><span class="text-[11px] font-semibold text-indigo-600">${r.cat}</span></div><p class="text-xs text-slate-700">${escapeHtml(r.meaning)}</p><div class="flex flex-wrap gap-1 pt-1">${r.examples.map(ex => `<button onclick="jumpToVocabSearch('${escapeHtml(ex)}')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs hover:border-indigo-400">${escapeHtml(ex)}</button>`).join('')}</div></div>`).join('');
+}
+function jumpToVocabSearch(w) { switchTab('vocab'); setVocabMode('grid'); document.getElementById('vocabSearch').value = w; document.getElementById('weekFilter').value = 'all'; state.page = 1; renderVocab(); }
+document.querySelectorAll('.root-cat-btn').forEach(b => b.addEventListener('click', () => { activeRootCat = b.dataset.cat; document.querySelectorAll('.root-cat-btn').forEach(x => x.className = 'root-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold ' + (x.dataset.cat === activeRootCat ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700')); renderRoots(); }));
+
+function fillSampleAcademicText() { document.getElementById('analyzerInput').value = 'Although the water shortage is abating, governments must enact sustainable policies to mitigate future environmental risks. Some critics concur that temporary measures will not suffice, and only permanent reforms can restrain excessive consumption.'; }
+function analyzeAcademicText() {
+  const raw = document.getElementById('analyzerInput').value.trim(); if (!raw) return;
+  const map = {}; VOCAB_DATA.forEach(v => { if (!map[v.word.toLowerCase()]) map[v.word.toLowerCase()] = v; });
+  let total = 0; const found = [], seen = new Set();
+  const html = raw.split(/(\b[A-Za-z]+\b)/).map(t => {
+    if (/^[A-Za-z]+$/.test(t)) {
+      total++; const low = t.toLowerCase(); const m = map[low] || map[low.replace(/(s|es|ed|ing)$/, '')];
+      if (m) { if (!seen.has(m.word)) { seen.add(m.word); found.push(m); } return `<mark class="px-1 rounded bg-indigo-100 text-indigo-800 font-semibold">${escapeHtml(t)}</mark>`; }
+    }
+    return escapeHtml(t);
+  }).join('');
+  document.getElementById('analyzerStats').textContent = `${found.length} từ học thuật / ${total} từ (~${total ? Math.round((found.length / total) * 100) : 0}%)`;
+  const out = document.getElementById('analyzerOutput'); out.classList.remove('hidden');
+  out.innerHTML = `<div>${html}</div>` + (found.length ? `<div class="pt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">${found.map(m => `<div class="p-2 rounded bg-white border border-slate-200 text-xs"><strong>${escapeHtml(m.word)}</strong>: ${escapeHtml(m.vi)}</div>`).join('')}</div>` : '');
+}
+
+const PHRASAL_DATA = [
+  { lvl: 'B1', phrase: 'catch up with', vi: 'Bắt kịp', ex: 'He worked hard to catch up with the class.' },
+  { lvl: 'B1', phrase: 'put off', vi: 'Trì hoãn', ex: 'Never put off until tomorrow what you can do today.' },
+  { lvl: 'B2', phrase: 'bring about', vi: 'Mang lại thay đổi', ex: 'New technologies have brought about major changes.' },
+  { lvl: 'B2', phrase: 'cut down on', vi: 'Cắt giảm', ex: 'We must cut down on single-use plastics.' },
+  { lvl: 'C1-C2', phrase: 'stem from', vi: 'Bắt nguồn từ', ex: 'Many urban issues stem from rapid growth.' },
+  { lvl: 'C1-C2', phrase: 'bridge the gap', vi: 'Thu hẹp khoảng cách', ex: 'Education helps bridge the gap between rich and poor.' }
+];
+function renderPhrasalLab(lvl) {
+  document.querySelectorAll('.pv-btn').forEach(b => b.className = 'pv-btn px-2.5 py-1 rounded-lg text-xs font-semibold ' + (b.dataset.lvl === lvl ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'));
+  const items = lvl === 'all' ? PHRASAL_DATA : PHRASAL_DATA.filter(p => p.lvl === lvl);
+  document.getElementById('phrasalLabGrid').innerHTML = items.map(p => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1"><div class="flex justify-between"><strong class="text-sm">${escapeHtml(p.phrase)}</strong><button onclick="speakText('${escapeHtml(p.ex).replace(/'/g, "\\'")}')" class="text-indigo-600"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button></div><p class="text-xs font-semibold text-indigo-700">${escapeHtml(p.vi)} (${p.lvl})</p><p class="text-xs italic text-slate-600">"${escapeHtml(p.ex)}"</p></div>`).join('');
+  lucide.createIcons();
+}
+
+// Practice Sub-modules
+let currentQuiz = [], quizAnswers = {};
+function startNewQuiz() {
+  const p = VOCAB_DATA.filter(v => v.vi && v.vi.length > 3);
+  if (p.length < 4) return;
+  currentQuiz = [...p].sort(() => Math.random() - 0.5).slice(0, 10).map((target, qIdx) => ({ qIdx, target, options: [target, ...p.filter(x => x.word !== target.word).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5) }));
+  quizAnswers = {}; renderQuiz();
+}
+function selectQuizOption(qIdx, w) {
+  if (quizAnswers[qIdx]) return; quizAnswers[qIdx] = w;
+  if (w !== currentQuiz[qIdx].target.word) {
+    const wid = currentQuiz[qIdx].target.w + ':' + currentQuiz[qIdx].target.word;
+    if (!state.weakWords.includes(wid)) state.weakWords.push(wid);
+  }
+  if (Object.keys(quizAnswers).length === currentQuiz.length) {
+    const pct = Math.round((currentQuiz.filter(q => quizAnswers[q.qIdx] === q.target.word).length / currentQuiz.length) * 100);
+    if (pct > state.bestQuiz) state.bestQuiz = pct;
+    logStudyActivity(3); saveState(); updateKPIs(); showToast('Hoàn thành Quiz: ' + pct + '%');
+  }
+  renderQuiz();
+}
+function renderQuiz() {
+  document.getElementById('quizContainer').innerHTML = currentQuiz.map((q, i) => {
+    const ch = quizAnswers[q.qIdx];
+    return `<div class="p-3.5 rounded-xl border border-slate-200 space-y-2"><p class="text-xs sm:text-sm font-bold">Câu ${i+1}: <span class="text-indigo-600">${escapeHtml(q.target.word)}</span></p><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${q.options.map(o => `<button onclick="selectQuizOption(${q.qIdx}, '${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="text-left px-3 py-1.5 rounded-lg border text-xs ${ch ? (o.word === q.target.word ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold' : (o.word === ch ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-slate-100 text-slate-400')) : 'border-slate-200 bg-white hover:border-indigo-300'}">${escapeHtml(o.vi)}</button>`).join('')}</div></div>`;
+  }).join('');
+}
+
+let blitzSec = 60, blitzScore = 0, blitzCombo = 0, blitzTimerId = null, blitzTarget = null, blitzOpts = [];
+function startBlitzGame() {
+  clearInterval(blitzTimerId); blitzSec = 60; blitzScore = 0; blitzCombo = 0;
+  document.getElementById('blitzArea').classList.remove('hidden'); nextBlitzQuestion();
+  blitzTimerId = setInterval(() => {
+    if (blitzSec > 0) { blitzSec--; document.getElementById('blitzTimer').textContent = blitzSec + 's'; }
+    else { clearInterval(blitzTimerId); if (blitzScore > state.blitzBest) { state.blitzBest = blitzScore; saveState(); updateKPIs(); } document.getElementById('blitzArea').innerHTML = `<p class="font-bold text-orange-600">Hết giờ! Điểm: ${blitzScore}</p>`; }
+  }, 1000);
+}
+function nextBlitzQuestion() { const p = VOCAB_DATA.filter(v => v.vi && v.vi.length > 3); if (p.length < 2) return; blitzTarget = p[Math.floor(Math.random() * p.length)]; const o = p.filter(x => x.word !== blitzTarget.word)[Math.floor(Math.random() * (p.length - 1))]; blitzOpts = [blitzTarget, o].sort(() => Math.random() - 0.5); document.getElementById('blitzArea').innerHTML = `<div class="text-xs font-bold flex justify-between"><span>Điểm: ${blitzScore}</span><span>Combo x${Math.min(4, Math.max(1, blitzCombo))}</span></div><div class="text-lg font-extrabold">${escapeHtml(blitzTarget.word)}</div><div class="grid grid-cols-2 gap-2">${blitzOpts.map(x => `<button onclick="pickBlitz('${escapeHtml(x.word).replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold">${escapeHtml(x.vi)}</button>`).join('')}</div>`; }
+function pickBlitz(w) { if (blitzSec <= 0) return; if (w === blitzTarget.word) { blitzCombo++; blitzScore += 10 * Math.min(4, blitzCombo); } else blitzCombo = 0; nextBlitzQuestion(); }
+
+let examQs = [], examChoices = {}, examSec = 300, examTimer = null, examDone = false;
+function startMiniExam() {
+  clearInterval(examTimer); examSec = 300; examDone = false; examChoices = {};
+  const p = VOCAB_DATA.filter(v => v.vi && v.vi.length > 3);
+  if (p.length < 4) return;
+  examQs = [...p].sort(() => Math.random() - 0.5).slice(0, 15).map((target, idx) => ({ idx, target, options: [target, ...p.filter(x => x.word !== target.word).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5) }));
+  document.getElementById('miniExamArea').classList.remove('hidden');
+  examTimer = setInterval(() => { if (examSec > 0 && !examDone) { examSec--; document.getElementById('examTimerBadge').textContent = String(Math.floor(examSec/60)).padStart(2,'0') + ':' + String(examSec%60).padStart(2,'0'); } else if (!examDone) submitMiniExam(); }, 1000);
+  renderMiniExam();
+}
+function pickExamChoice(i, w) { if (!examDone) { examChoices[i] = w; renderMiniExam(); } }
+function submitMiniExam() { examDone = true; clearInterval(examTimer); logStudyActivity(4); renderMiniExam(); }
+function renderMiniExam() {
+  const right = examQs.filter(q => examChoices[q.idx] === q.target.word).length;
+  document.getElementById('miniExamArea').innerHTML = (examDone ? `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs text-center">Kết quả: ${right}/15</div>` : '') + examQs.map((q, i) => `<div class="p-2.5 rounded-xl border border-slate-200 space-y-1.5"><div class="text-xs font-bold">${i+1}. ${escapeHtml(q.target.word)}</div><div class="grid grid-cols-2 gap-1">${q.options.map(o => `<button onclick="pickExamChoice(${q.idx}, '${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="text-left px-2 py-1 rounded border text-[11px] ${examDone ? (o.word===q.target.word?'bg-emerald-50 border-emerald-500':(examChoices[q.idx]===o.word?'bg-rose-50 border-rose-400':'')) : (examChoices[q.idx]===o.word?'bg-indigo-50 border-indigo-500':'bg-white border-slate-200')}">${escapeHtml(o.vi)}</button>`).join('')}</div></div>`).join('') + (!examDone ? `<button onclick="submitMiniExam()" class="w-full py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Nộp bài</button>` : '');
+}
+
+let matchPairs = [], selLeft = null, matchedW = [];
+function startMatchingGame() { matchPairs = [...VOCAB_DATA.filter(v => v.vi && v.vi.length < 65)].sort(() => Math.random() - 0.5).slice(0, 5); selLeft = null; matchedW = []; renderMatchingBoard(); }
+function selectMatchLeft(w) { if (!matchedW.includes(w)) { selLeft = w; renderMatchingBoard(); } }
+function selectMatchRight(w) { if (!selLeft || matchedW.includes(w)) return; if (selLeft === w) { matchedW.push(w); selLeft = null; if (matchedW.length === 5) showToast('Ghép đúng cả 5 cặp!'); } else { showToast('Chưa khớp!'); selLeft = null; } renderMatchingBoard(); }
+function renderMatchingBoard() {
+  document.getElementById('matchCount').textContent = matchedW.length;
+  const l = matchPairs.map(p => `<button onclick="selectMatchLeft('${escapeHtml(p.word).replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl border text-xs font-bold ${matchedW.includes(p.word)?'bg-emerald-50 text-emerald-700 opacity-50':(selLeft===p.word?'bg-indigo-600 text-white':'bg-white border-slate-200')}">${escapeHtml(p.word)}</button>`).join('');
+  const r = [...matchPairs].sort((a,b) => a.vi.localeCompare(b.vi)).map(p => `<button onclick="selectMatchRight('${escapeHtml(p.word).replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl border text-xs ${matchedW.includes(p.word)?'bg-emerald-50 text-emerald-700 opacity-50':'bg-slate-50 border-slate-200'}">${escapeHtml(p.vi)}</button>`).join('');
+  document.getElementById('matchingBoard').innerHTML = `<div class="space-y-1.5">${l}</div><div class="space-y-1.5">${r}</div>`;
+}
+
+let currentCloze = null;
+function startClozeQuestion() {
+  const p = VOCAB_DATA.filter(v => v.ex_en && v.ex_en.toLowerCase().includes(v.word.toLowerCase())); if (!p.length) return;
+  const t = p[Math.floor(Math.random() * p.length)];
+  const opts = [t, ...VOCAB_DATA.filter(v => v.word !== t.word).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+  currentCloze = { t, opts, blanked: t.ex_en.replace(new RegExp('\\b' + t.word.replace(/[^a-zA-Z0-9\s-]/g, '') + '[a-z]*\\b', 'i'), '_______'), ans: null };
+  renderClozeBox();
+}
+function answerCloze(w) { if (currentCloze && !currentCloze.ans) { currentCloze.ans = w; renderClozeBox(); } }
+function renderClozeBox() {
+  if (!currentCloze) return;
+  document.getElementById('clozeBox').innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs italic">"${escapeHtml(currentCloze.blanked)}"</div><div class="grid grid-cols-2 gap-2">${currentCloze.opts.map(o => `<button onclick="answerCloze('${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl border text-xs font-semibold ${currentCloze.ans?(o.word===currentCloze.t.word?'bg-emerald-50 border-emerald-500 text-emerald-800':(o.word===currentCloze.ans?'bg-rose-50 border-rose-400':'')):'bg-white border-slate-200'}">${escapeHtml(o.word)}</button>`).join('')}</div>`;
+}
+
+let scrambleTarget = null, scrambleTokens = [], scrambleChosen = [];
+function startScrambleGame() {
+  const p = VOCAB_DATA.filter(v => v.ex_en && v.ex_en.split(/\s+/).length >= 5 && v.ex_en.split(/\s+/).length <= 12); if (!p.length) return;
+  scrambleTarget = p[Math.floor(Math.random() * p.length)];
+  scrambleTokens = scrambleTarget.ex_en.trim().split(/\s+/).map((t, i) => ({ id: i, text: t })).sort(() => Math.random() - 0.5);
+  scrambleChosen = []; renderScrambleArea();
+}
+function pickScrambleToken(id) { if (!scrambleChosen.some(x => x.id === id)) { scrambleChosen.push(scrambleTokens.find(x => x.id === id)); renderScrambleArea(); } }
+function removeScrambleToken(id) { scrambleChosen = scrambleChosen.filter(x => x.id !== id); renderScrambleArea(); }
+function renderScrambleArea() {
+  if (!scrambleTarget) return;
+  const done = scrambleChosen.length === scrambleTokens.length, ok = done && scrambleChosen.map(x => x.text).join(' ') === scrambleTarget.ex_en.trim();
+  document.getElementById('scrambleArea').innerHTML = `${scrambleTarget.ex_vi?`<p class="text-xs text-slate-500">${escapeHtml(scrambleTarget.ex_vi)}</p>`:''}<div class="min-h-[44px] p-2.5 rounded-xl border bg-slate-50 flex flex-wrap gap-1">${scrambleChosen.map(t => `<button onclick="removeScrambleToken(${t.id})" class="px-2 py-1 rounded bg-indigo-600 text-white text-xs">${escapeHtml(t.text)}</button>`).join('')}</div><div class="flex flex-wrap gap-1">${scrambleTokens.map(t => `<button onclick="pickScrambleToken(${t.id})" ${scrambleChosen.some(x=>x.id===t.id)?'disabled':''} class="px-2 py-1 rounded border bg-white text-xs disabled:opacity-30">${escapeHtml(t.text)}</button>`).join('')}</div>${done?`<p class="text-xs font-bold ${ok?'text-emerald-700':'text-rose-700'}">${ok?'Chính xác!':'Câu chuẩn: '+escapeHtml(scrambleTarget.ex_en)}</p>`:''}`;
+}
+
+const ANALOGY_QS = [
+  { pair: 'TEMPERATURE : THERMOMETER', vi: 'Đại lượng : Dụng cụ đo', options: ['NEEDLE : STITCH', 'ODOMETER : DISTANCE', 'DAM : FLOW', 'ROBIN : BIRD'], ans: 'ODOMETER : DISTANCE' },
+  { pair: 'DAM : FLOW', vi: 'Vật cản : Chuyển động', options: ['BRAKE : MOTION', 'MINE : COAL', 'PAINTER : EASEL', 'PEBBLE : STONE'], ans: 'BRAKE : MOTION' },
+  { pair: 'LITERATE : READ', vi: 'Tính từ : Khả năng', options: ['AUDIBLE : HEAR', 'ILLNESS : ABSENCE', 'WATCHMAN : THEFT', 'SPADE : DIGGING'], ans: 'AUDIBLE : HEAR' }
+];
+let analogyIdx = 0, analogyPicked = null;
+function nextAnalogySet() { analogyIdx = (analogyIdx + 1) % ANALOGY_QS.length; analogyPicked = null; renderAnalogyBox(); }
+function pickAnalogy(o) { if (!analogyPicked) { analogyPicked = o; renderAnalogyBox(); } }
+function renderAnalogyBox() { const q = ANALOGY_QS[analogyIdx]; document.getElementById('analogyBox').innerHTML = `<div class="p-3 rounded-xl bg-violet-50 border border-violet-200 font-mono text-xs font-bold text-violet-900">${q.pair} (${q.vi})</div><div class="grid grid-cols-2 gap-1.5">${q.options.map(o => `<button onclick="pickAnalogy('${o}')" class="px-2.5 py-2 rounded-xl border text-xs font-mono ${analogyPicked?(o===q.ans?'bg-emerald-50 border-emerald-500 font-bold':(o===analogyPicked?'bg-rose-50 border-rose-400':'')):'bg-white border-slate-200'}">${o}</button>`).join('')}</div>`; }
+
+// Multi-Passage Reading
+function renderReadingPassage() {
+  const key = document.getElementById('readingPassageSelect').value || 'air';
+  const p = READING_PASSAGES[key] || READING_PASSAGES.air;
+  document.getElementById('readingPassageBody').innerHTML = p.paragraphs.map(par => `<p>${par}</p>`).join('');
+  document.getElementById('readingQuestionsBox').innerHTML = p.questions.map(i => `<div class="p-2.5 rounded-xl border border-slate-200 flex justify-between gap-2"><span>${i.q}</span><select id="rq_${i.id}" class="px-2 py-1 rounded border text-xs font-bold"><option value="">...</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NG</option></select></div>`).join('');
+  document.getElementById('readingFeedback').classList.add('hidden');
+}
+function checkReadingTFNG() {
+  const key = document.getElementById('readingPassageSelect').value || 'air';
+  const p = READING_PASSAGES[key] || READING_PASSAGES.air;
+  let ok = 0;
+  p.questions.forEach(i => { if (document.getElementById('rq_'+i.id).value === i.ans) ok++; });
+  const fb = document.getElementById('readingFeedback'); fb.classList.remove('hidden');
+  fb.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800';
+  fb.textContent = `Đúng ${ok}/${p.questions.length} câu (${p.questions.map(x => x.id + ': ' + x.ans).join(', ')}).`;
+  if (ok === p.questions.length) {
+    if (!state.readingDone.includes(key)) state.readingDone.push(key);
+    logStudyActivity(2); saveState();
+  }
+}
+
+function renderEnvExercise() { const opts = ['enact', 'craft', 'respects', 'expecting', 'dispose']; const mk = i => `<select id="envQ${i}" class="mx-1 px-1.5 py-0.5 rounded border border-indigo-300 text-xs font-bold"><option value="">(${i})</option>${opts.map(o => `<option value="${o}">${o}</option>`).join('')}</select>`; document.getElementById('envExerciseBox').innerHTML = `Sure, the government has the power to ${mk(1)} laws and ${mk(2)} policies but how good is the law if nobody ${mk(3)} it. We cannot go on ${mk(4)} the government to clean up if only we ${mk(5)} things properly.`; }
+function checkEnvExercise() { const ans = {1:'enact',2:'craft',3:'respects',4:'expecting',5:'dispose'}; let ok=0; for(let i=1;i<=5;i++) if(document.getElementById('envQ'+i).value===ans[i]) ok++; const fb=document.getElementById('envExerciseFeedback'); fb.classList.remove('hidden'); fb.className='text-xs p-2.5 rounded-xl bg-emerald-50 text-emerald-800'; fb.textContent=`Đúng ${ok}/5 câu!`; }
+
+// Writing Lab
+const WRITING_PROMPTS = {
+  env: { prompt: 'Discuss whether governments or individuals are more responsible for protecting the environment.', words: ['mitigate','sustainable','enact','dispose'] },
+  media: { prompt: 'Do the advantages of news media influence outweigh the disadvantages?', words: ['pervasive','credible','manifest','verify'] },
+  law: { prompt: 'Strict punishments are the best way to deter crime. Agree or disagree?', words: ['prohibit','restrain','exonerate','censure'] },
+  life: { prompt: 'Modern lifestyles cause stress and social isolation. Causes and solutions?', words: ['alleviate','reserved','withdrawn','suffice'] }
+};
+function updateWritingPrompt() { const d = WRITING_PROMPTS[document.getElementById('writingPromptSelect').value] || WRITING_PROMPTS.env; document.getElementById('writingPromptBox').textContent = d.prompt; document.getElementById('writingVocabChips').innerHTML = d.words.map(w => `<button type="button" onclick="insertWritingWord('${w}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">+ ${w}</button>`).join(''); }
+function insertWritingWord(w) { const ed = document.getElementById('writingEditor'); ed.value += (ed.value && !ed.value.endsWith(' ') ? ' ' : '') + w + ' '; updateWritingStats(); }
+function updateWritingStats() { const t = document.getElementById('writingEditor').value.trim(); document.getElementById('writingWordCount').textContent = t ? t.split(/\s+/).length : 0; }
+function checkWritingAcademicWords() { const t = document.getElementById('writingEditor').value.toLowerCase(), m = []; BASE_VOCAB_DATA.forEach(v => { const w = v.word.toLowerCase(); if (w.length >= 4 && !m.includes(v.word) && new RegExp('\\b' + w + '[a-z]*\\b').test(t)) m.push(v.word); }); const fb = document.getElementById('writingFeedback'); fb.classList.remove('hidden'); fb.textContent = m.length ? `Đã dùng ${m.length} từ học thuật: ${m.join(', ')}` : 'Hãy thử dùng thêm các từ gợi ý!'; }
+
+async function submitEssayToServer() {
+  const text = document.getElementById('writingEditor').value.trim();
+  const promptKey = document.getElementById('writingPromptSelect').value;
+  if (text.split(/\s+/).length < 10) return showToast('Vui lòng viết ít nhất 10 từ trước khi nộp.');
+  if (!currentUser) {
+    openAuthModal();
+    return showToast('Đăng nhập để lưu bài viết lên máy chủ!');
+  }
+  try {
+    const res = await apiFetch('/api/writing/submit', {
+      method: 'POST',
+      body: JSON.stringify({ text, promptKey })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || 'Không thể nộp bài');
+    state.essays = data.essays || [];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const fb = document.getElementById('writingFeedback');
+    fb.classList.remove('hidden');
+    fb.innerHTML = `<strong>Band dự kiến: ${escapeHtml(data.essay.estimatedBand)}</strong> • ${data.essay.wordCount} từ • Từ học thuật: ${data.essay.academicWords.join(', ') || 'Chưa có'}`;
+    renderEssayHistory();
+    updateKPIs();
+    loadLeaderboard();
+    showToast('Đã chấm & lưu bài viết lên máy chủ!');
+  } catch (e) {
+    showToast('Lỗi kết nối máy chủ.');
+  }
+}
+
+function renderEssayHistory() {
+  const box = document.getElementById('essayHistoryList');
+  if (!box) return;
+  const list = state.essays || [];
+  box.innerHTML = list.length ? list.map(es => `
+    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="font-bold text-slate-800 truncate">${escapeHtml(es.promptKey.toUpperCase())} • Band ${escapeHtml(es.estimatedBand)} (${es.wordCount} từ)</div>
+        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(es.text.slice(0, 70))}...</div>
+      </div>
+      <span class="text-[10px] text-slate-400 shrink-0">${(es.createdAt || '').slice(0, 10)}</span>
+    </div>`).join('') : 'Chưa có bài viết nào.';
+}
+
+// 30 Days
+function renderThirtyDays() {
+  document.getElementById('thirtyDaysList').innerHTML = THIRTY_DAYS.map(d => {
+    const done = state.daysDone.includes(d.day);
+    return `<label class="flex items-center gap-3 p-3 rounded-xl border ${done?'border-emerald-200 bg-emerald-50/40':'border-slate-200'} cursor-pointer"><input type="checkbox" ${done?'checked':''} onchange="toggleDay(${d.day})" class="w-4 h-4 rounded text-emerald-600" /><div class="flex-1 min-w-0 flex items-center justify-between gap-2"><span class="text-xs font-medium ${done?'line-through text-slate-400':'text-slate-800'} truncate"><strong>Day ${d.day}:</strong> ${escapeHtml(d.title)}</span><button type="button" onclick="event.preventDefault(); openGrammarCheat(${d.day})" class="text-[11px] font-semibold text-indigo-600 shrink-0">Tóm tắt</button></div></label>`;
+  }).join('');
+}
+function toggleDay(d) { const i = state.daysDone.indexOf(d); if (i>=0) state.daysDone.splice(i,1); else { state.daysDone.push(d); logStudyActivity(2); } saveState(); updateKPIs(); renderThirtyDays(); }
+
+const GRAMMAR_NOTES = {
+  1: { f: 'S + V(s/es)', n: 'Diễn tả thói quen, sự thật hiển nhiên, lịch trình.' },
+  2: { f: 'S + am/is/are + V-ing', n: 'Hành động đang xảy ra tại thời điểm nói.' },
+  3: { f: 'S + have/has + V3/ed', n: 'Hành động đã xảy ra trong quá khứ và còn liên quan đến hiện tại.' },
+  16: { f: 'S + be + V3/ed', n: 'Câu bị động dùng rất nhiều trong IELTS Writing Task 1.' },
+  17: { f: 'N + who/which/that + V...', n: 'Mệnh đề quan hệ giúp mở rộng câu phức ăn điểm Grammar.' },
+  19: { f: 'If + S + V, S + will/would + V', n: 'Câu điều kiện loại 1, 2, 3 & hỗn hợp.' }
+};
+function openGrammarCheat(day) { const info = THIRTY_DAYS.find(d => d.day === day); const g = GRAMMAR_NOTES[day]; document.getElementById('grammarModalTitle').textContent = `Day ${day}: ${info?info.title:''}`; document.getElementById('grammarModalBody').innerHTML = g ? `<div class="p-3 rounded-xl bg-indigo-50 font-mono text-xs">${g.f}</div><p class="text-xs sm:text-sm">${g.n}</p>` : '<p class="text-xs sm:text-sm">Chủ đề trọng tâm thuộc bộ 30 Ngày Phủ Xanh IELTS.</p>'; document.getElementById('grammarModal').classList.remove('hidden'); document.getElementById('grammarModal').classList.add('flex'); }
+function closeGrammarModal() { document.getElementById('grammarModal').classList.add('hidden'); document.getElementById('grammarModal').classList.remove('flex'); }
+
+// Certificate Modal
+function openCertificateModal() {
+  const name = currentUser ? currentUser.name : 'Học viên HQMT';
+  const plc = state.placement || { level: 'B1 Foundation' };
+  document.getElementById('certStudentName').textContent = name;
+  document.getElementById('certStatsText').innerHTML = `Đã hoàn thành <strong>${state.mastered.length}</strong> từ vựng học thuật, <strong>${state.daysDone.length}/30</strong> ngày lộ trình IELTS và đạt trình độ <strong>${escapeHtml(plc.level)}</strong>.`;
+  document.getElementById('certDate').textContent = 'Ngày cấp: ' + new Date().toLocaleDateString('vi-VN');
+  document.getElementById('certificateModal').classList.remove('hidden');
+  document.getElementById('certificateModal').classList.add('flex');
+  lucide.createIcons();
+}
+function closeCertificateModal() { document.getElementById('certificateModal').classList.add('hidden'); document.getElementById('certificateModal').classList.remove('flex'); }
+
+// Placement Test
+let placementAnswers = {};
+function openPlacementModal() {
+  placementAnswers = {};
+  renderPlacementTest();
+  document.getElementById('placementModal').classList.remove('hidden');
+  document.getElementById('placementModal').classList.add('flex');
+}
+function closePlacementModal() { document.getElementById('placementModal').classList.add('hidden'); document.getElementById('placementModal').classList.remove('flex'); }
+function selectPlacementOpt(idx, opt) { placementAnswers[idx] = opt; renderPlacementTest(); }
+function renderPlacementTest() {
+  document.getElementById('placementBody').innerHTML = PLACEMENT_QS.map((item, idx) => `
+    <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+      <p class="font-bold text-slate-900">${escapeHtml(item.q)}</p>
+      <div class="grid grid-cols-2 gap-1.5">${item.opts.map(o => `<button onclick="selectPlacementOpt(${idx}, '${escapeHtml(o).replace(/'/g, "\\'")}')" class="text-left px-2.5 py-1.5 rounded-lg border text-xs ${placementAnswers[idx] === o ? 'bg-indigo-600 text-white border-indigo-600 font-bold' : 'bg-white border-slate-200'}">${escapeHtml(o)}</button>`).join('')}</div>
+    </div>`).join('') + `<button onclick="submitPlacementTest()" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold">Hoàn thành &amp; Xếp lớp</button>`;
+}
+async function submitPlacementTest() {
+  let score = 0;
+  PLACEMENT_QS.forEach((item, idx) => { if (placementAnswers[idx] === item.ans) score++; });
+  try {
+    const res = await apiFetch('/api/placement/submit', {
+      method: 'POST',
+      body: JSON.stringify({ score })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      state.placement = data.placement;
+      saveState(); updateKPIs();
+      document.getElementById('placementBody').innerHTML = `
+        <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
+          <div class="text-2xl font-extrabold text-emerald-700">${score}/10 câu đúng</div>
+          <div class="text-sm font-bold text-slate-900">Xếp lớp: ${escapeHtml(data.placement.level)}</div>
+          <div class="text-xs text-slate-600">Band mục tiêu đề xuất: <strong>${escapeHtml(data.placement.recommendedBand)}</strong></div>
+          <button onclick="closePlacementModal()" class="mt-3 px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Bắt đầu học ngay</button>
+        </div>`;
+    }
+  } catch (e) { showToast('Lỗi nộp bài kiểm tra.'); }
+}
+
+// Admin Panel
+async function openAdminModal() {
+  document.getElementById('adminModal').classList.remove('hidden');
+  document.getElementById('adminModal').classList.add('flex');
+  try {
+    const res = await apiFetch('/api/admin/overview');
+    if (!res.ok) return showToast('Không có quyền Admin');
+    const data = await res.json();
+    document.getElementById('adminStatsBox').innerHTML = `
+      <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-slate-500">Học viên</div><div class="text-lg font-extrabold text-indigo-700">${data.stats.totalUsers}</div></div>
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-slate-500">Từ vựng gốc</div><div class="text-lg font-extrabold text-emerald-700">${data.stats.baseVocabCount}</div></div>
+      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-slate-500">Từ bổ sung</div><div class="text-lg font-extrabold text-amber-700">${data.stats.centerVocabCount}</div></div>`;
+    document.getElementById('adminStudentsList').innerHTML = (data.students || []).map(s => `
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+        <div><strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.email)})</div>
+        <div class="font-mono text-indigo-700 font-bold">${s.xp} XP • ${s.masteredCount} từ • ${s.essaysCount} bài viết</div>
+      </div>`).join('');
+  } catch (e) {}
+}
+function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); document.getElementById('adminModal').classList.remove('flex'); }
+async function adminAddVocab(e) {
+  e.preventDefault();
+  const res = await apiFetch('/api/admin/vocab', {
+    method: 'POST',
+    body: JSON.stringify({
+      word: document.getElementById('admWord').value,
+      vi: document.getElementById('admVi').value,
+      pos: document.getElementById('admPos').value,
+      ex_en: document.getElementById('admEx').value
+    })
+  });
+  if (res.ok) { e.target.reset(); await fetchVocabFromServer(); renderVocab(); openAdminModal(); showToast('Đã thêm từ cho toàn Trung tâm!'); }
+}
+async function adminAddAnnouncement(e) {
+  e.preventDefault();
+  const res = await apiFetch('/api/admin/announcements', {
+    method: 'POST',
+    body: JSON.stringify({
+      title: document.getElementById('admAnnTitle').value,
+      content: document.getElementById('admAnnContent').value
+    })
+  });
+  if (res.ok) { e.target.reset(); loadAnnouncements(); showToast('Đã đăng thông báo!'); }
+}
+
+// Utilities
+function toggleDarkMode() { state.darkMode = !state.darkMode; document.documentElement.classList.toggle('dark', state.darkMode); saveState(); }
+function openQuickSearchModal() { document.getElementById('quickSearchModal').classList.remove('hidden'); document.getElementById('quickSearchModal').classList.add('flex'); const i = document.getElementById('quickSearchInput'); i.value = ''; i.focus(); runQuickSearch(); }
+function closeQuickSearchModal() { document.getElementById('quickSearchModal').classList.add('hidden'); document.getElementById('quickSearchModal').classList.remove('flex'); }
+function runQuickSearch() { const q = document.getElementById('quickSearchInput').value.trim().toLowerCase(); const m = q ? VOCAB_DATA.filter(v => (v.word+' '+v.vi+' '+v.en).toLowerCase().includes(q)).slice(0,10) : VOCAB_DATA.slice(0,6); document.getElementById('quickSearchResults').innerHTML = m.map(x => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2"><div><strong>${escapeHtml(x.word)}</strong> <span class="font-mono text-indigo-600">${escapeHtml(x.ipa||'')}</span><div class="text-indigo-700">${escapeHtml(x.vi)}</div></div><button onclick="speakText('${escapeHtml(x.word).replace(/'/g, "\\'")}')" class="p-1.5 text-indigo-600"><i data-lucide="volume-2" class="w-4 h-4"></i></button></div>`).join(''); lucide.createIcons(); }
+document.addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') { e.preventDefault(); openQuickSearchModal(); } else if (e.key==='Escape') closeQuickSearchModal(); });
+
+let pomoSec = 1500, pomoRun = false, pomoInt = null, pomoMode = 'study';
+function togglePomodoroPanel() { const m = document.getElementById('pomoModal'); m.classList.toggle('hidden'); m.classList.toggle('flex'); }
+function updatePomoUI() { const t = String(Math.floor(pomoSec/60)).padStart(2,'0')+':'+String(pomoSec%60).padStart(2,'0'); document.getElementById('pomoHeaderTime').textContent = t; document.getElementById('pomoMobileTime').textContent = t; document.getElementById('pomoBigTime').textContent = t; document.getElementById('pomoPlayBtn').textContent = pomoRun ? 'Tạm dừng' : 'Bắt đầu'; }
+function setPomoMode(m) { pomoRun=false; clearInterval(pomoInt); pomoMode=m; pomoSec = m==='study'?1500:300; document.getElementById('pomoModeLabel').textContent = m==='study'?'Phiên Học Tập trung':'Giờ Nghỉ Ngơi'; updatePomoUI(); }
+function startStopPomo() { if (pomoRun) { pomoRun=false; clearInterval(pomoInt); } else { pomoRun=true; pomoInt=setInterval(()=>{ if(pomoSec>0){pomoSec--;updatePomoUI();} else {pomoRun=false;clearInterval(pomoInt);playPomoChime();showToast('Hết giờ Pomodoro!');updatePomoUI();} },1000); } updatePomoUI(); }
+function resetPomo() { setPomoMode(pomoMode); }
+function playPomoChime() { try { const c = new (window.AudioContext||window.webkitAudioContext)(); const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(660, c.currentTime); g.gain.setValueAtTime(0.15, c.currentTime); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.4); } catch (e) {} }
+
+function openDailyThree() { const picks = [...VOCAB_DATA].sort(() => Math.random() - 0.5).slice(0, 3); document.getElementById('dailyModalContent').innerHTML = picks.map((p,i) => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex justify-between gap-2"><div><strong>${i+1}. ${escapeHtml(p.word)}</strong> <span class="font-mono text-xs text-indigo-600">${escapeHtml(p.ipa||'')}</span><div class="text-xs text-indigo-700">${escapeHtml(p.vi)}</div></div><button onclick="speakText('${escapeHtml(p.word).replace(/'/g, "\\'")}')" class="text-indigo-600"><i data-lucide="volume-2" class="w-4 h-4"></i></button></div>`).join(''); document.getElementById('dailyModal').classList.remove('hidden'); document.getElementById('dailyModal').classList.add('flex'); lucide.createIcons(); }
+function closeDailyModal() { document.getElementById('dailyModal').classList.add('hidden'); document.getElementById('dailyModal').classList.remove('flex'); }
+function openAddWordModal() { document.getElementById('addWordModal').classList.remove('hidden'); document.getElementById('addWordModal').classList.add('flex'); }
+function closeAddWordModal() { document.getElementById('addWordModal').classList.add('hidden'); document.getElementById('addWordModal').classList.remove('flex'); }
+function saveCustomWord(e) { e.preventDefault(); const w = document.getElementById('cwWord').value.trim(), vi = document.getElementById('cwVi').value.trim(); if (!w||!vi) return; state.customWords.unshift({ w:0, word:w, pos:document.getElementById('cwPos').value.trim(), ipa:document.getElementById('cwIpa').value.trim(), vi, en:document.getElementById('cwEn').value.trim(), ex_en:document.getElementById('cwEx').value.trim(), ex_vi:'' }); VOCAB_DATA = [...state.customWords, ...BASE_VOCAB_DATA]; saveState(); e.target.reset(); closeAddWordModal(); renderVocab(); showToast('Đã lưu từ mới!'); }
+
+let activeNoteId = '';
+function openNoteModal(id, w) { activeNoteId = id; document.getElementById('noteWordTitle').textContent = w; document.getElementById('noteTextarea').value = state.wordNotes[id]||''; document.getElementById('noteModal').classList.remove('hidden'); document.getElementById('noteModal').classList.add('flex'); }
+function closeNoteModal() { document.getElementById('noteModal').classList.add('hidden'); document.getElementById('noteModal').classList.remove('flex'); }
+function saveWordNote() { const t = document.getElementById('noteTextarea').value.trim(); if (t) state.wordNotes[activeNoteId]=t; else delete state.wordNotes[activeNoteId]; saveState(); closeNoteModal(); renderVocab(); }
+
+// PWA Service Worker & Install Prompt
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('nativeInstallBtn');
+  if (btn) btn.classList.remove('hidden');
+});
+function triggerNativeInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt = null;
+  closeInstallAppModal();
+}
+function openInstallAppModal() {
+  document.getElementById('installAppModal').classList.remove('hidden');
+  document.getElementById('installAppModal').classList.add('flex');
+  lucide.createIcons();
+}
+function closeInstallAppModal() {
+  document.getElementById('installAppModal').classList.add('hidden');
+  document.getElementById('installAppModal').classList.remove('flex');
+}
+
+async function init() {
+  loadLocalState();
+  await checkSessionOnBoot();
+  await fetchVocabFromServer();
+  ['vocabSearch','weekFilter','posFilter','statusFilter'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => { state.page = 1; state.fcIdx = 0; renderVocab(); });
+    document.getElementById(id).addEventListener('change', () => { state.page = 1; state.fcIdx = 0; renderVocab(); });
+  });
+  updateKPIs();
+  updateRateButtons();
+  renderVocab();
+  pickRandomSpeakingItem();
+  renderCueCard();
+  nextDictationWord();
+  nextListeningQuiz();
+  loadGrammarQuiz('B1');
+  renderIdioms();
+  renderIrregularVerbs();
+  renderRoots();
+  renderPhrasalLab('all');
+  renderThirtyDays();
+  startNewQuiz();
+  startMatchingGame();
+  startClozeQuestion();
+  startScrambleGame();
+  renderAnalogyBox();
+  renderReadingPassage();
+  renderEnvExercise();
+  updateWritingPrompt();
+  loadLeaderboard();
+  loadAnnouncements();
+  lucide.createIcons();
+}
+
+init();
