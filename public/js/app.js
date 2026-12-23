@@ -193,14 +193,14 @@ const READING_PASSAGES = {
 const I18N = {
   vi: {
     brandSubtitle: 'Hệ thống học Tiếng Anh',
-    skipIntro: 'BỎ QUA INTRO →',
-    introLoading: 'Hệ thống học Tiếng Anh • Đang khởi tạo...',
-    navOverview: 'Tổng quan & Lộ trình',
-    navVocab: 'Kho Từ Vựng & Flashcards',
-    navSpeaking: 'Phòng Nghe & Nói AI',
-    navRoots: 'Ngữ pháp, Idioms & Gốc từ',
-    navPractice: 'Trung tâm Luyện & Thi',
-    navAdmin: 'Quản trị Trung tâm',
+    skipIntro: 'Bỏ qua ⏭',
+    introLoading: 'Học một chút. Tiến xa mỗi ngày.',
+    navOverview: 'Hôm nay',
+    navVocab: 'Từ vựng',
+    navSpeaking: 'Kỹ năng',
+    navRoots: 'Ngữ pháp',
+    navPractice: 'Luyện đề',
+    navAdmin: 'Quản trị',
     certBtn: 'Chứng nhận',
     installAppBtn: 'Lưu thành Ứng dụng',
     focusBtn: 'Tập trung',
@@ -238,14 +238,14 @@ const I18N = {
   },
   en: {
     brandSubtitle: 'English Learning System',
-    skipIntro: 'SKIP INTRO →',
-    introLoading: 'English Learning System • Initializing...',
-    navOverview: 'Overview & Roadmap',
-    navVocab: 'Vocabulary & Flashcards',
-    navSpeaking: 'AI Listening & Speaking Lab',
-    navRoots: 'Grammar, Idioms & Roots',
-    navPractice: 'Practice & Mock Tests',
-    navAdmin: 'Center Administration',
+    skipIntro: 'Skip ⏭',
+    introLoading: 'Learn a little. Go far every day.',
+    navOverview: 'Today',
+    navVocab: 'Vocabulary',
+    navSpeaking: 'Skills',
+    navRoots: 'Grammar',
+    navPractice: 'Practice',
+    navAdmin: 'Admin',
     certBtn: 'Certificate',
     installAppBtn: 'Install as App',
     focusBtn: 'Focus Mode',
@@ -2004,6 +2004,7 @@ async function init() {
   renderCollocationsAndConfused();
   calcIeltsOverall();
   renderMistakesPage();
+  renderTopicReviewGrid();
   renderMyClasses();
   renderMyIssuedCerts();
   loadLeaderboard();
@@ -2239,10 +2240,145 @@ function nextBattleTurn() {
 }
 function answerBattle(w) {
   if (!battleTarget) return;
-  if (w === battleTarget.word) { akariHp = Math.max(0, akariHp - 25); showToast('💥 Trúng chiêu! Akari -25 HP'); }
-  else { kaiHp = Math.max(0, kaiHp - 25); showToast('🔥 Akari phản công! Bạn -25 HP'); }
+  const ok = w === battleTarget.word;
+  const box = document.getElementById('battleQuestionBox');
+  if (ok) { akariHp = Math.max(0, akariHp - 25); }
+  else { kaiHp = Math.max(0, kaiHp - 25); }
   updateBattleBars();
-  nextBattleTurn();
+  if (box) {
+    box.innerHTML = `
+      <div class="p-4 rounded-xl border-l-4 ${ok ? 'border-emerald-500 bg-emerald-50/70' : 'border-rose-500 bg-rose-50/70'} space-y-2 text-xs sm:text-sm">
+        <div class="font-extrabold ${ok ? 'text-emerald-800' : 'text-rose-800'}">${ok ? '💥 Chính xác! Kai tung Thủy kích (-25 HP Akari)' : '🔥 Chưa đúng. Cùng ghi nhớ lại nhé.'}</div>
+        <div><strong>"${escapeHtml(battleTarget.word)}"</strong> có nghĩa đúng là: <strong class="text-[#0D7A5F]">${escapeHtml(battleTarget.vi)}</strong></div>
+        ${battleTarget.ex_en ? `<div class="italic text-slate-600">${escapeHtml(battleTarget.ex_en)}</div>` : ''}
+        <button onclick="nextBattleTurn()" class="mt-1 px-4 py-2 rounded-xl bg-[#0D7A5F] text-white text-xs font-bold">Lượt tiếp theo →</button>
+      </div>`;
+  }
+}
+
+// Chủ điểm ôn 7 ngày + Modal
+const TOPIC_REVIEWS = [
+  {
+    unit: 'Unit 4 • Ngữ pháp', title: 'Cụm từ về giao thông & Giờ cao điểm',
+    desc: 'Traffic jam là vụ tắc đường, rush hour là giờ cao điểm. Khi băng qua đường, hãy tìm pedestrian crossing.',
+    exEn: 'We got stuck in a traffic jam near the lake.', exVi: 'Chúng tôi bị kẹt xe gần hồ.',
+    qs: [
+      { q: 'Leaving work at four helps Linh avoid the evening ___ hour.', opts: ['rushes', 'rushed', 'rush', 'rushing'], ans: 'rush' },
+      { q: 'Always use the pedestrian ___ when crossing busy avenues.', opts: ['crossing', 'jam', 'highway', 'corner'], ans: 'crossing' }
+    ]
+  },
+  {
+    unit: 'Unit 4 • Ngữ pháp', title: 'Mốc và khoảng thời gian (since vs for)',
+    desc: 'Dùng "since" trước mốc thời gian (since 2020) và "for" trước khoảng thời gian (for 3 years).',
+    exEn: 'She has studied English here since 2022.', exVi: 'Cô ấy đã học tiếng Anh ở đây từ năm 2022.',
+    qs: [
+      { q: 'They have lived in Hanoi ___ five years.', opts: ['since', 'for', 'during', 'from'], ans: 'for' },
+      { q: 'I have not seen him ___ last Monday.', opts: ['for', 'in', 'since', 'at'], ans: 'since' }
+    ]
+  },
+  {
+    unit: 'Unit 4 • Ngữ pháp', title: 'So sánh hơn với than & So sánh kép',
+    desc: 'Tính từ ngắn thêm -er + than; tính từ dài dùng more + adj + than. So sánh kép: The + comparative, the + comparative.',
+    exEn: 'The more you practice, the more confident you become.', exVi: 'Bạn càng luyện tập nhiều, bạn càng tự tin hơn.',
+    qs: [
+      { q: 'This route is much ___ than the old road.', opts: ['convenient', 'more convenient', 'most convenient', 'convenienter'], ans: 'more convenient' },
+      { q: 'The earlier we start, the ___ we will finish.', opts: ['soon', 'sooner', 'soonest', 'more soon'], ans: 'sooner' }
+    ]
+  },
+  {
+    unit: 'Unit 5 • Viết', title: 'Giới từ khi ứng tuyển & Học tập',
+    desc: 'Các cụm cố định hay gặp: apply for a job, responsible for, interested in, proficient in English.',
+    exEn: 'Many graduates apply for internships in technology firms.', exVi: 'Nhiều sinh viên tốt nghiệp nộp đơn thực tập tại các công ty công nghệ.',
+    qs: [
+      { q: 'She decided to apply ___ a scholarship abroad.', opts: ['to', 'for', 'with', 'on'], ans: 'for' },
+      { q: 'He is responsible ___ organizing the weekly study club.', opts: ['about', 'of', 'for', 'at'], ans: 'for' }
+    ]
+  }
+];
+function renderTopicReviewGrid() {
+  const box = document.getElementById('topicReviewGrid');
+  if (!box) return;
+  box.innerHTML = TOPIC_REVIEWS.map((t, i) => `
+    <button onclick="openTopicReviewModal(${i})" class="p-4 rounded-2xl border border-slate-200 hover:border-[#0D7A5F] bg-slate-50/50 hover:bg-emerald-50/30 text-left flex items-center justify-between gap-3 transition">
+      <div>
+        <div class="text-[11px] font-bold text-[#0D7A5F]">${escapeHtml(t.unit)}</div>
+        <div class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(t.title)}</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">${t.qs.length} câu luyện tập</div>
+      </div>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+    </button>`).join('');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+function openTopicReviewModal(idx) {
+  const t = TOPIC_REVIEWS[idx];
+  if (!t) return;
+  document.getElementById('topicModalHead').textContent = `${t.unit} • Ôn theo chủ điểm`;
+  document.getElementById('topicModalBody').innerHTML = `
+    <div class="text-lg font-extrabold text-slate-900">${escapeHtml(t.title)}</div>
+    <p class="text-slate-600 leading-relaxed">${escapeHtml(t.desc)}</p>
+    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+      <div>
+        <div class="font-bold text-slate-900">${escapeHtml(t.exEn)}</div>
+        <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(t.exVi)}</div>
+      </div>
+      <button onclick="speakText('${escapeHtml(t.exEn).replace(/'/g, "\\'")}')" class="p-2 rounded-lg bg-white text-[#0D7A5F] shrink-0"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+    </div>
+    <button onclick="startTopicPractice(${idx})" class="w-full py-3 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white font-bold">Luyện ${t.qs.length} câu →</button>`;
+  document.getElementById('topicReviewModal').classList.remove('hidden');
+  document.getElementById('topicReviewModal').classList.add('flex');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+function closeTopicReviewModal() { document.getElementById('topicReviewModal').classList.add('hidden'); document.getElementById('topicReviewModal').classList.remove('flex'); }
+function startTopicPractice(idx, qIdx = 0) {
+  const t = TOPIC_REVIEWS[idx];
+  if (!t) return;
+  if (qIdx >= t.qs.length) {
+    logStudyActivity(2);
+    document.getElementById('topicModalBody').innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-center space-y-2"><div>Hoàn thành chủ điểm "${escapeHtml(t.title)}"!</div><button onclick="closeTopicReviewModal()" class="px-4 py-2 rounded-xl bg-[#0D7A5F] text-white text-xs">Đóng</button></div>`;
+    return;
+  }
+  const q = t.qs[qIdx];
+  document.getElementById('topicModalBody').innerHTML = `
+    <div class="text-xs font-bold text-[#0D7A5F]">Câu ${qIdx + 1}/${t.qs.length}</div>
+    <div class="text-base font-extrabold text-slate-900">${escapeHtml(q.q)}</div>
+    <div class="grid grid-cols-2 gap-2">${q.opts.map((o, k) => `<button onclick="answerTopicQ(${idx}, ${qIdx}, '${escapeHtml(o).replace(/'/g, "\\'")}', this)" class="p-3 rounded-xl border border-slate-200 hover:border-[#0D7A5F] text-left font-semibold flex items-center gap-2"><span class="w-6 h-6 rounded bg-slate-100 text-center leading-6 text-xs font-bold">${['A','B','C','D'][k]}</span><span>${escapeHtml(o)}</span></button>`).join('')}</div>`;
+}
+function answerTopicQ(idx, qIdx, opt, btn) {
+  const q = TOPIC_REVIEWS[idx].qs[qIdx];
+  const ok = opt === q.ans;
+  btn.className = 'p-3 rounded-xl border text-left font-bold flex items-center gap-2 ' + (ok ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-400 bg-rose-50 text-rose-700');
+  setTimeout(() => startTopicPractice(idx, qIdx + 1), 650);
+}
+
+// 2-Column Reading Studio Modal
+let activeRsKey = 'air';
+function openReadingStudioModal(key = 'air') {
+  activeRsKey = key;
+  const p = READING_PASSAGES[key] || READING_PASSAGES.air;
+  document.getElementById('rsTitle').textContent = key === 'air' ? 'Urban Air & Environment' : key === 'tech' ? 'Automation & Future Skills' : 'Bilingual Cognitive Flexibility';
+  document.getElementById('rsBadge').textContent = key === 'tech' ? 'B2' : 'B1';
+  document.getElementById('rsPassageText').innerHTML = p.paragraphs.map(par => `<p>${par}</p>`).join('');
+  document.getElementById('rsQuestionsBox').innerHTML = p.questions.map(i => `
+    <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+      <div class="font-bold text-slate-900">${escapeHtml(i.q)}</div>
+      <div class="flex gap-1.5">${['TRUE', 'FALSE', 'NOT GIVEN'].map(ans => `<button onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-white border-slate-200'); this.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold ' + ('${ans}'==='${i.ans}'?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold">${ans}</button>`).join('')}</div>
+    </div>`).join('');
+  document.getElementById('readingStudioModal').classList.remove('hidden');
+  document.getElementById('readingStudioModal').classList.add('flex');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+function closeReadingStudioModal() { document.getElementById('readingStudioModal').classList.add('hidden'); document.getElementById('readingStudioModal').classList.remove('flex'); }
+function playReadingStudioAudio() {
+  const p = READING_PASSAGES[activeRsKey] || READING_PASSAGES.air;
+  speakText(p.paragraphs.map(x => x.replace(/<[^>]+>/g, '')).join(' '));
+}
+function lookupInReadingStudio() {
+  const q = (document.getElementById('rsLookupInput')?.value || '').trim().toLowerCase();
+  const box = document.getElementById('rsLookupBox');
+  if (!q || !box) return;
+  const hit = VOCAB_DATA.find(v => v.word.toLowerCase() === q) || VOCAB_DATA.find(v => v.word.toLowerCase().includes(q));
+  box.classList.remove('hidden');
+  box.innerHTML = hit ? `<strong>${escapeHtml(hit.word)}</strong> ${escapeHtml(hit.ipa || '')}: ${escapeHtml(hit.vi)}` : `Chưa có "${escapeHtml(q)}" trong kho từ học thuật.`;
 }
 
 // Sổ lỗi sai ("Sai đâu, ôn đó")
