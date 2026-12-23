@@ -129,6 +129,22 @@
       </div>
     </div>
   </div>
+  <script>
+    window.dismissIntroLoader = function (immediate) {
+      var l = document.getElementById('appIntroLoader');
+      if (!l || l.dataset.dismissed === '1') return;
+      l.dataset.dismissed = '1';
+      var b = document.getElementById('introProgressBar');
+      if (b) b.style.width = '100%';
+      l.style.opacity = '0';
+      l.style.pointerEvents = 'none';
+      setTimeout(function () {
+        l.style.display = 'none';
+        l.classList.add('hidden');
+      }, immediate ? 200 : 450);
+    };
+    setTimeout(function () { window.dismissIntroLoader(false); }, 2200);
+  </script>
 
   <!-- Desktop Left Sidebar -->
   <aside id="appSidebar" class="hidden lg:flex flex-col w-72 shrink-0 bg-white border-r border-slate-200/90 sticky top-0 h-screen p-4 justify-between z-30 overflow-y-auto no-scrollbar">
@@ -1128,6 +1144,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js"></script>
+  <script src="/js/app.js?v=3.2"></script>
 </body>
 </html>
