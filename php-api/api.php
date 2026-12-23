@@ -99,7 +99,15 @@ function load_base_vocab(): array {
     return read_json_file($file, []);
 }
 
-$uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+$uriPath = '';
+if (!empty($_GET['route'])) {
+    $uriPath = (string)$_GET['route'];
+} else {
+    $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    if (preg_match('#(/api/.*)$#', $uriPath, $m)) {
+        $uriPath = $m[1];
+    }
+}
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($uriPath === '/api/health' && $method === 'GET') {

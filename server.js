@@ -502,8 +502,9 @@ const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = decodeURIComponent(parsedUrl.pathname);
-    if (pathname.startsWith('/api/')) {
-      return await handleApi(req, res, pathname);
+    const apiIdx = pathname.indexOf('/api/');
+    if (apiIdx !== -1) {
+      return await handleApi(req, res, pathname.slice(apiIdx));
     }
     return serveStatic(req, res, pathname);
   } catch (e) {

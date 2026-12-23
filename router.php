@@ -2,7 +2,7 @@
 // Local PHP built-in server router: php -S 127.0.0.1:8080 router.php
 $uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
-if (str_starts_with($uriPath, '/api/')) {
+if (str_starts_with($uriPath, '/api/') || $uriPath === '/php-api/api.php') {
     require __DIR__ . '/php-api/api.php';
     return true;
 }

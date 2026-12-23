@@ -1,7 +1,8 @@
 RewriteEngine On
 
 # Block direct access to internal folders & sensitive files
-RewriteRule ^(src|data|php-api|storage-data)/ - [F,L]
+RewriteRule ^(src|data|storage-data)/ - [F,L]
+RewriteRule ^php-api/storage\.php$ - [F,L]
 RewriteRule ^(\.env|package\.json|server\.js|router\.php)$ - [F,L]
 
 # Route /api/* to PHP API handler when running on Apache/cPanel PHP

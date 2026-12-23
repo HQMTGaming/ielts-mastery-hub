@@ -190,12 +190,104 @@ const READING_PASSAGES = {
   }
 };
 
-const TAB_TITLES = {
-  overview: 'Tổng quan & Lộ trình',
-  vocab: 'Kho Từ Vựng & Flashcards',
-  speaking: 'Phòng Nghe & Nói AI',
-  roots: 'Ngữ pháp, Idioms & Gốc từ',
-  practice: 'Trung tâm Luyện & Thi'
+const I18N = {
+  vi: {
+    brandSubtitle: 'Hệ thống học Tiếng Anh',
+    skipIntro: 'BỎ QUA INTRO →',
+    introLoading: 'Hệ thống học Tiếng Anh • Đang khởi tạo...',
+    navOverview: 'Tổng quan & Lộ trình',
+    navVocab: 'Kho Từ Vựng & Flashcards',
+    navSpeaking: 'Phòng Nghe & Nói AI',
+    navRoots: 'Ngữ pháp, Idioms & Gốc từ',
+    navPractice: 'Trung tâm Luyện & Thi',
+    navAdmin: 'Quản trị Trung tâm',
+    certBtn: 'Chứng nhận',
+    installAppBtn: 'Lưu thành Ứng dụng',
+    focusBtn: 'Tập trung',
+    showMenuBtn: 'Hiện menu',
+    heroTitle: 'Nền Tảng Học Tiếng Anh Cao Cấp — Chuẩn Trung Tâm',
+    heroDesc: 'Học tới đâu tự động lưu lên máy chủ tới đó. Làm chủ 900+ từ vựng học thuật, luyện Nghe & Nói AI, Ngữ pháp Destination B1–C2, Đọc & Viết IELTS và Thi thử tổng hợp.',
+    heroBtnFlashcards: 'Học Flashcards',
+    heroBtnSpeaking: 'Luyện Nghe & Nói',
+    heroBtnPlacement: 'Kiểm tra đầu vào',
+    heroBtnDaily3: '3 Từ Hôm Nay',
+    authTitle: 'Tài khoản • HQMT English Hub',
+    authLoginTab: 'Đăng nhập',
+    authRegTab: 'Đăng ký mới',
+    authLoginBtn: 'Đăng nhập & Đồng bộ',
+    authRegBtn: 'Tạo tài khoản Học viên',
+    phEmail: 'Email học viên',
+    phPassword: 'Mật khẩu',
+    phFullName: 'Họ và tên học viên',
+    phPasswordMin: 'Mật khẩu (tối thiểu 6 ký tự)',
+    showPass: 'Hiện',
+    hidePass: 'Ẩn',
+    guestMode: 'Chế độ Khách',
+    guestSyncNote: 'Đăng nhập để lưu tự động',
+    syncedNote: 'Đã đồng bộ máy chủ ✓',
+    profileBtn: 'Hồ sơ',
+    loginBtn: 'Đăng nhập',
+    themeDark: 'Tối',
+    themeLight: 'Sáng',
+    footerSync: 'Dữ liệu học tập được bảo vệ & tự động đồng bộ máy chủ.'
+  },
+  en: {
+    brandSubtitle: 'English Learning System',
+    skipIntro: 'SKIP INTRO →',
+    introLoading: 'English Learning System • Initializing...',
+    navOverview: 'Overview & Roadmap',
+    navVocab: 'Vocabulary & Flashcards',
+    navSpeaking: 'AI Listening & Speaking Lab',
+    navRoots: 'Grammar, Idioms & Roots',
+    navPractice: 'Practice & Mock Tests',
+    navAdmin: 'Center Administration',
+    certBtn: 'Certificate',
+    installAppBtn: 'Install as App',
+    focusBtn: 'Focus Mode',
+    showMenuBtn: 'Show Menu',
+    heroTitle: 'Premium English Learning Platform — Center Standard',
+    heroDesc: 'Your progress syncs automatically to the server in real time. Master 900+ academic words, AI Listening & Speaking, Destination B1–C2 Grammar, IELTS Reading & Writing, and Mock Tests.',
+    heroBtnFlashcards: 'Study Flashcards',
+    heroBtnSpeaking: 'Listening & Speaking',
+    heroBtnPlacement: 'Placement Test',
+    heroBtnDaily3: '3 Words Today',
+    authTitle: 'Account • HQMT English Hub',
+    authLoginTab: 'Sign In',
+    authRegTab: 'Sign Up',
+    authLoginBtn: 'Sign In & Sync',
+    authRegBtn: 'Create Student Account',
+    phEmail: 'Student email',
+    phPassword: 'Password',
+    phFullName: 'Full name',
+    phPasswordMin: 'Password (minimum 6 characters)',
+    showPass: 'Show',
+    hidePass: 'Hide',
+    guestMode: 'Guest Mode',
+    guestSyncNote: 'Sign in to auto-sync',
+    syncedNote: 'Synced with server ✓',
+    profileBtn: 'Profile',
+    loginBtn: 'Sign In',
+    themeDark: 'Dark',
+    themeLight: 'Light',
+    footerSync: 'Learning progress is protected and automatically synced to the server.'
+  }
+};
+
+const TAB_TITLES_I18N = {
+  vi: {
+    overview: 'Tổng quan & Lộ trình',
+    vocab: 'Kho Từ Vựng & Flashcards',
+    speaking: 'Phòng Nghe & Nói AI',
+    roots: 'Ngữ pháp, Idioms & Gốc từ',
+    practice: 'Trung tâm Luyện & Thi'
+  },
+  en: {
+    overview: 'Overview & Roadmap',
+    vocab: 'Vocabulary & Flashcards',
+    speaking: 'AI Listening & Speaking Lab',
+    roots: 'Grammar, Idioms & Roots',
+    practice: 'Practice & Mock Tests'
+  }
 };
 
 const STORAGE_KEY = 'hqmt_english_hub_v3';
@@ -203,10 +295,11 @@ const TOKEN_KEY = 'hqmt_auth_token';
 let currentUser = null;
 let syncTimer = null;
 let pendingSync = false;
+let activeTab = 'overview';
 
 let state = {
   mastered: [], bookmarks: [], daysDone: [], bestQuiz: 0, speakingScores: [],
-  speechRate: 0.9, voiceURI: '', darkMode: false, streak: 1, lastStudyDate: '',
+  speechRate: 0.9, voiceURI: '', darkMode: false, lang: 'vi', streak: 1, lastStudyDate: '',
   customWords: [], weakWords: [], wordNotes: {}, examDate: '', dailyGoal: 3,
   todayCount: 0, todayDate: '', srsDue: {}, blitzBest: 0, activityLog: {},
   essays: [], grammarDone: [], readingDone: [], missionsDone: {},
@@ -214,13 +307,110 @@ let state = {
   vocabMode: 'grid', page: 1, fcIdx: 0, fcFlipped: false
 };
 
-// Unified API fetch helper (sends both HttpOnly cookie + Bearer token)
-async function apiFetch(url, options = {}) {
+function t(key) {
+  const lang = state.lang === 'en' ? 'en' : 'vi';
+  return (I18N[lang] && I18N[lang][key]) || I18N.vi[key] || key;
+}
+
+function applyLanguage() {
+  const lang = state.lang === 'en' ? 'en' : 'vi';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const k = el.getAttribute('data-i18n');
+    if (k && I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const k = el.getAttribute('data-i18n-placeholder');
+    if (k && I18N[lang][k]) el.setAttribute('placeholder', I18N[lang][k]);
+  });
+  const hl = document.getElementById('headerLangLabel');
+  if (hl) hl.textContent = lang.toUpperCase();
+  const sl = document.getElementById('sidebarLangLabel');
+  if (sl) sl.textContent = lang === 'en' ? 'EN • English' : 'VI • Tiếng Việt';
+  const pt = document.getElementById('pageTitleLabel');
+  if (pt) pt.textContent = (TAB_TITLES_I18N[lang] && TAB_TITLES_I18N[lang][activeTab]) || '';
+  updateThemeUI();
+  updateAuthUI();
+}
+
+function toggleLanguage() {
+  state.lang = state.lang === 'en' ? 'vi' : 'en';
+  applyLanguage();
+  saveState();
+  showToast(state.lang === 'en' ? 'Switched language to English' : 'Đã chuyển ngôn ngữ sang Tiếng Việt');
+}
+
+function updateThemeUI() {
+  const isDark = Boolean(state.darkMode);
+  document.documentElement.classList.toggle('dark', isDark);
+  const label = isDark ? t('themeLight') : t('themeDark');
+  const iconName = isDark ? 'sun' : 'moon';
+  ['sidebarThemeBtn', 'headerThemeBtn'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    const icon = btn.querySelector('i');
+    if (icon) icon.setAttribute('data-lucide', iconName);
+  });
+  const sLbl = document.getElementById('sidebarThemeLabel');
+  if (sLbl) sLbl.textContent = label;
+  const hLbl = document.getElementById('headerThemeLabel');
+  if (hLbl) hLbl.textContent = label;
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function dismissIntroLoader(immediate = false) {
+  const loader = document.getElementById('appIntroLoader');
+  if (!loader || loader.dataset.dismissed === '1') return;
+  loader.dataset.dismissed = '1';
+  const bar = document.getElementById('introProgressBar');
+  if (bar) bar.style.width = '100%';
+  if (immediate) {
+    loader.classList.add('opacity-0', 'pointer-events-none');
+    setTimeout(() => loader.classList.add('hidden'), 300);
+  } else {
+    loader.classList.add('opacity-0', 'pointer-events-none');
+    setTimeout(() => loader.classList.add('hidden'), 500);
+  }
+}
+
+function resolveApiUrl(endpoint) {
+  const clean = endpoint.startsWith('/') ? endpoint : '/' + endpoint;
+  const p = window.location.pathname || '/';
+  if (p.includes('/public/')) {
+    const base = p.slice(0, p.indexOf('/public/'));
+    return base + clean;
+  }
+  return clean;
+}
+
+async function parseJsonSafe(res) {
+  const text = await res.text();
+  try {
+    return { data: JSON.parse(text), isJson: true, raw: text };
+  } catch (e) {
+    return { data: null, isJson: false, raw: text };
+  }
+}
+
+// Unified API fetch helper (sends HttpOnly cookie + Bearer token, with PHP fallback)
+async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem(TOKEN_KEY) || '';
   const headers = { ...(options.headers || {}) };
   if (token) headers['Authorization'] = 'Bearer ' + token;
   if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-  return fetch(url, { ...options, headers, credentials: 'include' });
+  const primaryUrl = resolveApiUrl(endpoint);
+  let res = await fetch(primaryUrl, { ...options, headers, credentials: 'include' });
+  const ctype = (res.headers.get('content-type') || '').toLowerCase();
+  if ((res.status === 404 || !ctype.includes('application/json')) && !endpoint.includes('php-api/api.php')) {
+    try {
+      const basePrefix = primaryUrl.slice(0, Math.max(0, primaryUrl.indexOf('/api/')));
+      const fallbackUrl = `${basePrefix}/php-api/api.php?route=${encodeURIComponent(endpoint)}`;
+      const fallbackRes = await fetch(fallbackUrl, { ...options, headers, credentials: 'include' });
+      const ftype = (fallbackRes.headers.get('content-type') || '').toLowerCase();
+      if (ftype.includes('application/json')) return fallbackRes;
+    } catch (e) {}
+  }
+  return res;
 }
 
 // Anti-download & content protection
@@ -347,11 +537,11 @@ function togglePassVisibility(inputId, btn) {
 
 function updateAuthUI() {
   const loggedIn = Boolean(currentUser);
-  document.getElementById('sidebarUserName').textContent = loggedIn ? currentUser.name : 'Chế độ Khách';
+  document.getElementById('sidebarUserName').textContent = loggedIn ? currentUser.name : t('guestMode');
   document.getElementById('sidebarAvatar').textContent = loggedIn ? currentUser.name.slice(0, 2).toUpperCase() : 'HV';
-  document.getElementById('sidebarAuthBtn').textContent = loggedIn ? 'Hồ sơ' : 'Đăng nhập';
-  document.getElementById('mobileAuthBtn').textContent = loggedIn ? currentUser.name.split(' ').slice(-1)[0] : 'Đăng nhập';
-  setSyncStatus(loggedIn ? 'Đã đồng bộ máy chủ ✓' : 'Chế độ Khách (chưa đồng bộ)', loggedIn ? 'ok' : 'idle');
+  document.getElementById('sidebarAuthBtn').textContent = loggedIn ? t('profileBtn') : t('loginBtn');
+  document.getElementById('mobileAuthBtn').textContent = loggedIn ? currentUser.name.split(' ').slice(-1)[0] : t('loginBtn');
+  setSyncStatus(loggedIn ? t('syncedNote') : t('guestSyncNote'), loggedIn ? 'ok' : 'idle');
 
   document.getElementById('authLoggedOutView').classList.toggle('hidden', loggedIn);
   document.getElementById('authLoggedInView').classList.toggle('hidden', !loggedIn);
@@ -360,7 +550,7 @@ function updateAuthUI() {
   if (loggedIn) {
     document.getElementById('profileNameLabel').textContent = currentUser.name + (currentUser.role === 'admin' ? ' (Admin)' : '');
     document.getElementById('profileEmailLabel').textContent = currentUser.email;
-    document.getElementById('profileBandLabel').textContent = 'Mục tiêu IELTS: ' + (currentUser.targetBand || '7.0');
+    document.getElementById('profileBandLabel').textContent = 'IELTS Target: ' + (currentUser.targetBand || '7.0');
     document.getElementById('profEditName').value = currentUser.name || '';
     document.getElementById('profEditBand').value = currentUser.targetBand || '7.0';
   }
@@ -380,18 +570,27 @@ function switchAuthTab(tab) {
 async function handleLogin(e) {
   e.preventDefault();
   showAuthError('');
+  const email = (document.getElementById('loginEmail').value || '').trim();
+  const password = document.getElementById('loginPassword').value || '';
+  if (!email || !email.includes('@')) return showAuthError(state.lang === 'en' ? 'Please enter a valid email address.' : 'Vui lòng nhập email hợp lệ.');
+  if (!password) return showAuthError(state.lang === 'en' ? 'Please enter your password.' : 'Vui lòng nhập mật khẩu.');
+
   const btn = document.getElementById('loginSubmitBtn');
-  btn.disabled = true; btn.textContent = 'Đang đăng nhập...';
+  btn.disabled = true; btn.textContent = state.lang === 'en' ? 'Signing in...' : 'Đang đăng nhập...';
   try {
     const res = await apiFetch('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({
-        email: document.getElementById('loginEmail').value,
-        password: document.getElementById('loginPassword').value
-      })
+      body: JSON.stringify({ email, password })
     });
-    const data = await res.json();
-    if (!res.ok) { showAuthError(data.error || 'Email hoặc mật khẩu không đúng.'); return; }
+    const parsed = await parseJsonSafe(res);
+    if (!parsed.isJson) {
+      showAuthError(state.lang === 'en'
+        ? `Server API returned HTTP ${res.status} (non-JSON). Check Node.js / PHP API configuration.`
+        : `API máy chủ trả về HTTP ${res.status} (không phải JSON). Hãy kiểm tra cấu hình Node.js hoặc PHP API.`);
+      return;
+    }
+    const data = parsed.data;
+    if (!res.ok) { showAuthError(data.error || (state.lang === 'en' ? 'Incorrect email or password.' : 'Email hoặc mật khẩu không đúng.')); return; }
     if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
     currentUser = data.user;
     if (data.progress) Object.assign(state, data.progress);
@@ -399,41 +598,51 @@ async function handleLogin(e) {
     await fetchVocabFromServer();
     updateAuthUI(); updateKPIs(); renderVocab(); renderThirtyDays(); loadLeaderboard();
     closeAuthModal();
-    showToast('Chào mừng ' + currentUser.name + '!');
+    showToast((state.lang === 'en' ? 'Welcome back, ' : 'Chào mừng ') + currentUser.name + '!');
   } catch (err) {
-    showAuthError('Không thể kết nối máy chủ. Vui lòng kiểm tra lại mạng.');
+    showAuthError(state.lang === 'en' ? 'Unable to reach the server. Please check your connection.' : 'Không thể kết nối máy chủ. Vui lòng kiểm tra lại mạng hoặc khởi động server.');
   } finally {
-    btn.disabled = false; btn.textContent = 'Đăng nhập & Đồng bộ';
+    btn.disabled = false; btn.textContent = t('authLoginBtn');
   }
 }
 
 async function handleRegister(e) {
   e.preventDefault();
   showAuthError('');
+  const name = (document.getElementById('regName').value || '').trim();
+  const email = (document.getElementById('regEmail').value || '').trim();
+  const password = document.getElementById('regPassword').value || '';
+  const targetBand = document.getElementById('regTargetBand').value || '7.0';
+  if (!name) return showAuthError(state.lang === 'en' ? 'Please enter your full name.' : 'Vui lòng nhập họ tên học viên.');
+  if (!email || !email.includes('@')) return showAuthError(state.lang === 'en' ? 'Please enter a valid email address.' : 'Email không hợp lệ.');
+  if (password.length < 6) return showAuthError(state.lang === 'en' ? 'Password must be at least 6 characters.' : 'Mật khẩu tối thiểu 6 ký tự.');
+
   const btn = document.getElementById('regSubmitBtn');
-  btn.disabled = true; btn.textContent = 'Đang tạo tài khoản...';
+  btn.disabled = true; btn.textContent = state.lang === 'en' ? 'Creating account...' : 'Đang tạo tài khoản...';
   try {
     const res = await apiFetch('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({
-        name: document.getElementById('regName').value,
-        email: document.getElementById('regEmail').value,
-        password: document.getElementById('regPassword').value,
-        targetBand: document.getElementById('regTargetBand').value
-      })
+      body: JSON.stringify({ name, email, password, targetBand })
     });
-    const data = await res.json();
-    if (!res.ok) { showAuthError(data.error || 'Đăng ký thất bại.'); return; }
+    const parsed = await parseJsonSafe(res);
+    if (!parsed.isJson) {
+      showAuthError(state.lang === 'en'
+        ? `Server API returned HTTP ${res.status} (non-JSON). Check Node.js / PHP API configuration.`
+        : `API máy chủ trả về HTTP ${res.status} (không phải JSON). Hãy kiểm tra cấu hình Node.js hoặc PHP API.`);
+      return;
+    }
+    const data = parsed.data;
+    if (!res.ok) { showAuthError(data.error || (state.lang === 'en' ? 'Registration failed.' : 'Đăng ký thất bại.')); return; }
     if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
     currentUser = data.user;
     await syncProgressToServer(true);
     updateAuthUI(); updateKPIs(); loadLeaderboard();
     closeAuthModal();
-    showToast('Tạo tài khoản thành công!');
+    showToast(state.lang === 'en' ? 'Student account created successfully!' : 'Tạo tài khoản thành công!');
   } catch (err) {
-    showAuthError('Không thể kết nối máy chủ.');
+    showAuthError(state.lang === 'en' ? 'Unable to reach the server.' : 'Không thể kết nối máy chủ.');
   } finally {
-    btn.disabled = false; btn.textContent = 'Tạo tài khoản Học viên';
+    btn.disabled = false; btn.textContent = t('authRegBtn');
   }
 }
 
@@ -623,9 +832,11 @@ function closeAudioSettingsModal() { document.getElementById('audioModal').class
 
 // Navigation
 function switchTab(tabId) {
+  activeTab = tabId;
+  const lang = state.lang === 'en' ? 'en' : 'vi';
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById('tab-' + tabId).classList.remove('hidden');
-  document.getElementById('pageTitleLabel').textContent = TAB_TITLES[tabId] || '';
+  document.getElementById('pageTitleLabel').textContent = (TAB_TITLES_I18N[lang] && TAB_TITLES_I18N[lang][tabId]) || '';
   document.querySelectorAll('.tab-btn').forEach(b => {
     const active = b.dataset.tab === tabId;
     if (b.closest('aside')) {
@@ -1455,7 +1666,11 @@ async function adminAddAnnouncement(e) {
 }
 
 // Utilities
-function toggleDarkMode() { state.darkMode = !state.darkMode; document.documentElement.classList.toggle('dark', state.darkMode); saveState(); }
+function toggleDarkMode() {
+  state.darkMode = !state.darkMode;
+  updateThemeUI();
+  saveState();
+}
 function openQuickSearchModal() { document.getElementById('quickSearchModal').classList.remove('hidden'); document.getElementById('quickSearchModal').classList.add('flex'); const i = document.getElementById('quickSearchInput'); i.value = ''; i.focus(); runQuickSearch(); }
 function closeQuickSearchModal() { document.getElementById('quickSearchModal').classList.add('hidden'); document.getElementById('quickSearchModal').classList.remove('flex'); }
 function runQuickSearch() { const q = document.getElementById('quickSearchInput').value.trim().toLowerCase(); const m = q ? VOCAB_DATA.filter(v => (v.word+' '+v.vi+' '+v.en).toLowerCase().includes(q)).slice(0,10) : VOCAB_DATA.slice(0,6); document.getElementById('quickSearchResults').innerHTML = m.map(x => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2"><div><strong>${escapeHtml(x.word)}</strong> <span class="font-mono text-indigo-600">${escapeHtml(x.ipa||'')}</span><div class="text-indigo-700">${escapeHtml(x.vi)}</div></div><button onclick="speakText('${escapeHtml(x.word).replace(/'/g, "\\'")}')" class="p-1.5 text-indigo-600"><i data-lucide="volume-2" class="w-4 h-4"></i></button></div>`).join(''); lucide.createIcons(); }
@@ -1511,7 +1726,14 @@ function closeInstallAppModal() {
 }
 
 async function init() {
+  const introStart = Date.now();
+  const bar = document.getElementById('introProgressBar');
+  if (bar) setTimeout(() => { bar.style.width = '75%'; }, 150);
+
   loadLocalState();
+  applyLanguage();
+  updateThemeUI();
+
   await checkSessionOnBoot();
   await fetchVocabFromServer();
   ['vocabSearch','weekFilter','posFilter','statusFilter'].forEach(id => {
@@ -1542,6 +1764,11 @@ async function init() {
   loadLeaderboard();
   loadAnnouncements();
   lucide.createIcons();
+
+  const elapsed = Date.now() - introStart;
+  const remaining = Math.max(0, 1400 - elapsed);
+  setTimeout(() => dismissIntroLoader(false), remaining);
 }
 
+setTimeout(() => dismissIntroLoader(false), 2400);
 init();
