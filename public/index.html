@@ -15,6 +15,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -161,16 +162,13 @@
       </div>
 
       <!-- Student Account Card -->
-      <div id="sidebarAccountCard" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="sidebarAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">HV</div>
-            <div class="min-w-0">
-              <div id="sidebarUserName" class="text-xs font-bold text-slate-900 truncate">Chế độ Khách</div>
-              <div id="syncStatusBadge" class="text-[10px] text-slate-500 truncate">Đăng nhập để lưu tự động</div>
-            </div>
+      <div id="sidebarAccountCard" onclick="openAuthModal()" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300 cursor-pointer transition space-y-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sidebarAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">HV</div>
+          <div class="min-w-0">
+            <div id="sidebarUserName" class="text-xs font-bold text-slate-900 truncate">Chế độ Khách</div>
+            <div id="syncStatusBadge" class="text-[10px] text-slate-500 truncate">Đăng nhập để lưu tự động</div>
           </div>
-          <button onclick="openAuthModal()" id="sidebarAuthBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shrink-0 transition">Đăng nhập</button>
         </div>
       </div>
 
@@ -282,10 +280,13 @@
           <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
           <span data-i18n="focusBtn">Tập trung</span>
         </button>
-        <button onclick="openAuthModal()" class="lg:hidden px-2.5 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-semibold" id="mobileAuthBtn">Đăng nhập</button>
         <button onclick="openInstallAppModal()" class="lg:hidden p-2 rounded-full bg-emerald-50 text-emerald-700" title="Lưu thành Ứng dụng"><i data-lucide="smartphone" class="w-4 h-4"></i></button>
         <button onclick="openQuickSearchModal()" class="lg:hidden p-2 rounded-full bg-slate-100 text-slate-700"><i data-lucide="search" class="w-4 h-4"></i></button>
         <button onclick="togglePomodoroPanel()" class="lg:hidden px-2.5 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-mono font-bold flex items-center gap-1"><i data-lucide="timer" class="w-3.5 h-3.5"></i><span id="pomoMobileTime">25:00</span></button>
+        <button onclick="openAuthModal()" id="topRightAuthBtn" class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">
+          <span id="topRightAvatar" class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-extrabold">HV</span>
+          <span id="topRightAuthLabel">Đăng nhập</span>
+        </button>
       </div>
     </header>
 
@@ -441,6 +442,21 @@
             <div id="leaderboardList" class="space-y-1.5 max-h-32 overflow-y-auto text-xs">
               <p class="text-slate-400">Đang tải...</p>
             </div>
+          </div>
+        </div>
+
+        <!-- 4-Skill Mastery & Mistake Bank -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i> <span data-i18n="skillMasteryTitle">Phân tích Năng lực 4 Kỹ năng</span></h3>
+            <div id="skillMasteryBars" class="space-y-2.5 text-xs"></div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="bookmark-check" class="w-4 h-4 text-rose-500"></i> <span data-i18n="mistakeBankTitle">Ngân hàng Từ hay sai (Ôn tập nhanh)</span></h3>
+              <span id="mistakeBankCount" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold">0 từ</span>
+            </div>
+            <div id="mistakeBankList" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto text-xs"></div>
           </div>
         </div>
       </section>
@@ -636,6 +652,27 @@
             </div>
           </div>
         </div>
+
+        <!-- Listening Comprehension Passage Lab -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="audio-lines" class="w-4 h-4 text-indigo-600"></i> Phòng Nghe Hiểu Đoạn Văn Học Thuật</h3>
+              <p class="text-xs text-slate-500">Nghe đoạn hội thoại/bài giảng chuẩn IELTS &amp; trả lời câu hỏi đọc hiểu thính giác</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="listenPassageSelect" onchange="renderListeningPassage()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                <option value="0">Passage 1: Urban Green Spaces</option>
+                <option value="1">Passage 2: Remote Work Trends</option>
+                <option value="2">Passage 3: Renewable Energy Grid</option>
+              </select>
+              <button onclick="playListeningPassage()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> Nghe bài
+              </button>
+            </div>
+          </div>
+          <div id="listenCompBody" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
       </section>
 
       <!-- TAB 4: GRAMMAR, IDIOMS, IRREGULAR VERBS, ROOTS & ANALYZER -->
@@ -711,6 +748,18 @@
             </div>
           </div>
           <div id="phrasalLabGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Academic Collocations & Confused Words -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i> Collocations Học Thuật (Ăn điểm Band 7.5+)</h3>
+            <div id="collocationGrid" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i> Cặp Từ Dễ Nhầm Lẫn (Commonly Confused)</h3>
+            <div id="confusedWordsGrid" class="space-y-2 text-xs"></div>
+          </div>
         </div>
       </section>
 
@@ -858,6 +907,23 @@
           </div>
           <div id="thirtyDaysList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
+
+        <!-- IELTS Band & CEFR Calculator -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i> Tính Điểm IELTS Overall &amp; Quy Đổi CEFR</h3>
+              <p class="text-xs text-slate-500">Áp dụng quy tắc làm tròn chính thức 0.25 → 0.5 và 0.75 → 1.0 của Hội đồng thi</p>
+            </div>
+            <div id="ieltsOverallResult" class="px-4 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold">Overall: 6.5 (CEFR B2)</div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <label class="space-y-1 font-semibold">Listening <input id="calcL" type="number" min="0" max="9" step="0.5" value="6.5" oninput="calcIeltsOverall()" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono"></label>
+            <label class="space-y-1 font-semibold">Reading <input id="calcR" type="number" min="0" max="9" step="0.5" value="7.0" oninput="calcIeltsOverall()" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono"></label>
+            <label class="space-y-1 font-semibold">Writing <input id="calcW" type="number" min="0" max="9" step="0.5" value="6.0" oninput="calcIeltsOverall()" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono"></label>
+            <label class="space-y-1 font-semibold">Speaking <input id="calcS" type="number" min="0" max="9" step="0.5" value="6.5" oninput="calcIeltsOverall()" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono"></label>
+          </div>
+        </div>
       </section>
 
       <!-- Copyright Footer -->
@@ -955,11 +1021,18 @@
   <div id="certificateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-300 space-y-4 text-center relative">
       <button onclick="closeCertificateModal()" class="absolute right-4 top-4 p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white font-black text-lg shadow-lg">HQ</div>
       <div class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">HQMT • English Hub</div>
-      <h3 class="text-2xl font-extrabold text-slate-900">CHỨNG NHẬN HỌC TẬP</h3>
-      <p class="text-xs text-slate-500">Chứng nhận học viên</p>
+      <h3 class="text-2xl font-extrabold text-slate-900" data-i18n="certTitle">CHỨNG NHẬN HỌC TẬP</h3>
+      <p class="text-xs text-slate-500" data-i18n="certAwardedTo">Chứng nhận học viên</p>
       <div id="certStudentName" class="text-2xl font-extrabold text-indigo-700">Học viên HQMT</div>
       <p class="text-xs sm:text-sm text-slate-600" id="certStatsText"></p>
+      <div class="pt-2">
+        <button onclick="downloadCertificatePDF()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-md transition">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span data-i18n="certDownloadPdf">Tải Chứng nhận PDF</span>
+        </button>
+      </div>
       <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
         <span>Cấp bởi: <strong>HQMT • English Hub</strong></span>
         <span id="certDate"></span>
@@ -1144,6 +1217,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=3.2"></script>
+  <script src="/js/app.js?v=3.3"></script>
 </body>
 </html>

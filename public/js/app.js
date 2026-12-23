@@ -229,7 +229,12 @@ const I18N = {
     loginBtn: 'Đăng nhập',
     themeDark: 'Tối',
     themeLight: 'Sáng',
-    footerSync: 'Dữ liệu học tập được bảo vệ & tự động đồng bộ máy chủ.'
+    footerSync: 'Dữ liệu học tập được bảo vệ & tự động đồng bộ máy chủ.',
+    certTitle: 'CHỨNG NHẬN HỌC TẬP',
+    certAwardedTo: 'Chứng nhận học viên',
+    certDownloadPdf: 'Tải Chứng nhận PDF',
+    skillMasteryTitle: 'Phân tích Năng lực 4 Kỹ năng',
+    mistakeBankTitle: 'Ngân hàng Từ hay sai (Ôn tập nhanh)'
   },
   en: {
     brandSubtitle: 'English Learning System',
@@ -269,7 +274,12 @@ const I18N = {
     loginBtn: 'Sign In',
     themeDark: 'Dark',
     themeLight: 'Light',
-    footerSync: 'Learning progress is protected and automatically synced to the server.'
+    footerSync: 'Learning progress is protected and automatically synced to the server.',
+    certTitle: 'CERTIFICATE OF ACHIEVEMENT',
+    certAwardedTo: 'Awarded to',
+    certDownloadPdf: 'Download PDF Certificate',
+    skillMasteryTitle: '4-Skill Mastery Analytics',
+    mistakeBankTitle: 'Mistake Bank (Quick Review)'
   }
 };
 
@@ -525,10 +535,19 @@ function togglePassVisibility(inputId, btn) {
 
 function updateAuthUI() {
   const loggedIn = Boolean(currentUser);
+  const initials = loggedIn ? currentUser.name.slice(0, 2).toUpperCase() : 'HV';
   document.getElementById('sidebarUserName').textContent = loggedIn ? currentUser.name : t('guestMode');
-  document.getElementById('sidebarAvatar').textContent = loggedIn ? currentUser.name.slice(0, 2).toUpperCase() : 'HV';
-  document.getElementById('sidebarAuthBtn').textContent = loggedIn ? t('profileBtn') : t('loginBtn');
-  document.getElementById('mobileAuthBtn').textContent = loggedIn ? currentUser.name.split(' ').slice(-1)[0] : t('loginBtn');
+  document.getElementById('sidebarAvatar').textContent = initials;
+
+  const topAvatar = document.getElementById('topRightAvatar');
+  const topLabel = document.getElementById('topRightAuthLabel');
+  const topBtn = document.getElementById('topRightAuthBtn');
+  if (topAvatar) topAvatar.textContent = initials;
+  if (topLabel) topLabel.textContent = loggedIn ? `${t('profileBtn')} (${currentUser.name.split(' ').slice(-1)[0]})` : t('loginBtn');
+  if (topBtn) {
+    topBtn.className = 'inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full text-white text-xs font-bold shadow-sm transition ' +
+      (loggedIn ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-indigo-600 hover:bg-indigo-500');
+  }
   setSyncStatus(loggedIn ? t('syncedNote') : t('guestSyncNote'), loggedIn ? 'ok' : 'idle');
 
   document.getElementById('authLoggedOutView').classList.toggle('hidden', loggedIn);
@@ -1570,6 +1589,171 @@ function openCertificateModal() {
 }
 function closeCertificateModal() { document.getElementById('certificateModal').classList.add('hidden'); document.getElementById('certificateModal').classList.remove('flex'); }
 
+function downloadCertificatePDF() {
+  const name = currentUser ? currentUser.name : 'Học viên HQMT';
+  const plc = state.placement || { level: 'B1 Foundation', recommendedBand: '6.5' };
+  const xp = (state.mastered.length * 10) + (state.daysDone.length * 15) + ((state.essays || []).length * 25);
+  const issueDate = new Date().toLocaleDateString('vi-VN');
+  const certCode = 'HQMT-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(1000 + (state.mastered.length * 7) % 8999);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1754;
+  canvas.height = 1240;
+  const ctx = canvas.getContext('2d');
+
+  // Cream luxury background
+  const bgGrad = ctx.createLinearGradient(0, 0, 1754, 1240);
+  bgGrad.addColorStop(0, '#FFFDF7');
+  bgGrad.addColorStop(0.5, '#FFFFFF');
+  bgGrad.addColorStop(1, '#F8FAFF');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 1754, 1240);
+
+  // Outer navy + inner gold double borders
+  ctx.strokeStyle = '#1E1B4B';
+  ctx.lineWidth = 18;
+  ctx.strokeRect(42, 42, 1670, 1156);
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(66, 66, 1622, 1108);
+  ctx.strokeStyle = 'rgba(79, 70, 229, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(84, 84, 1586, 1072);
+
+  // Draw HQMT Hexagon Logo at top center
+  const cx = 877, cy = 195, r = 64;
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  const logoGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  logoGrad.addColorStop(0, '#4F46E5');
+  logoGrad.addColorStop(0.55, '#7C3AED');
+  logoGrad.addColorStop(1, '#10B981');
+  ctx.fillStyle = logoGrad;
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#F59E0B';
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 36px "Plus Jakarta Sans", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('HQMT', cx, cy - 4);
+  ctx.font = '700 11px Inter, Arial, sans-serif';
+  ctx.fillText('ENGLISH HUB', cx, cy + 26);
+  ctx.restore();
+
+  // Header & Title
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#4F46E5';
+  ctx.font = '800 22px Inter, Arial, sans-serif';
+  ctx.fillText('HQMT • ENGLISH HUB  —  HỆ THỐNG HỌC TIẾNG ANH', 877, 298);
+
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '800 60px "Plus Jakarta Sans", Georgia, serif';
+  ctx.fillText('CHỨNG NHẬN HỌC TẬP', 877, 385);
+
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 22px Inter, Arial, sans-serif';
+  ctx.fillText('CERTIFICATE OF ACHIEVEMENT  •  TRÂN TRỌNG CHỨNG NHẬN HỌC VIÊN', 877, 430);
+
+  // Student Name
+  ctx.fillStyle = '#312E81';
+  ctx.font = '800 72px Georgia, "Plus Jakarta Sans", serif';
+  ctx.fillText(name, 877, 540);
+
+  // Gold divider under name
+  ctx.strokeStyle = '#F59E0B';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(520, 572);
+  ctx.lineTo(1234, 572);
+  ctx.stroke();
+
+  // Achievement details
+  ctx.fillStyle = '#334155';
+  ctx.font = '500 28px Inter, Arial, sans-serif';
+  ctx.fillText(`Đã xuất sắc hoàn thành chương trình rèn luyện tại HQMT • English Hub`, 877, 635);
+  ctx.font = '700 26px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#1E293B';
+  ctx.fillText(
+    `Từ vựng học thuật: ${state.mastered.length} từ   •   Lộ trình 30 ngày: ${state.daysDone.length}/30 ngày   •   Trình độ: ${plc.level}`,
+    877, 690
+  );
+  ctx.fillStyle = '#4F46E5';
+  ctx.font = '700 24px Inter, Arial, sans-serif';
+  ctx.fillText(`Điểm tích lũy: ${xp} XP   •   Band mục tiêu: ${currentUser?.targetBand || plc.recommendedBand || '7.0'}`, 877, 738);
+
+  // Gold Official Seal (bottom left-center)
+  const sx = 320, sy = 965;
+  ctx.beginPath();
+  ctx.arc(sx, sy, 86, 0, Math.PI * 2);
+  ctx.fillStyle = '#FEF3C7';
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#D97706';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(sx, sy, 70, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#92400E';
+  ctx.font = '800 18px Inter, Arial, sans-serif';
+  ctx.fillText('VERIFIED', sx, sy - 14);
+  ctx.font = '800 22px Inter, Arial, sans-serif';
+  ctx.fillText('HQMT HUB', sx, sy + 14);
+  ctx.font = '600 14px Inter, Arial, sans-serif';
+  ctx.fillText('2026', sx, sy + 38);
+
+  // Metadata & Signature
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 21px Inter, Arial, sans-serif';
+  ctx.fillText(`Ngày cấp / Issue Date: ${issueDate}`, 877, 940);
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.fillText(`Mã chứng nhận: ${certCode}`, 877, 978);
+
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'italic 700 34px Georgia, serif';
+  ctx.fillText('HQMT Academic Board', 1410, 935);
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(1230, 955);
+  ctx.lineTo(1590, 955);
+  ctx.stroke();
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 19px Inter, Arial, sans-serif';
+  ctx.fillText('GIÁM ĐỐC HỌC THUẬT • HQMT', 1410, 988);
+
+  // Footer copyright
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 18px Inter, Arial, sans-serif';
+  ctx.fillText('© 2026 HQMT • English Hub — Bản quyền thuộc về HQMT English Hub. Xác thực trực tuyến trên hệ thống.', 877, 1135);
+
+  const imgData = canvas.toDataURL('image/png');
+  if (window.jspdf && window.jspdf.jsPDF) {
+    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'px', format: [1754, 1240] });
+    pdf.addImage(imgData, 'PNG', 0, 0, 1754, 1240);
+    pdf.save(`HQMT-English-Hub-Certificate-${certCode}.pdf`);
+    showToast(state.lang === 'en' ? 'Downloaded PDF Certificate!' : 'Đã tải Chứng nhận PDF kèm logo HQMT!');
+  } else {
+    const a = document.createElement('a');
+    a.href = imgData;
+    a.download = `HQMT-English-Hub-Certificate-${certCode}.png`;
+    a.click();
+    showToast('Đã tải ảnh Chứng nhận (jsPDF đang ngoại tuyến).');
+  }
+}
+
 // Placement Test
 let placementAnswers = {};
 function openPlacementModal() {
@@ -1751,6 +1935,11 @@ async function init() {
   renderReadingPassage();
   renderEnvExercise();
   updateWritingPrompt();
+  renderSkillMastery();
+  renderMistakeBank();
+  renderListeningPassage();
+  renderCollocationsAndConfused();
+  calcIeltsOverall();
   loadLeaderboard();
   loadAnnouncements();
   lucide.createIcons();
@@ -1758,6 +1947,142 @@ async function init() {
   const elapsed = Date.now() - introStart;
   const remaining = Math.max(0, 1400 - elapsed);
   setTimeout(() => dismissIntroLoader(false), remaining);
+}
+
+// 4-Skill Mastery & Mistake Bank
+function renderSkillMastery() {
+  const box = document.getElementById('skillMasteryBars');
+  if (!box) return;
+  const vPct = Math.min(100, Math.round((state.mastered.length / Math.max(1, BASE_VOCAB_DATA.length || 900)) * 100));
+  const sPct = Math.min(100, (state.speakingScores || []).length * 10);
+  const gPct = Math.min(100, Math.round(((state.grammarDone || []).length / 4) * 100));
+  const rwPct = Math.min(100, ((state.readingDone || []).length * 20) + ((state.essays || []).length * 15));
+  const rows = [
+    { label: state.lang === 'en' ? 'Vocabulary Mastery' : 'Từ vựng học thuật', pct: vPct, color: 'bg-indigo-600' },
+    { label: state.lang === 'en' ? 'Listening & Speaking' : 'Nghe & Nói AI', pct: sPct, color: 'bg-emerald-500' },
+    { label: state.lang === 'en' ? 'Grammar & Structures' : 'Ngữ pháp & Cấu trúc', pct: gPct, color: 'bg-amber-500' },
+    { label: state.lang === 'en' ? 'Reading & Writing' : 'Đọc & Viết IELTS', pct: rwPct, color: 'bg-violet-600' }
+  ];
+  box.innerHTML = rows.map(r => `
+    <div class="space-y-1">
+      <div class="flex justify-between font-semibold"><span>${r.label}</span><span class="font-mono">${r.pct}%</span></div>
+      <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${r.color} rounded-full transition-all duration-500" style="width:${Math.max(4, r.pct)}%"></div></div>
+    </div>`).join('');
+}
+
+function renderMistakeBank() {
+  const box = document.getElementById('mistakeBankList');
+  const cnt = document.getElementById('mistakeBankCount');
+  if (!box) return;
+  const list = state.weakWords || [];
+  if (cnt) cnt.textContent = list.length + (state.lang === 'en' ? ' words' : ' từ');
+  box.innerHTML = list.length ? list.slice(0, 18).map(wid => {
+    const word = wid.includes(':') ? wid.split(':')[1] : wid;
+    return `<button onclick="speakText('${escapeHtml(word).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold inline-flex items-center gap-1">${escapeHtml(word)} <i data-lucide="volume-2" class="w-3 h-3"></i></button>`;
+  }).join('') : `<p class="text-slate-400">${state.lang === 'en' ? 'No weak words recorded yet. Keep practicing!' : 'Chưa có từ sai nào. Bạn đang làm rất tốt!'}</p>`;
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// Listening Comprehension Passage Lab
+const LISTEN_PASSAGES = [
+  {
+    audio: 'Urban green spaces play a vital role in mitigating city heat islands and improving residents mental well-being. Recent studies show that neighborhoods with accessible parks report lower stress levels and stronger community cohesion.',
+    q: 'What is a key benefit of urban green spaces mentioned in the audio?',
+    opts: ['Reducing urban heat and stress', 'Increasing traffic speed', 'Lowering building costs', 'Replacing public transport'],
+    ans: 'Reducing urban heat and stress'
+  },
+  {
+    audio: 'Remote work has shifted from a temporary pandemic measure to a permanent corporate strategy. While employees appreciate flexible schedules, organizations must invest in clear communication tools to prevent isolation.',
+    q: 'What challenge must companies address in remote work?',
+    opts: ['Preventing employee isolation', 'Eliminating all meetings', 'Cutting internet access', 'Banning flexible hours'],
+    ans: 'Preventing employee isolation'
+  },
+  {
+    audio: 'Transitioning to a renewable energy grid requires modernizing battery storage technology. Because solar and wind output fluctuates throughout the day, high-capacity storage ensures reliable electricity during peak demand.',
+    q: 'Why is battery storage essential for renewable energy grids?',
+    opts: ['To ensure reliable power when solar/wind fluctuates', 'To increase coal usage', 'To raise electricity prices', 'To stop wind turbines'],
+    ans: 'To ensure reliable power when solar/wind fluctuates'
+  }
+];
+let listenCompPicked = null;
+function playListeningPassage() {
+  const idx = parseInt(document.getElementById('listenPassageSelect')?.value || '0', 10);
+  const p = LISTEN_PASSAGES[idx] || LISTEN_PASSAGES[0];
+  speakText(p.audio);
+}
+function renderListeningPassage() {
+  listenCompPicked = null;
+  const idx = parseInt(document.getElementById('listenPassageSelect')?.value || '0', 10);
+  const p = LISTEN_PASSAGES[idx] || LISTEN_PASSAGES[0];
+  const box = document.getElementById('listenCompBody');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+      <div class="font-bold text-slate-900">Câu hỏi nghe hiểu:</div>
+      <p class="text-slate-700 font-medium">${escapeHtml(p.q)}</p>
+      <details class="pt-1 text-[11px] text-slate-500"><summary class="cursor-pointer font-semibold text-indigo-600">Xem Transcript (sau khi nghe)</summary><p class="mt-1 italic">${escapeHtml(p.audio)}</p></details>
+    </div>
+    <div class="space-y-1.5" id="listenCompOpts">${p.opts.map(o => `<button onclick="pickListenComp('${escapeHtml(o).replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 font-semibold">${escapeHtml(o)}</button>`).join('')}</div>`;
+}
+function pickListenComp(opt) {
+  if (listenCompPicked) return;
+  listenCompPicked = opt;
+  const idx = parseInt(document.getElementById('listenPassageSelect')?.value || '0', 10);
+  const p = LISTEN_PASSAGES[idx] || LISTEN_PASSAGES[0];
+  const ok = opt === p.ans;
+  document.querySelectorAll('#listenCompOpts button').forEach(b => {
+    const val = b.textContent.trim();
+    if (val === p.ans) b.className = 'w-full text-left px-3 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold';
+    else if (val === opt) b.className = 'w-full text-left px-3 py-2 rounded-xl border border-rose-400 bg-rose-50 text-rose-700 font-semibold';
+  });
+  if (ok) { logStudyActivity(2); showToast('Nghe hiểu chính xác! +XP'); }
+}
+
+// Academic Collocations & Confused Words
+const COLLOCATIONS_DATA = [
+  { c: 'mitigate the impact', vi: 'giảm thiểu tác động', ex: 'Governments must act to mitigate the impact of climate change.' },
+  { c: 'pose a serious threat', vi: 'gây ra mối đe dọa nghiêm trọng', ex: 'Cyberattacks pose a serious threat to modern infrastructure.' },
+  { c: 'bridge the gap', vi: 'thu hẹp khoảng cách', ex: 'Digital education helps bridge the gap between rural and urban students.' },
+  { c: 'alleviate poverty', vi: 'xóa đói giảm nghèo', ex: 'Microfinance programs aim to alleviate poverty in developing nations.' },
+  { c: 'conduct empirical research', vi: 'tiến hành nghiên cứu thực nghiệm', ex: 'Universities conduct empirical research on renewable batteries.' }
+];
+const CONFUSED_WORDS_DATA = [
+  { pair: 'affect (v) vs effect (n)', vi: 'affect = tác động (động từ); effect = kết quả/hiệu ứng (danh từ)' },
+  { pair: 'economic vs economical', vi: 'economic = thuộc kinh tế; economical = tiết kiệm, kinh tế' },
+  { pair: 'compliment vs complement', vi: 'compliment = lời khen; complement = phần bổ sung hoàn hảo' },
+  { pair: 'emigrate vs immigrate', vi: 'emigrate = rời khỏi nước mình; immigrate = nhập cư vào nước khác' },
+  { pair: 'stationary vs stationery', vi: 'stationary = đứng yên; stationery = văn phòng phẩm' }
+];
+function renderCollocationsAndConfused() {
+  const cg = document.getElementById('collocationGrid');
+  if (cg) {
+    cg.innerHTML = COLLOCATIONS_DATA.map(x => `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+        <div>
+          <strong class="text-indigo-700">${escapeHtml(x.c)}</strong> — <span class="text-slate-700">${escapeHtml(x.vi)}</span>
+          <div class="text-[11px] italic text-slate-500 mt-0.5">"${escapeHtml(x.ex)}"</div>
+        </div>
+        <button onclick="speakText('${escapeHtml(x.ex).replace(/'/g, "\\'")}')" class="text-indigo-600 shrink-0"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+      </div>`).join('');
+  }
+  const cw = document.getElementById('confusedWordsGrid');
+  if (cw) {
+    cw.innerHTML = CONFUSED_WORDS_DATA.map(x => `
+      <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200 space-y-0.5">
+        <div class="font-bold text-slate-900">${escapeHtml(x.pair)}</div>
+        <div class="text-slate-700">${escapeHtml(x.vi)}</div>
+      </div>`).join('');
+  }
+}
+
+// IELTS Band & CEFR Calculator
+function calcIeltsOverall() {
+  const vals = ['calcL', 'calcR', 'calcW', 'calcS'].map(id => Math.min(9, Math.max(0, parseFloat(document.getElementById(id)?.value || '6.0') || 0)));
+  const avg = vals.reduce((a, b) => a + b, 0) / 4;
+  const band = Math.round(avg * 2) / 2;
+  const cefr = band >= 8.5 ? 'C2 Mastery' : band >= 7.0 ? 'C1 Advanced' : band >= 5.5 ? 'B2 Upper-Int' : 'B1 Intermediate';
+  const el = document.getElementById('ieltsOverallResult');
+  if (el) el.textContent = `Overall: ${band.toFixed(1)} (CEFR ${cefr})`;
 }
 
 setTimeout(() => dismissIntroLoader(false), 2400);
