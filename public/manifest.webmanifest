@@ -11,7 +11,7 @@
   "lang": "vi",
   "icons": [
     {
-      "src": "/icons/hqmt-logo.jpg",
+      "src": "/images/hqmt-logo.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"
