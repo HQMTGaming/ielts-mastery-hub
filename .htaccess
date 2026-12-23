@@ -5,14 +5,21 @@ RewriteRule ^(src|data|storage-data)/ - [F,L]
 RewriteRule ^php-api/storage\.php$ - [F,L]
 RewriteRule ^(\.env|package\.json|server\.js|router\.php)$ - [F,L]
 
-# Route /api/* to PHP API handler when running on Apache/cPanel PHP
-RewriteRule ^api/(.*)$ php-api/api.php [QSA,L]
+# Route /api/* to PHP API handler when running on Apache/cPanel PHP (stop further rewrites)
+RewriteRule ^api/(.*)$ php-api/api.php?route=/api/$1 [QSA,L]
+
+# Never rewrite php-api/api.php to SPA fallback
+RewriteCond %{REQUEST_URI} ^/php-api/api\.php$ [OR]
+RewriteCond %{ENV:REDIRECT_STATUS} !^$
+RewriteRule ^ - [L]
 
 # Serve static files from public/
 RewriteCond %{REQUEST_URI} !^/public/
 RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
 RewriteRule ^(.*)$ public/$1 [L]
 
-# SPA fallback to public/index.html
+# SPA fallback to public/index.html (skip /api and /php-api)
 RewriteCond %{REQUEST_URI} !^/public/
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteCond %{REQUEST_URI} !^/php-api/
 RewriteRule ^ public/index.html [L]

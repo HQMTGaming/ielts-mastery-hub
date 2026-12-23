@@ -24,7 +24,8 @@ const crypto = require('crypto');
 
 const storage = require('./src/storage');
 
-const PORT = parseInt(process.env.PORT, 10) || 3000;
+const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 const APP_SECRET = process.env.APP_SECRET || 'hqmt-english-hub-secret-key-change-in-prod';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const BASE_VOCAB_PATH = path.join(__dirname, 'data', 'base_vocab.json');
@@ -515,7 +516,20 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`HQMT • English Hub running on http://localhost:${PORT}`);
-  console.log(`Persistent User Data Directory: ${storage.DATA_DIR}`);
-});
+const listenTarget = /^\d+$/.test(String(PORT)) ? Number(PORT) : PORT;
+if (typeof listenTarget === 'number') {
+  server.listen(listenTarget, HOST, () => {
+    console.log(`HQMT • English Hub (Node ${process.version}) running on http://${HOST}:${listenTarget}`);
+    console.log(`Persistent User Data Directory: ${storage.DATA_DIR}`);
+  });
+} else {
+  server.listen(listenTarget, () => {
+    console.log(`HQMT • English Hub (Node ${process.version}) listening on ${listenTarget}`);
+    console.log(`Persistent User Data Directory: ${storage.DATA_DIR}`);
+  });
+}
+
+process.on('SIGTERM', () => server.close(() => process.exit(0)));
+process.on('SIGINT', () => server.close(() => process.exit(0)));
+
+module.exports = server;
