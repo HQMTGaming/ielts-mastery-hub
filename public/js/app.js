@@ -542,11 +542,13 @@ function updateAuthUI() {
   const topAvatar = document.getElementById('topRightAvatar');
   const topLabel = document.getElementById('topRightAuthLabel');
   const topBtn = document.getElementById('topRightAuthBtn');
+  const greetName = document.getElementById('homeGreetingName');
+  if (greetName) greetName.textContent = loggedIn ? currentUser.name.split(' ').slice(-1)[0] : (state.lang === 'en' ? 'there' : 'bạn');
   if (topAvatar) topAvatar.textContent = initials;
   if (topLabel) topLabel.textContent = loggedIn ? `${t('profileBtn')} (${currentUser.name.split(' ').slice(-1)[0]})` : t('loginBtn');
   if (topBtn) {
-    topBtn.className = 'inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full text-white text-xs font-bold shadow-sm transition ' +
-      (loggedIn ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-indigo-600 hover:bg-indigo-500');
+    topBtn.className = 'inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-white text-xs font-bold shadow-sm transition ' +
+      (loggedIn ? 'bg-emerald-700 hover:bg-emerald-600' : 'bg-[#0D7A5F] hover:bg-[#0A624C]');
   }
   setSyncStatus(loggedIn ? t('syncedNote') : t('guestSyncNote'), loggedIn ? 'ok' : 'idle');
 
@@ -849,9 +851,9 @@ function switchTab(tabId) {
   document.querySelectorAll('.tab-btn').forEach(b => {
     const active = b.dataset.tab === tabId;
     if (b.closest('aside')) {
-      b.className = 'tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ' + (active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900');
+      b.className = 'tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition ' + (active ? 'os-nav-active' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900');
     } else {
-      b.className = 'tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ' + (active ? 'text-indigo-600' : 'text-slate-500');
+      b.className = 'tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ' + (active ? 'text-[#0D7A5F]' : 'text-slate-500');
     }
   });
   lucide.createIcons();
@@ -1899,10 +1901,29 @@ function closeInstallAppModal() {
   document.getElementById('installAppModal').classList.remove('flex');
 }
 
+function replayIntroLoader() {
+  const l = document.getElementById('appIntroLoader');
+  if (!l) return;
+  l.dataset.dismissed = '0';
+  l.style.display = 'flex';
+  l.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+  l.style.opacity = '1';
+  l.style.pointerEvents = 'auto';
+  const b = document.getElementById('introProgressBar');
+  if (b) { b.style.width = '30%'; setTimeout(() => { b.style.width = '100%'; }, 150); }
+  setTimeout(() => { if (window.dismissIntroLoader) window.dismissIntroLoader(false); }, 1800);
+}
+
 async function init() {
   const introStart = Date.now();
   const bar = document.getElementById('introProgressBar');
   if (bar) setTimeout(() => { bar.style.width = '75%'; }, 150);
+  const dateLbl = document.getElementById('homeDateLabel');
+  if (dateLbl) {
+    try {
+      dateLbl.innerHTML = `<i data-lucide="calendar-days" class="w-3.5 h-3.5 text-slate-400"></i> ` + new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' });
+    } catch (e) {}
+  }
 
   loadLocalState();
   applyLanguage();

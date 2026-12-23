@@ -34,8 +34,12 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; background-color: #F4F7FB; color: #0F172A; }
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #F6FAF8; color: #0F172A; }
     h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .os-banner-grad { background: linear-gradient(135deg, #E3F7F1 0%, #DCF1FF 58%, #ECFEFF 100%); border: 1px solid #CBE7E0; }
+    html.dark .os-banner-grad { background: linear-gradient(135deg, #0F2922 0%, #0F1F3A 60%, #132A2E 100%); border-color: #1E3A34; }
+    .os-nav-active { background-color: #E6F4F0 !important; color: #0D7A5F !important; font-weight: 700; }
+    html.dark .os-nav-active { background-color: rgba(16, 185, 129, 0.16) !important; color: #6EE7B7 !important; }
     .perspective-1000 { perspective: 1000px; }
     .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
     .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -147,144 +151,150 @@
     setTimeout(function () { window.dismissIntroLoader(false); }, 2200);
   </script>
 
-  <!-- Desktop Left Sidebar -->
-  <aside id="appSidebar" class="hidden lg:flex flex-col w-72 shrink-0 bg-white border-r border-slate-200/90 sticky top-0 h-screen p-4 justify-between z-30 overflow-y-auto no-scrollbar">
-    <div class="space-y-5">
+  <!-- Desktop Left Sidebar (One-Set Inspired Clean Navigation) -->
+  <aside id="appSidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-white border-r border-slate-200/80 sticky top-0 h-screen p-4 justify-between z-30 overflow-y-auto no-scrollbar">
+    <div class="space-y-4">
       <!-- Brand -->
-      <div class="flex items-center gap-3 px-2 pt-1">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25 shrink-0 font-extrabold text-sm">
+      <div class="flex items-center gap-3 px-2 pt-1 cursor-pointer" onclick="switchTab('overview')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0D7A5F] via-teal-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 shrink-0 font-black text-sm">
           HQ
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm font-extrabold tracking-tight text-slate-900 truncate">HQMT • English Hub</h1>
+          <h1 class="text-sm font-extrabold tracking-tight text-slate-900 truncate">HQMT <span class="text-[10px] font-bold text-[#0D7A5F] uppercase tracking-wider">English</span></h1>
           <p class="text-[11px] text-slate-500 truncate" data-i18n="brandSubtitle">Hệ thống học Tiếng Anh</p>
         </div>
       </div>
 
-      <!-- Student Account Card -->
-      <div id="sidebarAccountCard" onclick="openAuthModal()" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300 cursor-pointer transition space-y-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="sidebarAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">HV</div>
-          <div class="min-w-0">
-            <div id="sidebarUserName" class="text-xs font-bold text-slate-900 truncate">Chế độ Khách</div>
-            <div id="syncStatusBadge" class="text-[10px] text-slate-500 truncate">Đăng nhập để lưu tự động</div>
+      <!-- Compact XP / Sync Pill -->
+      <div id="sidebarAccountCard" onclick="openAuthModal()" class="px-3 py-2.5 rounded-2xl bg-[#F6FAF8] border border-emerald-100 hover:border-emerald-300 cursor-pointer transition space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="sidebarAvatar" class="w-7 h-7 rounded-lg bg-[#0D7A5F] text-white font-bold text-[10px] flex items-center justify-center shrink-0">HV</div>
+            <div class="min-w-0">
+              <div id="sidebarUserName" class="text-xs font-bold text-slate-900 truncate">Chế độ Khách</div>
+              <div id="syncStatusBadge" class="text-[10px] text-slate-500 truncate">Đăng nhập để lưu tự động</div>
+            </div>
           </div>
+          <span id="sidebarXP" class="font-mono text-[10px] font-bold text-[#0D7A5F] shrink-0">0 XP</span>
+        </div>
+        <div class="h-1 w-full bg-slate-200/70 rounded-full overflow-hidden">
+          <div id="sidebarXPBar" class="h-full bg-[#0D7A5F] rounded-full transition-all duration-500" style="width: 6%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-500">
+          <span id="sidebarRank" class="font-semibold text-slate-700">Band 5.5</span>
+          <span>Thuộc: <strong id="sidebarMastered">0</strong>/<span id="sidebarTotalVocab">900</span> • <strong id="sidebarStreak" class="text-amber-600">1</strong>d</span>
         </div>
       </div>
 
-      <!-- XP & Band Rank Card -->
-      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white space-y-2 shadow-md">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-bold text-amber-300 flex items-center gap-1"><i data-lucide="trophy" class="w-3.5 h-3.5"></i><span id="sidebarRank">Band 5.5 Explorer</span></span>
-          <span id="sidebarXP" class="font-mono text-[11px] text-indigo-200">0 XP</span>
+      <!-- Grouped Navigation -->
+      <nav class="space-y-4" aria-label="Menu chính">
+        <div class="space-y-1">
+          <button data-tab="overview" class="tab-btn os-nav-active w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span data-i18n="navOverview">Hôm nay</span>
+          </button>
+          <button onclick="switchTab('practice'); switchPracticeSub('roadmap30');" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="map" class="w-4 h-4"></i>
+            <span>Lộ trình học</span>
+          </button>
         </div>
-        <div class="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
-          <div id="sidebarXPBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 6%"></div>
-        </div>
-        <div class="flex items-center justify-between text-[11px] text-slate-300">
-          <span>Thuộc: <strong id="sidebarMastered" class="text-white">0</strong>/<span id="sidebarTotalVocab">900</span></span>
-          <span>Chuỗi: <strong id="sidebarStreak" class="text-orange-300">1</strong> ngày</span>
-        </div>
-      </div>
 
-      <!-- Primary Navigation -->
-      <nav class="space-y-1" aria-label="Menu chính">
-        <button data-tab="overview" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          <span data-i18n="navOverview">Tổng quan &amp; Lộ trình</span>
-        </button>
-        <button data-tab="vocab" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
-          <i data-lucide="layers" class="w-4 h-4"></i>
-          <span data-i18n="navVocab">Kho Từ Vựng &amp; Flashcards</span>
-        </button>
-        <button data-tab="speaking" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
-          <i data-lucide="mic" class="w-4 h-4"></i>
-          <span data-i18n="navSpeaking">Phòng Nghe &amp; Nói AI</span>
-        </button>
-        <button data-tab="roots" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
-          <i data-lucide="git-branch" class="w-4 h-4"></i>
-          <span data-i18n="navRoots">Ngữ pháp, Idioms &amp; Gốc từ</span>
-        </button>
-        <button data-tab="practice" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span data-i18n="navPractice">Trung tâm Luyện &amp; Thi</span>
-        </button>
-        <button id="adminNavBtn" onclick="openAdminModal()" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 transition">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          <span data-i18n="navAdmin">Quản trị Trung tâm</span>
-        </button>
+        <div class="space-y-1">
+          <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Học tập</div>
+          <button data-tab="vocab" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span data-i18n="navVocab">Từ vựng</span>
+          </button>
+          <button data-tab="roots" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            <span data-i18n="navRoots">Ngữ pháp &amp; Gốc từ</span>
+          </button>
+          <button data-tab="speaking" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="headphones" class="w-4 h-4"></i>
+            <span data-i18n="navSpeaking">Kỹ năng Nghe &amp; Nói</span>
+          </button>
+          <button data-tab="practice" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span data-i18n="navPractice">Luyện đề &amp; Thi</span>
+          </button>
+          <button onclick="switchTab('overview'); document.getElementById('mistakeBankList')?.scrollIntoView({behavior:'smooth'});" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i>
+            <span>Sai đâu, ôn đó</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Cá nhân</div>
+          <button onclick="openCertificateModal()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition">
+            <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
+            <span data-i18n="certBtn">Chứng nhận PDF</span>
+          </button>
+          <button onclick="openInstallAppModal()" id="sidebarInstallBtn" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-emerald-50 hover:text-[#0D7A5F] transition">
+            <i data-lucide="smartphone" class="w-4 h-4 text-[#0D7A5F]"></i>
+            <span data-i18n="installAppBtn">Lưu thành Ứng dụng</span>
+          </button>
+          <button id="adminNavBtn" onclick="openAdminModal()" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span data-i18n="navAdmin">Quản trị Trung tâm</span>
+          </button>
+        </div>
       </nav>
     </div>
 
     <!-- Bottom Sidebar Utilities -->
-    <div class="space-y-2 pt-4 border-t border-slate-100">
-      <button onclick="openQuickSearchModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600 transition">
-        <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tra từ nhanh</span>
-        <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px]">Ctrl+K</kbd>
-      </button>
-      <div class="grid grid-cols-3 gap-1.5">
+    <div class="space-y-2 pt-3 border-t border-slate-100">
+      <div class="grid grid-cols-2 gap-1.5">
         <button onclick="togglePomodoroPanel()" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1" title="Pomodoro">
           <i data-lucide="timer" class="w-3.5 h-3.5"></i>
           <span id="pomoHeaderTime" class="font-mono">25:00</span>
         </button>
-        <button onclick="openAudioSettingsModal()" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1" title="Giọng đọc">
+        <button onclick="openAudioSettingsModal()" class="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0D7A5F] text-xs font-bold flex items-center justify-center gap-1" title="Giọng đọc">
           <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
           <span id="headerSpeedBadge">0.9x</span>
         </button>
-        <button onclick="toggleDarkMode()" id="sidebarThemeBtn" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1" title="Sáng / Tối">
-          <i data-lucide="moon" class="w-3.5 h-3.5"></i>
-          <span id="sidebarThemeLabel">Tối</span>
-        </button>
       </div>
-      <div class="grid grid-cols-2 gap-1.5">
-        <button onclick="toggleLanguage()" id="sidebarLangBtn" class="py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
-          <i data-lucide="languages" class="w-3.5 h-3.5 text-indigo-600"></i>
-          <span id="sidebarLangLabel">VI / EN</span>
-        </button>
-        <button onclick="openCertificateModal()" class="py-2 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-xs font-semibold text-amber-800 flex items-center justify-center gap-1">
-          <i data-lucide="award" class="w-3.5 h-3.5"></i>
-          <span data-i18n="certBtn">Chứng nhận</span>
-        </button>
-      </div>
-      <button onclick="openInstallAppModal()" id="sidebarInstallBtn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
-        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-        <span data-i18n="installAppBtn">Lưu thành Ứng dụng</span>
+      <button onclick="openAuthModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span>Tài khoản &amp; Cài đặt</span>
       </button>
     </div>
   </aside>
 
   <!-- Right Main Workspace -->
   <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
-    <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 font-extrabold text-xs">
+    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div class="lg:hidden w-8 h-8 rounded-xl bg-[#0D7A5F] text-white flex items-center justify-center shrink-0 font-extrabold text-xs">
           HQ
         </div>
-        <span id="pageTitleLabel" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Tổng quan &amp; Lộ trình</span>
-        <span id="headerSyncPill" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+        <button onclick="openQuickSearchModal()" class="hidden sm:flex items-center justify-between gap-3 w-full max-w-sm px-3.5 py-2 rounded-xl bg-slate-100/80 hover:bg-slate-100 border border-slate-200/80 text-xs text-slate-500 transition">
+          <span class="flex items-center gap-2 truncate"><i data-lucide="search" class="w-3.5 h-3.5 text-slate-400"></i> Tìm bài học, từ vựng, tài liệu…</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px] text-slate-500 shrink-0">Ctrl K</kbd>
+        </button>
+        <span id="pageTitleLabel" class="sm:hidden text-sm font-extrabold text-slate-900 truncate">Hôm nay</span>
+        <span id="headerSyncPill" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-400" id="headerSyncDot"></span>
           <span id="headerSyncText">Chế độ Khách</span>
         </span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <button onclick="toggleLanguage()" id="headerLangBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Ngôn ngữ / Language">
-          <i data-lucide="languages" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-[#0D7A5F]"></i>
           <span id="headerLangLabel">VI</span>
         </button>
         <button onclick="toggleDarkMode()" id="headerThemeBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Sáng / Tối">
           <i data-lucide="moon" class="w-3.5 h-3.5"></i>
-          <span id="headerThemeLabel" class="hidden sm:inline">Tối</span>
+          <span id="headerThemeLabel" class="hidden md:inline">Tối</span>
         </button>
-        <button onclick="toggleZenMode()" id="zenModeBtn" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+        <button onclick="toggleZenMode()" id="zenModeBtn" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
           <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
           <span data-i18n="focusBtn">Tập trung</span>
         </button>
-        <button onclick="openInstallAppModal()" class="lg:hidden p-2 rounded-full bg-emerald-50 text-emerald-700" title="Lưu thành Ứng dụng"><i data-lucide="smartphone" class="w-4 h-4"></i></button>
-        <button onclick="openQuickSearchModal()" class="lg:hidden p-2 rounded-full bg-slate-100 text-slate-700"><i data-lucide="search" class="w-4 h-4"></i></button>
+        <button onclick="openQuickSearchModal()" class="sm:hidden p-2 rounded-full bg-slate-100 text-slate-700"><i data-lucide="search" class="w-4 h-4"></i></button>
         <button onclick="togglePomodoroPanel()" class="lg:hidden px-2.5 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-mono font-bold flex items-center gap-1"><i data-lucide="timer" class="w-3.5 h-3.5"></i><span id="pomoMobileTime">25:00</span></button>
-        <button onclick="openAuthModal()" id="topRightAuthBtn" class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">
-          <span id="topRightAvatar" class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-extrabold">HV</span>
+        <button onclick="openAuthModal()" id="topRightAuthBtn" class="inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs font-bold shadow-sm transition">
+          <span id="topRightAvatar" class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-extrabold">HV</span>
           <span id="topRightAuthLabel">Đăng nhập</span>
         </button>
       </div>
@@ -292,8 +302,22 @@
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-      <!-- TAB 1: OVERVIEW -->
+      <!-- TAB 1: OVERVIEW (One-Set Inspired Bento Home) -->
       <section id="tab-overview" class="tab-panel space-y-6">
+        <!-- Greeting Row -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span>Chào <span id="homeGreetingName">bạn</span>!</span>
+            <span class="text-amber-400">☀️</span>
+          </h2>
+          <div class="flex items-center gap-2.5 text-xs">
+            <span id="homeDateLabel" class="inline-flex items-center gap-1.5 text-slate-500 font-medium"></span>
+            <button onclick="replayIntroLoader()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-slate-700 font-semibold shadow-sm transition">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5 text-[#0D7A5F]"></i> Xem intro
+            </button>
+          </div>
+        </div>
+
         <div id="announcementBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start justify-between gap-3">
           <div class="flex items-start gap-3">
             <i data-lucide="megaphone" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
@@ -306,33 +330,41 @@
 
         <!-- Bento Hero + Daily Goal -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-8 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white p-6 sm:p-8 shadow-lg flex flex-col justify-between gap-5 relative overflow-hidden">
-            <div class="space-y-3 relative z-10">
+          <div class="lg:col-span-8 rounded-3xl os-banner-grad p-6 sm:p-8 shadow-sm flex items-center justify-between gap-6 relative overflow-hidden">
+            <div class="space-y-4 relative z-10 max-w-xl">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-200">HQMT • English Hub</span>
-                <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-xs font-bold text-amber-200" id="userRankBadge">Band 5.5 Explorer • 0 XP</span>
-                <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-xs font-bold text-emerald-200" id="placementLevelBadge">Trình độ: B1</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/80 border border-emerald-200 text-[11px] font-bold text-[#0D7A5F] uppercase tracking-wide inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Bài học hôm nay</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-[11px] font-bold text-amber-800" id="userRankBadge">Band 5.5 Explorer • 0 XP</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-800" id="placementLevelBadge">Trình độ: B1</span>
               </div>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug" data-i18n="heroTitle">
-                Nền Tảng Học Tiếng Anh Cao Cấp — Chuẩn Trung Tâm
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug text-slate-900" data-i18n="heroTitle">
+                HQMT • English Hub — Hệ Thống Học Tiếng Anh
               </h2>
-              <p class="text-sm text-slate-300 leading-relaxed max-w-2xl" data-i18n="heroDesc">
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="heroDesc">
                 Học tới đâu tự động lưu lên máy chủ tới đó. Làm chủ 900+ từ vựng học thuật, luyện Nghe &amp; Nói AI, Ngữ pháp Destination B1–C2, Đọc &amp; Viết IELTS và Thi thử tổng hợp.
               </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button onclick="switchTab('vocab')" class="px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-sm font-bold inline-flex items-center gap-2 shadow-sm transition">
+                  <i data-lucide="play" class="w-4 h-4 fill-current"></i><span data-i18n="heroBtnFlashcards">Bắt đầu học</span>
+                </button>
+                <button onclick="switchTab('speaking')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition">
+                  <i data-lucide="mic" class="w-4 h-4 text-[#0D7A5F]"></i><span data-i18n="heroBtnSpeaking">Nghe &amp; Nói</span>
+                </button>
+                <button onclick="openPlacementModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition">
+                  <i data-lucide="compass" class="w-4 h-4 text-amber-500"></i><span data-i18n="heroBtnPlacement">Kiểm tra đầu vào</span>
+                </button>
+                <button onclick="openDailyThree()" class="px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-[#0D7A5F] border border-emerald-200 text-sm font-semibold inline-flex items-center gap-2 transition">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i><span data-i18n="heroBtnDaily3">3 Từ Hôm Nay</span>
+                </button>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2.5 relative z-10">
-              <button onclick="switchTab('vocab')" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
-                <i data-lucide="play" class="w-4 h-4"></i><span data-i18n="heroBtnFlashcards">Học Flashcards</span>
-              </button>
-              <button onclick="switchTab('speaking')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
-                <i data-lucide="mic" class="w-4 h-4"></i><span data-i18n="heroBtnSpeaking">Luyện Nghe &amp; Nói</span>
-              </button>
-              <button onclick="openPlacementModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
-                <i data-lucide="compass" class="w-4 h-4"></i><span data-i18n="heroBtnPlacement">Kiểm tra đầu vào</span>
-              </button>
-              <button onclick="openDailyThree()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 inline-flex items-center gap-2 transition">
-                <i data-lucide="sparkles" class="w-4 h-4"></i><span data-i18n="heroBtnDaily3">3 Từ Hôm Nay</span>
-              </button>
+            <!-- Mascot / Study Illustration -->
+            <div class="hidden md:flex flex-col items-center justify-center shrink-0 pr-2">
+              <div class="w-36 h-36 rounded-3xl bg-white/75 border border-emerald-100 shadow-inner flex flex-col items-center justify-center p-4 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0D7A5F] to-indigo-600 text-white flex items-center justify-center shadow-lg mb-2 font-black text-2xl">HQ</div>
+                <span class="text-xs font-extrabold text-slate-800">4 Kỹ năng</span>
+                <span class="text-[11px] text-[#0D7A5F] font-semibold">IELTS • THPT</span>
+              </div>
             </div>
           </div>
 
@@ -949,8 +981,8 @@
     <span id="toastMsg"></span>
   </div>
 
-  <!-- Auth Modal (Login / Register / Profile / Change Password) -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <!-- Auth Modal (Click outside backdrop to close) -->
+  <div id="authModal" onclick="if(event.target===this) closeAuthModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900" data-i18n="authTitle">Tài khoản • HQMT English Hub</h3>
@@ -1018,7 +1050,7 @@
   </div>
 
   <!-- Certificate Modal -->
-  <div id="certificateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+  <div id="certificateModal" onclick="if(event.target===this) closeCertificateModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-300 space-y-4 text-center relative">
       <button onclick="closeCertificateModal()" class="absolute right-4 top-4 p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white font-black text-lg shadow-lg">HQ</div>
@@ -1041,7 +1073,7 @@
   </div>
 
   <!-- Placement Test Modal -->
-  <div id="placementModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="placementModal" onclick="if(event.target===this) closePlacementModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="compass" class="w-5 h-5 text-amber-500"></i> Kiểm tra Trình độ Đầu vào</h3>
@@ -1052,7 +1084,7 @@
   </div>
 
   <!-- Admin Panel Modal -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="adminModal" onclick="if(event.target===this) closeAdminModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-amber-600"></i> Quản trị HQMT • English Hub</h3>
@@ -1083,7 +1115,7 @@
   </div>
 
   <!-- Install App Modal -->
-  <div id="installAppModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="installAppModal" onclick="if(event.target===this) closeInstallAppModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="smartphone" class="w-5 h-5 text-indigo-600"></i> Lưu thành Ứng dụng (PWA)</h3>
@@ -1105,7 +1137,7 @@
   </div>
 
   <!-- Quick Search, Pomodoro, Audio Settings, Daily 3, Add Word, Note, Grammar Modals -->
-  <div id="quickSearchModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/50 backdrop-blur-sm p-4 pt-16">
+  <div id="quickSearchModal" onclick="if(event.target===this) closeQuickSearchModal()" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/50 backdrop-blur-sm p-4 pt-16">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
         <i data-lucide="search" class="w-4 h-4 text-indigo-600"></i>
@@ -1116,7 +1148,7 @@
     </div>
   </div>
 
-  <div id="pomoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="pomoModal" onclick="if(event.target===this) togglePomodoroPanel()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-center">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4 text-rose-500"></i> Đồng hồ Pomodoro</h3>
@@ -1137,7 +1169,7 @@
     </div>
   </div>
 
-  <div id="audioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="audioModal" onclick="if(event.target===this) closeAudioSettingsModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="volume-2" class="w-5 h-5 text-indigo-600"></i> Cài đặt Giọng đọc</h3>
@@ -1163,7 +1195,7 @@
     </div>
   </div>
 
-  <div id="dailyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="dailyModal" onclick="if(event.target===this) closeDailyModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-slate-900">3 Từ Vựng Hôm Nay (Chuẩn Bear)</h3>
@@ -1173,7 +1205,7 @@
     </div>
   </div>
 
-  <div id="addWordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="addWordModal" onclick="if(event.target===this) closeAddWordModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Thêm Từ Vựng Cá Nhân</h3>
@@ -1193,7 +1225,7 @@
     </div>
   </div>
 
-  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="noteModal" onclick="if(event.target===this) closeNoteModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Ghi chú: <span id="noteWordTitle" class="text-indigo-600"></span></h3>
@@ -1207,7 +1239,7 @@
     </div>
   </div>
 
-  <div id="grammarModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="grammarModal" onclick="if(event.target===this) closeGrammarModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="grammarModalTitle" class="text-base font-bold text-slate-900">Tóm tắt</h3>
@@ -1217,6 +1249,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=3.3"></script>
+  <script src="/js/app.js?v=3.4"></script>
 </body>
 </html>
