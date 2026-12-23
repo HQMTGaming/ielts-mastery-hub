@@ -1,11 +1,11 @@
-const CACHE_NAME = 'hqmt-english-hub-v3.6';
+const CACHE_NAME = 'hqmt-english-hub-v3.7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/js/app.js?v=3.6',
+  '/js/app.js?v=3.7',
   '/manifest.webmanifest',
-  '/icons/icon-192.svg',
-  '/icons/icon-512.svg'
+  '/icons/hqmt-logo.jpg',
+  '/icons/hqmt-banner.jpg'
 ];
 
 self.addEventListener('install', (event) => {

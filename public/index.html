@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="HQMT English">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
-  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <link rel="icon" type="image/jpeg" href="/icons/hqmt-logo.jpg">
+  <link rel="apple-touch-icon" href="/icons/hqmt-logo.jpg">
   <title>HQMT • English Hub — Hệ Thống Học Tiếng Anh Toàn Diện</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -128,11 +128,8 @@
         <polygon points="298,25 316,20 304,35" fill="#E0F2FE" />
       </svg>
 
-      <div class="w-28 h-28 rounded-full bg-white flex items-center justify-center shadow-[0_0_55px_rgba(186,230,253,0.7)] border-4 border-sky-100 hqmt-hex-glow">
-        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#0D7A5F] via-teal-600 to-indigo-600 flex flex-col items-center justify-center text-white shadow-inner">
-          <span class="text-2xl font-black tracking-tight leading-none">HQ</span>
-          <span class="text-[8px] font-bold tracking-[0.2em] opacity-90 mt-0.5">HUB</span>
-        </div>
+      <div class="w-28 h-28 rounded-full bg-black flex items-center justify-center shadow-[0_0_55px_rgba(0,243,255,0.55),0_0_25px_rgba(255,128,255,0.4)] border-2 border-[#00F3FF]/60 overflow-hidden hqmt-hex-glow">
+        <img src="/icons/hqmt-logo.jpg" alt="HQMT Cyber Fox Logo" class="w-full h-full object-cover" />
       </div>
 
       <div class="space-y-1.5">
@@ -168,9 +165,7 @@
     <div class="space-y-4">
       <!-- Brand -->
       <div class="flex items-center gap-3 px-2 pt-1 cursor-pointer" onclick="switchTab('overview')">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0D7A5F] via-teal-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 shrink-0 font-black text-sm">
-          HQ
-        </div>
+        <img src="/icons/hqmt-logo.jpg" alt="HQMT Logo" class="w-10 h-10 rounded-2xl object-cover border border-[#00F3FF]/40 shadow-md shrink-0" />
         <div class="min-w-0">
           <h1 class="text-sm font-extrabold tracking-tight text-slate-900 truncate">HQMT <span class="text-[10px] font-bold text-[#0D7A5F] uppercase tracking-wider">English</span></h1>
           <p class="text-[11px] text-slate-500 truncate" data-i18n="brandSubtitle">Hệ thống học Tiếng Anh</p>
@@ -296,8 +291,8 @@
   <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
     <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div class="lg:hidden w-8 h-8 rounded-xl bg-[#0D7A5F] text-white flex items-center justify-center shrink-0 font-extrabold text-xs">
-          HQ
+        <div class="lg:hidden w-8 h-8 rounded-xl overflow-hidden border border-[#00F3FF]/40 shrink-0">
+          <img src="/icons/hqmt-logo.jpg" alt="HQMT" class="w-full h-full object-cover" />
         </div>
         <button onclick="openQuickSearchModal()" class="hidden sm:flex items-center justify-between gap-3 w-full max-w-sm px-3.5 py-2 rounded-xl bg-slate-100/80 hover:bg-slate-100 border border-slate-200/80 text-xs text-slate-500 transition">
           <span class="flex items-center gap-2 truncate"><i data-lucide="search" class="w-3.5 h-3.5 text-slate-400"></i> Tìm bài học, từ vựng, tài liệu…</span>
@@ -362,40 +357,33 @@
 
         <!-- Bento Hero + Daily Goal -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-8 rounded-3xl os-banner-grad p-6 sm:p-8 shadow-sm flex items-center justify-between gap-6 relative overflow-hidden">
+          <div class="lg:col-span-8 rounded-3xl bg-black text-white p-6 sm:p-8 shadow-xl border border-[#00F3FF]/30 flex items-center justify-between gap-6 relative overflow-hidden" style="background: #000000 url('/icons/hqmt-banner.jpg') right center / cover no-repeat;">
+            <div class="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/20 pointer-events-none"></div>
             <div class="space-y-4 relative z-10 max-w-xl">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-full bg-white/80 border border-emerald-200 text-[11px] font-bold text-[#0D7A5F] uppercase tracking-wide inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Bài học hôm nay</span>
-                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-[11px] font-bold text-amber-800" id="userRankBadge">Band 5.5 Explorer • 0 XP</span>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-800" id="placementLevelBadge">Trình độ: B1</span>
+                <span class="px-2.5 py-1 rounded-full bg-black/70 border border-[#00F3FF]/50 text-[11px] font-bold text-[#00F3FF] uppercase tracking-wide inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Bài học hôm nay</span>
+                <span class="px-2.5 py-1 rounded-full bg-black/70 border border-[#00FF00]/40 text-[11px] font-bold text-[#00FF00]" id="userRankBadge">Band 5.5 Explorer • 0 XP</span>
+                <span class="px-2.5 py-1 rounded-full bg-black/70 border border-[#FF80FF]/40 text-[11px] font-bold text-[#FF80FF]" id="placementLevelBadge">Trình độ: B1</span>
               </div>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug text-slate-900" data-i18n="heroTitle">
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug text-white drop-shadow" data-i18n="heroTitle">
                 HQMT • English Hub — Hệ Thống Học Tiếng Anh
               </h2>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="heroDesc">
-                Học tới đâu tự động lưu lên máy chủ tới đó. Làm chủ 900+ từ vựng học thuật, luyện Nghe &amp; Nói AI, Ngữ pháp Destination B1–C2, Đọc &amp; Viết IELTS và Thi thử tổng hợp.
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="heroDesc">
+                Học tới đâu tự động lưu lên máy chủ tới đó. Làm chủ 900+ từ vựng học thuật, luyện Nghe &amp; Nói AI, Ngữ pháp Destination B1–C2, Đọc &amp; Viết và Thi thử tổng hợp.
               </p>
               <div class="flex flex-wrap gap-2.5 pt-1">
-                <button onclick="switchTab('vocab')" class="px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-sm font-bold inline-flex items-center gap-2 shadow-sm transition">
+                <button onclick="switchTab('vocab')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00F3FF] to-[#00FF00] hover:opacity-90 text-black text-sm font-extrabold inline-flex items-center gap-2 shadow-lg transition">
                   <i data-lucide="play" class="w-4 h-4 fill-current"></i><span data-i18n="heroBtnFlashcards">Bắt đầu học</span>
                 </button>
-                <button onclick="switchTab('speaking')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition">
-                  <i data-lucide="mic" class="w-4 h-4 text-[#0D7A5F]"></i><span data-i18n="heroBtnSpeaking">Nghe &amp; Nói</span>
+                <button onclick="switchTab('speaking')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-semibold inline-flex items-center gap-2 backdrop-blur-sm transition">
+                  <i data-lucide="mic" class="w-4 h-4 text-[#00F3FF]"></i><span data-i18n="heroBtnSpeaking">Nghe &amp; Nói</span>
                 </button>
-                <button onclick="openPlacementModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition">
-                  <i data-lucide="compass" class="w-4 h-4 text-amber-500"></i><span data-i18n="heroBtnPlacement">Kiểm tra đầu vào</span>
+                <button onclick="openPlacementModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-semibold inline-flex items-center gap-2 backdrop-blur-sm transition">
+                  <i data-lucide="compass" class="w-4 h-4 text-[#FF80FF]"></i><span data-i18n="heroBtnPlacement">Kiểm tra đầu vào</span>
                 </button>
-                <button onclick="openDailyThree()" class="px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-[#0D7A5F] border border-emerald-200 text-sm font-semibold inline-flex items-center gap-2 transition">
+                <button onclick="openDailyThree()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#00FF00] border border-[#00FF00]/30 text-sm font-semibold inline-flex items-center gap-2 backdrop-blur-sm transition">
                   <i data-lucide="sparkles" class="w-4 h-4"></i><span data-i18n="heroBtnDaily3">3 Từ Hôm Nay</span>
                 </button>
-              </div>
-            </div>
-            <!-- Mascot / Study Illustration -->
-            <div class="hidden md:flex flex-col items-center justify-center shrink-0 pr-2">
-              <div class="w-36 h-36 rounded-3xl bg-white/75 border border-emerald-100 shadow-inner flex flex-col items-center justify-center p-4 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0D7A5F] to-indigo-600 text-white flex items-center justify-center shadow-lg mb-2 font-black text-2xl">HQ</div>
-                <span class="text-xs font-extrabold text-slate-800">4 Kỹ năng</span>
-                <span class="text-[11px] text-[#0D7A5F] font-semibold">CEFR A1–C2</span>
               </div>
             </div>
           </div>
@@ -1511,6 +1499,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=3.6"></script>
+  <script src="/js/app.js?v=3.7"></script>
 </body>
 </html>
