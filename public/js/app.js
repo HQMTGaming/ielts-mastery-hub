@@ -571,10 +571,24 @@ function updateAuthUI() {
   document.getElementById('authLoggedInView').classList.toggle('hidden', !loggedIn);
   document.getElementById('adminNavBtn').classList.toggle('hidden', !(loggedIn && currentUser.role === 'admin'));
 
+  // Sync full-page Account tab & Practice auth note
+  const accOut = document.getElementById('accLoggedOutView');
+  const accIn = document.getElementById('accLoggedInView');
+  if (accOut) accOut.classList.toggle('hidden', loggedIn);
+  if (accIn) accIn.classList.toggle('hidden', !loggedIn);
+
+  const pNote = document.getElementById('practiceAuthNote');
+  if (pNote) {
+    pNote.innerHTML = loggedIn
+      ? `✅ Đã đăng nhập (<strong>${escapeHtml(currentUser.name)}</strong>) — Kết quả làm bài sẽ tự động lưu vào tài khoản của bạn.`
+      : `Bạn có thể làm thử ngay. <button type="button" onclick="openAuthModal()" class="font-bold text-[#0D7A5F] hover:underline">Đăng nhập trước khi bắt đầu</button> để lưu kết quả vào tài khoản; hoặc lưu ngay sau khi làm xong.`;
+  }
+
   if (loggedIn) {
+    const targetText = 'Mục tiêu Tiếng Anh: ' + (currentUser.targetBand || 'B1 – THPT');
     document.getElementById('profileNameLabel').textContent = currentUser.name + (currentUser.role === 'admin' ? ' (Admin)' : '');
     document.getElementById('profileEmailLabel').textContent = currentUser.email;
-    document.getElementById('profileBandLabel').textContent = 'Mục tiêu Tiếng Anh: ' + (currentUser.targetBand || 'B1 – THPT');
+    document.getElementById('profileBandLabel').textContent = targetText;
     document.getElementById('profEditName').value = currentUser.name || '';
     const bandSel = document.getElementById('profEditBand');
     if (bandSel) {
@@ -582,8 +596,86 @@ function updateAuthUI() {
       const hasOpt = Array.from(bandSel.options).some(o => o.value === targetVal);
       bandSel.value = hasOpt ? targetVal : 'B1 – THPT';
     }
+    if (document.getElementById('accAvatarBig')) document.getElementById('accAvatarBig').textContent = initials;
+    if (document.getElementById('accNameLabel')) document.getElementById('accNameLabel').textContent = currentUser.name + (currentUser.role === 'admin' ? ' (Admin)' : '');
+    if (document.getElementById('accEmailLabel')) document.getElementById('accEmailLabel').textContent = currentUser.email;
+    if (document.getElementById('accBandLabel')) document.getElementById('accBandLabel').textContent = targetText;
+    if (document.getElementById('accEditName')) document.getElementById('accEditName').value = currentUser.name || '';
+    const accBandSel = document.getElementById('accEditBand');
+    if (accBandSel) {
+      const targetVal = currentUser.targetBand || 'B1 – THPT';
+      const hasOpt = Array.from(accBandSel.options).some(o => o.value === targetVal);
+      accBandSel.value = hasOpt ? targetVal : 'B1 – THPT';
+    }
   }
   renderEssayHistory();
+}
+
+function handleTopRightAuthClick() {
+  if (currentUser) switchTab('account');
+  else openAuthModal();
+}
+
+async function applyPendingPracticeResultIfAny() {
+  if (!currentUser) return;
+  const raw = localStorage.getItem('hqmt_pending_result');
+  if (!raw) return;
+  try {
+    const p = JSON.parse(raw);
+    localStorage.removeItem('hqmt_pending_result');
+    state.bestQuiz = Math.max(state.bestQuiz || 0, p.score || 0);
+    state.quizHistory = state.quizHistory || [];
+    state.quizHistory.unshift({ title: p.title || 'Luyện đề', score: p.score, total: p.total, ts: p.ts || Date.now() });
+    if (typeof awardXp === 'function') awardXp((p.score || 0) * 5);
+    saveState();
+    await syncProgressToServer(true);
+    updateKPIs();
+    showToast(`🎉 Đã tự động lưu kết quả "${p.title}" (${p.score}/${p.total}) vào tài khoản!`);
+  } catch (e) {
+    localStorage.removeItem('hqmt_pending_result');
+  }
+}
+
+function savePendingPracticeAndAuth(score, total, title) {
+  localStorage.setItem('hqmt_pending_result', JSON.stringify({ score, total, title, ts: Date.now() }));
+  showToast('Vui lòng đăng nhập hoặc đăng ký để tự động lưu kết quả này!');
+  openAuthModal();
+}
+
+async function handleAccountProfileUpdate(e) {
+  e.preventDefault();
+  try {
+    const res = await apiFetch('/api/profile', {
+      method: 'PUT',
+      body: JSON.stringify({
+        name: document.getElementById('accEditName').value,
+        targetBand: document.getElementById('accEditBand').value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || 'Không thể cập nhật hồ sơ');
+    currentUser = data.user;
+    updateAuthUI(); loadLeaderboard();
+    showToast('Đã cập nhật hồ sơ thành công!');
+  } catch (err) { showToast('Lỗi kết nối máy chủ.'); }
+}
+
+async function handleAccountPasswordChange(e) {
+  e.preventDefault();
+  try {
+    const res = await apiFetch('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({
+        oldPassword: document.getElementById('accOldPass').value,
+        newPassword: document.getElementById('accNewPass').value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || 'Không thể đổi mật khẩu');
+    document.getElementById('accOldPass').value = '';
+    document.getElementById('accNewPass').value = '';
+    showToast('Đổi mật khẩu thành công!');
+  } catch (err) { showToast('Lỗi kết nối máy chủ.'); }
 }
 
 function openAuthModal() { showAuthError(''); document.getElementById('authModal').classList.remove('hidden'); document.getElementById('authModal').classList.add('flex'); updateAuthUI(); }
@@ -637,6 +729,7 @@ async function handleLogin(e) {
     if (data.progress) Object.assign(state, data.progress);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     await fetchVocabFromServer();
+    await applyPendingPracticeResultIfAny();
     updateAuthUI(); updateKPIs(); renderVocab(); renderThirtyDays(); loadLeaderboard(); loadSecurityOverview();
     if (Array.isArray(data.securityAlerts) && data.securityAlerts.length) renderWebSecurityAlerts(data.securityAlerts);
     closeAuthModal();
@@ -678,6 +771,7 @@ async function handleRegister(e) {
     if (!res.ok) { showAuthError(data.error || (state.lang === 'en' ? 'Registration failed.' : 'Đăng ký thất bại.')); return; }
     if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
     currentUser = data.user;
+    await applyPendingPracticeResultIfAny();
     await syncProgressToServer(true);
     updateAuthUI(); updateKPIs(); loadLeaderboard();
     closeAuthModal();
@@ -1454,10 +1548,30 @@ function startMiniExam() {
   renderMiniExam();
 }
 function pickExamChoice(i, w) { if (!examDone) { examChoices[i] = w; renderMiniExam(); } }
-function submitMiniExam() { examDone = true; clearInterval(examTimer); logStudyActivity(4); renderMiniExam(); }
+function submitMiniExam() {
+  examDone = true;
+  clearInterval(examTimer);
+  logStudyActivity(4);
+  const right = examQs.filter(q => examChoices[q.idx] === q.target.word).length;
+  if (currentUser) {
+    state.bestQuiz = Math.max(state.bestQuiz || 0, right);
+    state.quizHistory = state.quizHistory || [];
+    state.quizHistory.unshift({ title: 'Thi thử 15 câu', score: right, total: 15, ts: Date.now() });
+    if (typeof awardXp === 'function') awardXp(right * 5);
+    saveState();
+    syncProgressToServer(true);
+    showToast(`✅ Đã tự động lưu kết quả (${right}/15) vào tài khoản!`);
+  }
+  renderMiniExam();
+}
 function renderMiniExam() {
   const right = examQs.filter(q => examChoices[q.idx] === q.target.word).length;
-  document.getElementById('miniExamArea').innerHTML = (examDone ? `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs text-center">Kết quả: ${right}/15</div>` : '') + examQs.map((q, i) => `<div class="p-2.5 rounded-xl border border-slate-200 space-y-1.5"><div class="text-xs font-bold">${i+1}. ${escapeHtml(q.target.word)}</div><div class="grid grid-cols-2 gap-1">${q.options.map(o => `<button onclick="pickExamChoice(${q.idx}, '${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="text-left px-2 py-1 rounded border text-[11px] ${examDone ? (o.word===q.target.word?'bg-emerald-50 border-emerald-500':(examChoices[q.idx]===o.word?'bg-rose-50 border-rose-400':'')) : (examChoices[q.idx]===o.word?'bg-indigo-50 border-indigo-500':'bg-white border-slate-200')}">${escapeHtml(o.vi)}</button>`).join('')}</div></div>`).join('') + (!examDone ? `<button onclick="submitMiniExam()" class="w-full py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Nộp bài</button>` : '');
+  const saveBanner = examDone
+    ? (currentUser
+        ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs text-center">✅ Kết quả: ${right}/15 — Đã tự động lưu vào tài khoản ${escapeHtml(currentUser.name)}!</div>`
+        : `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center space-y-2"><div class="font-bold text-xs text-amber-900">Kết quả bài làm thử: ${right}/15</div><button onclick="savePendingPracticeAndAuth(${right}, 15, 'Thi thử 15 câu')" class="px-4 py-2 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs font-bold shadow-sm">💾 Lưu kết quả vào tài khoản (Đăng nhập / Đăng ký)</button></div>`)
+    : '';
+  document.getElementById('miniExamArea').innerHTML = saveBanner + examQs.map((q, i) => `<div class="p-2.5 rounded-xl border border-slate-200 space-y-1.5"><div class="text-xs font-bold">${i+1}. ${escapeHtml(q.target.word)}</div><div class="grid grid-cols-2 gap-1">${q.options.map(o => `<button onclick="pickExamChoice(${q.idx}, '${escapeHtml(o.word).replace(/'/g, "\\'")}')" class="text-left px-2 py-1 rounded border text-[11px] ${examDone ? (o.word===q.target.word?'bg-emerald-50 border-emerald-500':(examChoices[q.idx]===o.word?'bg-rose-50 border-rose-400':'')) : (examChoices[q.idx]===o.word?'bg-indigo-50 border-indigo-500':'bg-white border-slate-200')}">${escapeHtml(o.vi)}</button>`).join('')}</div></div>`).join('') + (!examDone ? `<button onclick="submitMiniExam()" class="w-full py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Nộp bài</button>` : '');
 }
 
 let matchPairs = [], selLeft = null, matchedW = [];
@@ -3193,6 +3307,7 @@ function setGlabMode(mode) {
 const VJ_SKILL_CARDS = [
   {
     id: 'vj-10-u1',
+    topic: 'thpt',
     bannerClass: 'vj-pastel-purple',
     cat: 'GIA ĐÌNH & CUỘC SỐNG • LỚP 10',
     level: 'B1',
@@ -3204,6 +3319,7 @@ const VJ_SKILL_CARDS = [
   },
   {
     id: 'vj-11-u2',
+    topic: 'thpt',
     bannerClass: 'vj-pastel-mint',
     cat: 'KHOẢNG CÁCH THẾ HỆ • LỚP 11',
     level: 'B1',
@@ -3215,6 +3331,7 @@ const VJ_SKILL_CARDS = [
   },
   {
     id: 'vj-12-u3',
+    topic: 'thpt',
     bannerClass: 'vj-pastel-amber',
     cat: 'MÔI TRƯỜNG & SỐNG XANH • LỚP 12',
     level: 'B2',
@@ -3226,6 +3343,7 @@ const VJ_SKILL_CARDS = [
   },
   {
     id: 'vj-11-u3',
+    topic: 'thpt',
     bannerClass: 'vj-pastel-sky',
     cat: 'CÔNG NGHỆ & ĐÔ THỊ THÔNG MINH',
     level: 'B2',
@@ -3237,6 +3355,7 @@ const VJ_SKILL_CARDS = [
   },
   {
     id: 'vj-12-u6',
+    topic: 'thpt',
     bannerClass: 'vj-pastel-purple',
     cat: 'TRÍ TUỆ NHÂN TẠO • LỚP 12',
     level: 'B2',
@@ -3248,6 +3367,7 @@ const VJ_SKILL_CARDS = [
   },
   {
     id: 'vj-10-u6',
+    topic: 'thpt',
     bannerClass: 'vj-pastel-mint',
     cat: 'BÌNH ĐẲNG GIỚI & NGHỀ NGHIỆP',
     level: 'B1',
@@ -3256,6 +3376,78 @@ const VJ_SKILL_CARDS = [
     desc: 'Bài đọc Global Success 10 (Unit 6): Khẳng định vai trò của cả nam và nữ trong khoa học, giáo dục và lãnh đạo cộng đồng.',
     qCount: 5,
     passage: 'Gender equality means that men and women receive the same respect, education, and career opportunities. Today, more women are leading technology startups and scientific research, while men actively participate in childcare and education. Equality benefits the entire society.'
+  },
+  {
+    id: 'ta123-comm-1',
+    topic: 'giao-tiep',
+    bannerClass: 'vj-pastel-amber',
+    cat: 'GIAO TIẾP THỰC TẾ • ĐỜI SỐNG',
+    level: 'A2',
+    time: '7 phút',
+    title: 'At the Restaurant & Ordering Food',
+    desc: 'Hội thoại song ngữ Anh – Việt (mô phỏng Tiếng Anh 123): Cách đặt bàn, gọi món lịch sự và thanh toán tự nhiên.',
+    qCount: 5,
+    passage: 'Waiter: Good evening! Do you have a reservation? Customer: Yes, a table for two under the name Minh. Waiter: Right this way, please. Here is the menu. Would you like to start with something to drink? Customer: Could we have two glasses of iced lemon tea, please? Also, what is today’s special?'
+  },
+  {
+    id: 'ta123-comm-2',
+    topic: 'giao-tiep',
+    bannerClass: 'vj-pastel-sky',
+    cat: 'GIAO TIẾP CÔNG SỞ • PHỎNG VẤN',
+    level: 'B1',
+    time: '8 phút',
+    title: 'Job Interview & Workplace Small Talk',
+    desc: 'Mẫu câu phỏng vấn xin việc, giới thiệu điểm mạnh bản thân và trao đổi lịch sự trong môi trường công sở quốc tế.',
+    qCount: 5,
+    passage: 'Interviewer: Thank you for coming in today. Could you tell me a little about your strengths? Candidate: Certainly. I am well-organized and enjoy collaborating with teammates to solve problems on time. In my previous project, I coordinated a five-person team and delivered our report ahead of schedule.'
+  },
+  {
+    id: 'ta123-voa-1',
+    topic: 'nghe-voa',
+    bannerClass: 'vj-pastel-purple',
+    cat: 'BẢN TIN VOA / BBC • NGHE & ĐỌC',
+    level: 'B2',
+    time: '10 phút',
+    title: 'VOA News: Solar Power & Youth Innovation',
+    desc: 'Luyện nghe & đọc hiểu bản tin tiếng Anh chuẩn VOA/BBC: Năng lượng mặt trời và sáng kiến xanh của giới trẻ toàn cầu.',
+    qCount: 5,
+    passage: 'Clean energy researchers report that solar panel costs have dropped by over 80 percent in the past decade. Around the world, student-led engineering clubs are designing portable solar chargers for rural schools, proving that practical science can improve daily life in remote communities.'
+  },
+  {
+    id: 'ta123-bbc-2',
+    topic: 'nghe-voa',
+    bannerClass: 'vj-pastel-mint',
+    cat: 'BẢN TIN VOA / BBC • CÔNG NGHỆ',
+    level: 'B2',
+    time: '10 phút',
+    title: 'BBC Learning: How Sleep Boosts Memory',
+    desc: 'Bản tin khoa học thường thức: Tại sao ngủ đủ giấc giúp não bộ củng cố từ vựng tiếng Anh hiệu quả hơn học thức khuya.',
+    qCount: 5,
+    passage: 'Neuroscientists confirm that deep sleep plays a crucial role in memory consolidation. When learners review new vocabulary for fifteen minutes before bedtime and get seven to eight hours of rest, the brain transfers short-term notes into long-term memory much more reliably.'
+  },
+  {
+    id: 'ta123-ipa-1',
+    topic: 'phat-am',
+    bannerClass: 'vj-pastel-amber',
+    cat: 'PHÁT ÂM IPA • ÂM ĐUÔI & NỐI ÂM',
+    level: 'A2',
+    time: '8 phút',
+    title: 'Mastering -ed / -s Endings & Linking Sounds',
+    desc: 'Quy tắc phát âm chuẩn Mỹ: Phân biệt /t/, /d/, /ɪd/ và kỹ thuật nối âm (linking) giúp nói tiếng Anh trôi chảy.',
+    qCount: 5,
+    passage: 'Clear pronunciation begins with final consonants and linking sounds. Pronounce -ed as /ɪd/ after /t/ or /d/ (wanted, needed), as /t/ after voiceless sounds (worked, washed), and as /d/ after voiced sounds (played, cleaned). When a word ends in a consonant and the next begins with a vowel, link them smoothly: "turn it off" sounds like "tur-ni-toff".'
+  },
+  {
+    id: 'ta123-ipa-2',
+    topic: 'phat-am',
+    bannerClass: 'vj-pastel-sky',
+    cat: 'PHÁT ÂM IPA • TRỌNG ÂM TỪ',
+    level: 'B1',
+    time: '8 phút',
+    title: 'Word Stress Patterns for High School Exams',
+    desc: 'Mẹo đánh trọng âm chuẩn xác cho đề thi THPT: Đuôi -tion, -ic, -ical, -ity và danh từ – động từ 2 âm tiết.',
+    qCount: 5,
+    passage: 'English word stress follows reliable patterns that help both speaking and exam accuracy. Words ending in -tion, -sion, -ic, or -ity carry primary stress on the syllable immediately before the suffix, such as edu-CA-tion, eco-NO-mic, and a-BI-li-ty. Two-syllable nouns usually stress the first syllable (PRE-sent), while two-syllable verbs often stress the second (pre-SENT).'
   }
 ];
 
@@ -3331,18 +3523,36 @@ function createOrJoinArenaRoom() {
   }
 }
 
-function renderPracticeReadingGrid() {
+let activePracticeTopic = 'all';
+function filterPracticeTopics(topic, btn) {
+  activePracticeTopic = topic || 'all';
+  document.querySelectorAll('.ptopic-btn').forEach(b => {
+    b.className = 'ptopic-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 whitespace-nowrap';
+  });
+  if (btn) {
+    btn.className = 'ptopic-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0D7A5F] text-white whitespace-nowrap';
+  }
+  renderPracticeReadingGrid(activePracticeTopic);
+}
+
+function renderPracticeReadingGrid(filterTopic = activePracticeTopic) {
   const grid = document.getElementById('practiceReadingGrid');
   if (!grid) return;
-  grid.innerHTML = VJ_SKILL_CARDS.map((card, i) => `
-    <div onclick="openVjSkillReader(${i})" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
+  const items = VJ_SKILL_CARDS
+    .map((card, idx) => ({ card, idx }))
+    .filter(({ card }) => !filterTopic || filterTopic === 'all' || card.topic === filterTopic);
+  grid.innerHTML = items.map(({ card, idx }) => `
+    <div onclick="openVjSkillReader(${idx})" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
       <div class="flex items-center justify-between gap-2">
-        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">${card.level}</span>
+        <div class="flex items-center gap-1.5">
+          <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#0D7A5F] text-xs font-bold">${card.level}</span>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate max-w-[165px]">${card.cat.split('•')[0].trim()}</span>
+        </div>
         <span class="text-emerald-700 text-base">📖</span>
       </div>
       <div>
         <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${card.title}</h4>
-        <p class="text-xs text-slate-500 mt-2">${card.qCount} câu · Bài đọc &amp; giải thích</p>
+        <p class="text-xs text-slate-500 mt-2">${card.qCount} câu · Bài đọc &amp; giải thích • Miễn phí</p>
       </div>
     </div>
   `).join('');

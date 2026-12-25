@@ -1,8 +1,8 @@
-const CACHE_NAME = 'hqmt-english-hub-v4.6';
+const CACHE_NAME = 'hqmt-english-hub-v4.7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/js/app.js?v=4.6',
+  '/js/app.js?v=4.7',
   '/manifest.webmanifest',
   '/images/hqmt-logo.jpg',
   '/images/hqmt-banner.jpg'
