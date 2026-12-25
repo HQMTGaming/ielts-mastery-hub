@@ -268,6 +268,10 @@
             <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
             <span class="truncate" data-i18n="navPractice">Luyện đề</span>
           </button>
+          <button data-tab="thpt" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 text-left whitespace-nowrap transition">
+            <i data-lucide="book-marked" class="w-4 h-4 shrink-0 text-[#0D7A5F]"></i>
+            <span class="truncate">Tiếng Anh THPT</span>
+          </button>
           <button data-tab="mistakes" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 text-left whitespace-nowrap transition">
             <i data-lucide="book-open-check" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">Sai đâu, ôn đó</span>
@@ -287,6 +291,10 @@
           <button data-tab="certlookup" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 text-left whitespace-nowrap transition">
             <i data-lucide="search-check" class="w-4 h-4 shrink-0 text-indigo-600"></i>
             <span class="truncate">Tra cứu Chứng nhận</span>
+          </button>
+          <button data-tab="security" class="tab-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 text-left whitespace-nowrap transition">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-[#0D7A5F]"></i>
+            <span class="truncate">Bảo mật</span>
           </button>
           <button onclick="openCertificateModal()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-600 hover:bg-amber-50 hover:text-amber-800 text-left whitespace-nowrap transition">
             <i data-lucide="award" class="w-4 h-4 shrink-0 text-amber-600"></i>
@@ -1243,6 +1251,58 @@
         </div>
       </section>
 
+      <!-- TAB 11: TÀI LIỆU TIẾNG ANH THPT (LỚP 10, 11, 12 - GLOBAL SUCCESS) -->
+      <section id="tab-thpt" class="tab-panel hidden space-y-5">
+        <div class="rounded-3xl bg-gradient-to-r from-[#0B393B] via-[#0F524C] to-[#126E5B] text-white p-6 sm:p-8 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Chương trình GDPT Mới • Tham khảo VietJack</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">Tài liệu Tiếng Anh THPT (Lớp 10, 11, 12)</h2>
+            <p class="text-xs sm:text-sm text-emerald-100">Tổng hợp Từ vựng, Ngữ pháp trọng tâm từng Unit (Global Success) kèm phát âm &amp; bài tập trắc nghiệm ôn thi THPT Quốc gia.</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="selectThptGrade('10')" class="thpt-grade-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-[#0D7A5F]" data-grade="10">Lớp 10</button>
+            <button onclick="selectThptGrade('11')" class="thpt-grade-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white/15 text-white" data-grade="11">Lớp 11</button>
+            <button onclick="selectThptGrade('12')" class="thpt-grade-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white/15 text-white" data-grade="12">Lớp 12</button>
+          </div>
+        </div>
+        <div id="thptUnitsGrid" class="space-y-4"></div>
+      </section>
+
+      <!-- TAB 12: BẢO MẬT TÀI KHOẢN -->
+      <section id="tab-security" class="tab-panel hidden space-y-5">
+        <div class="rounded-3xl bg-gradient-to-r from-[#0B393B] via-[#0F524C] to-[#126E5B] text-white p-6 sm:p-8 shadow-md flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-xl">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300"><i data-lucide="shield-check" class="w-4 h-4"></i> HQMT • English Hub</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">Bảo mật tài khoản</h2>
+            <p class="text-xs sm:text-sm text-emerald-100">Kiểm soát ai có thể truy cập bài làm và tiến độ học của bạn trên hệ thống.</p>
+            <button onclick="openAuthModal()" class="mt-1 px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-emerald-50 text-xs font-extrabold inline-flex items-center gap-1.5">
+              <span id="secActionBtnLabel">Quản lý tài khoản →</span>
+            </button>
+          </div>
+          <div class="w-20 h-20 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="lock-keyhole" class="w-10 h-10 text-emerald-300"></i>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="key-round" class="w-4 h-4"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">Mã hóa mật khẩu</h3>
+            <p class="text-slate-600 leading-relaxed">Mật khẩu được băm an toàn trên máy chủ bằng <strong>scrypt / bcrypt</strong> và xác thực phiên qua token ký HMAC.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="monitor" class="w-4 h-4"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">Thiết bị đăng nhập</h3>
+            <p id="secDeviceInfo" class="text-slate-600 leading-relaxed">Trình duyệt hiện tại • Phiên hoạt động đang được bảo vệ.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="history" class="w-4 h-4"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">Sao lưu dữ liệu độc lập</h3>
+            <p class="text-slate-600 leading-relaxed">Tiến độ học &amp; mã chứng nhận được lưu ngoài thư mục mã nguồn, đảm bảo an toàn khi cập nhật web.</p>
+          </div>
+        </div>
+      </section>
+
       <!-- Copyright Footer -->
       <footer class="pt-4 border-t border-slate-200/80 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
         <span>© 2026 <strong>HQMT • English Hub</strong>. Bản quyền thuộc về HQMT English Hub.</span>
@@ -1577,7 +1637,10 @@
           <span id="rsBadge" class="px-2 py-0.5 rounded bg-emerald-50 text-[#0D7A5F] text-[11px] font-bold">B1</span>
           <h3 id="rsTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Reading Studio</h3>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustReadingFont(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Giảm cỡ chữ">A-</button>
+          <button onclick="adjustReadingFont(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Tăng cỡ chữ">A+</button>
+          <button onclick="toggleReadingBilingual()" id="rsBilingualBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Song ngữ</button>
           <button onclick="playReadingStudioAudio()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Nghe bài đọc"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
           <button onclick="closeReadingStudioModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
@@ -1587,6 +1650,7 @@
           <div class="flex gap-2">
             <input id="rsLookupInput" placeholder="Nhập từ cần tra nghĩa nhanh..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs">
             <button onclick="lookupInReadingStudio()" class="px-3 py-2 rounded-xl bg-[#0D7A5F] text-white text-xs font-bold">Tra từ</button>
+            <button onclick="openBritishCouncilLookup()" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold whitespace-nowrap" title="Tra trên British Council Teens">BC Teens ↗</button>
           </div>
           <div id="rsLookupBox" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"></div>
           <div id="rsPassageText" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-3 max-h-96 overflow-y-auto pr-2"></div>
@@ -1599,6 +1663,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=3.9"></script>
+  <script src="/js/app.js?v=4.1"></script>
 </body>
 </html>

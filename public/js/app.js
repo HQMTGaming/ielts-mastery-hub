@@ -294,7 +294,9 @@ const TAB_TITLES_I18N = {
     arena: 'Anime Đại Chiến & Đấu trường',
     mistakes: 'Sổ lỗi sai • Sai đâu, ôn đó',
     classes: 'Lớp học',
-    certlookup: 'Tra cứu Mã Chứng nhận'
+    certlookup: 'Tra cứu Mã Chứng nhận',
+    thpt: 'Tiếng Anh THPT (10–11–12)',
+    security: 'Bảo mật tài khoản'
   },
   en: {
     overview: 'Today',
@@ -306,7 +308,9 @@ const TAB_TITLES_I18N = {
     arena: 'Anime Battle & Arena',
     mistakes: 'Mistake Notebook',
     classes: 'Classes',
-    certlookup: 'Certificate Lookup'
+    certlookup: 'Certificate Lookup',
+    thpt: 'High School English (10–12)',
+    security: 'Account Security'
   }
 };
 
@@ -1943,19 +1947,6 @@ function closeInstallAppModal() {
   document.getElementById('installAppModal').classList.remove('flex');
 }
 
-function replayIntroLoader() {
-  const l = document.getElementById('appIntroLoader');
-  if (!l) return;
-  l.dataset.dismissed = '0';
-  l.style.display = 'flex';
-  l.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
-  l.style.opacity = '1';
-  l.style.pointerEvents = 'auto';
-  const b = document.getElementById('introProgressBar');
-  if (b) { b.style.width = '30%'; setTimeout(() => { b.style.width = '100%'; }, 150); }
-  setTimeout(() => { if (window.dismissIntroLoader) window.dismissIntroLoader(false); }, 1800);
-}
-
 async function init() {
   const introStart = Date.now();
   const bar = document.getElementById('introProgressBar');
@@ -2006,6 +1997,8 @@ async function init() {
   renderMistakesPage();
   renderTopicReviewGrid();
   selectTierPath('basic');
+  selectThptGrade('10');
+  updateSecurityTab();
   renderRoleplay();
   loadSentenceTransform('basic');
   renderMyClasses();
@@ -2263,6 +2256,8 @@ function answerBattle(w) {
 const TOPIC_REVIEWS = [
   {
     unit: 'Unit 4 • Ngữ pháp', title: 'Cụm từ về giao thông & Giờ cao điểm',
+    bcTitle: 'British Council Teens • B1–B2: Transport & Travel',
+    bcUrl: 'https://learnenglishteens.britishcouncil.org/vocabulary/a1-a2-vocabulary/transport',
     desc: 'Traffic jam là vụ tắc đường, rush hour là giờ cao điểm. Khi băng qua đường, hãy tìm pedestrian crossing.',
     exEn: 'We got stuck in a traffic jam near the lake.', exVi: 'Chúng tôi bị kẹt xe gần hồ.',
     qs: [
@@ -2272,6 +2267,8 @@ const TOPIC_REVIEWS = [
   },
   {
     unit: 'Unit 4 • Ngữ pháp', title: 'Mốc và khoảng thời gian (since vs for)',
+    bcTitle: 'British Council Teens • B1–B2: Present Perfect (for / since)',
+    bcUrl: 'https://learnenglishteens.britishcouncil.org/grammar/b1-b2-grammar/present-perfect-simple-continuous',
     desc: 'Dùng "since" trước mốc thời gian (since 2020) và "for" trước khoảng thời gian (for 3 years).',
     exEn: 'She has studied English here since 2022.', exVi: 'Cô ấy đã học tiếng Anh ở đây từ năm 2022.',
     qs: [
@@ -2281,6 +2278,8 @@ const TOPIC_REVIEWS = [
   },
   {
     unit: 'Unit 4 • Ngữ pháp', title: 'So sánh hơn với than & So sánh kép',
+    bcTitle: 'British Council Teens • A1–A2: Comparative & Superlative',
+    bcUrl: 'https://learnenglishteens.britishcouncil.org/grammar/a1-a2-grammar/comparative-superlative-adjectives',
     desc: 'Tính từ ngắn thêm -er + than; tính từ dài dùng more + adj + than. So sánh kép: The + comparative, the + comparative.',
     exEn: 'The more you practice, the more confident you become.', exVi: 'Bạn càng luyện tập nhiều, bạn càng tự tin hơn.',
     qs: [
@@ -2290,6 +2289,8 @@ const TOPIC_REVIEWS = [
   },
   {
     unit: 'Unit 5 • Viết', title: 'Giới từ khi ứng tuyển & Học tập',
+    bcTitle: 'British Council Teens • B1–B2: Verbs & Prepositions',
+    bcUrl: 'https://learnenglishteens.britishcouncil.org/grammar/b1-b2-grammar/verbs-prepositions',
     desc: 'Các cụm cố định hay gặp: apply for a job, responsible for, interested in, proficient in English.',
     exEn: 'Many graduates apply for internships in technology firms.', exVi: 'Nhiều sinh viên tốt nghiệp nộp đơn thực tập tại các công ty công nghệ.',
     qs: [
@@ -2326,6 +2327,7 @@ function openTopicReviewModal(idx) {
       </div>
       <button onclick="speakText('${escapeHtml(t.exEn).replace(/'/g, "\\'")}')" class="p-2 rounded-lg bg-white text-[#0D7A5F] shrink-0"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
     </div>
+    ${t.bcUrl ? `<a href="${t.bcUrl}" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200 space-y-1 transition"><div class="text-[11px] font-bold text-[#0D7A5F]">${escapeHtml(t.bcTitle)}</div><div class="font-bold text-slate-900 underline inline-flex items-center gap-1">Tra cứu từ vựng &amp; ngữ pháp chuẩn trên British Council Teens ↗</div></a>` : ''}
     <button onclick="startTopicPractice(${idx})" class="w-full py-3 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white font-bold">Luyện ${t.qs.length} câu →</button>`;
   document.getElementById('topicReviewModal').classList.remove('hidden');
   document.getElementById('topicReviewModal').classList.add('flex');
@@ -2353,22 +2355,48 @@ function answerTopicQ(idx, qIdx, opt, btn) {
   setTimeout(() => startTopicPractice(idx, qIdx + 1), 650);
 }
 
-// 2-Column Reading Studio Modal
+// 2-Column Reading Studio Modal (with Font Size, Bilingual & British Council Teens Lookup)
 let activeRsKey = 'air';
+let rsFontSize = 14;
+let rsBilingual = false;
+const READING_VI_TRANS = {
+  air: ['A. Ô nhiễm không khí đô thị đang trở thành thách thức y tế nghiêm trọng tại nhiều thành phố phát triển nhanh.', 'B. Đầu tư giao thông công cộng và không gian xanh giúp giảm phát thải và nâng cao chất lượng sống.'],
+  tech: ['A. Tự động hóa nhanh chóng đã thay đổi cả ngành sản xuất lẫn dịch vụ, làm tăng nhu cầu kỹ năng phân tích và giao tiếp.', 'B. Lịch sử cho thấy cách mạng công nghệ ban đầu gây gián đoạn việc làm trước khi tạo ra các ngành nghề mới.'],
+  edu: ['A. Giáo dục song ngữ giúp trẻ rèn khả năng kiểm soát nhận thức và tư duy linh hoạt vượt trội.', 'B. Tuy nhiên, triển khai hiệu quả đòi hỏi đầu tư đào tạo giáo viên và học liệu phù hợp văn hóa.']
+};
 function openReadingStudioModal(key = 'air') {
   activeRsKey = key;
+  renderReadingStudioBody();
+  document.getElementById('readingStudioModal').classList.remove('hidden');
+  document.getElementById('readingStudioModal').classList.add('flex');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+function renderReadingStudioBody() {
+  const key = activeRsKey;
   const p = READING_PASSAGES[key] || READING_PASSAGES.air;
+  const viPars = READING_VI_TRANS[key] || [];
   document.getElementById('rsTitle').textContent = key === 'air' ? 'Urban Air & Environment' : key === 'tech' ? 'Automation & Future Skills' : 'Bilingual Cognitive Flexibility';
   document.getElementById('rsBadge').textContent = key === 'tech' ? 'B2' : 'B1';
-  document.getElementById('rsPassageText').innerHTML = p.paragraphs.map(par => `<p>${par}</p>`).join('');
+  const passageBox = document.getElementById('rsPassageText');
+  passageBox.style.fontSize = rsFontSize + 'px';
+  passageBox.innerHTML = p.paragraphs.map((par, i) => `<p>${par}</p>${rsBilingual && viPars[i] ? `<p class="text-emerald-800 bg-emerald-50/70 p-2 rounded-lg text-xs">${escapeHtml(viPars[i])}</p>` : ''}`).join('');
   document.getElementById('rsQuestionsBox').innerHTML = p.questions.map(i => `
     <div class="p-3 rounded-xl border border-slate-200 space-y-2">
       <div class="font-bold text-slate-900">${escapeHtml(i.q)}</div>
       <div class="flex gap-1.5">${['TRUE', 'FALSE', 'NOT GIVEN'].map(ans => `<button onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-white border-slate-200'); this.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold ' + ('${ans}'==='${i.ans}'?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold">${ans}</button>`).join('')}</div>
     </div>`).join('');
-  document.getElementById('readingStudioModal').classList.remove('hidden');
-  document.getElementById('readingStudioModal').classList.add('flex');
-  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+function adjustReadingFont(delta) { rsFontSize = Math.min(20, Math.max(12, rsFontSize + delta)); renderReadingStudioBody(); }
+function toggleReadingBilingual() {
+  rsBilingual = !rsBilingual;
+  const btn = document.getElementById('rsBilingualBtn');
+  if (btn) btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold ' + (rsBilingual ? 'bg-[#0D7A5F] text-white' : 'bg-slate-100 text-slate-700');
+  renderReadingStudioBody();
+}
+function openBritishCouncilLookup() {
+  const q = (document.getElementById('rsLookupInput')?.value || '').trim();
+  const url = q ? 'https://learnenglishteens.britishcouncil.org/search?keys=' + encodeURIComponent(q) : 'https://learnenglishteens.britishcouncil.org/vocabulary';
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 function closeReadingStudioModal() { document.getElementById('readingStudioModal').classList.add('hidden'); document.getElementById('readingStudioModal').classList.remove('flex'); }
 function playReadingStudioAudio() {
@@ -2381,7 +2409,9 @@ function lookupInReadingStudio() {
   if (!q || !box) return;
   const hit = VOCAB_DATA.find(v => v.word.toLowerCase() === q) || VOCAB_DATA.find(v => v.word.toLowerCase().includes(q));
   box.classList.remove('hidden');
-  box.innerHTML = hit ? `<strong>${escapeHtml(hit.word)}</strong> ${escapeHtml(hit.ipa || '')}: ${escapeHtml(hit.vi)}` : `Chưa có "${escapeHtml(q)}" trong kho từ học thuật.`;
+  box.innerHTML = hit
+    ? `<strong>${escapeHtml(hit.word)}</strong> ${escapeHtml(hit.ipa || '')}: ${escapeHtml(hit.vi)} • <a href="https://learnenglishteens.britishcouncil.org/search?keys=${encodeURIComponent(hit.word)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Xem trên British Council Teens ↗</a>`
+    : `Chưa có "${escapeHtml(q)}" trong kho nội bộ. <a href="https://learnenglishteens.britishcouncil.org/search?keys=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Tra trực tiếp trên British Council Teens ↗</a>`;
 }
 
 // Sổ lỗi sai ("Sai đâu, ôn đó")
@@ -2699,6 +2729,70 @@ function pickReflex(w) {
   if (reflexSec <= 0 || !reflexTarget) return;
   if (w === reflexTarget.word) reflexScore += 10;
   nextReflexQuestion();
+}
+
+// Tài liệu Tiếng Anh THPT Lớp 10, 11, 12 (Global Success - Tham khảo VietJack)
+const THPT_CURRICULUM = {
+  '10': {
+    vietjackUrl: 'https://www.vietjack.com/tieng-anh-10-global-success/index.jsp',
+    units: [
+      { unit: 'Unit 1: Family Life', grammar: 'Thì Hiện tại đơn (Present Simple) vs Hiện tại tiếp diễn (Present Continuous)', vocab: ['breadwinner (/ˈbredwɪnə/): trụ cột gia đình', 'homemaker (/ˈhəʊmmeɪkə/): người nội trợ', 'gratitude (/ˈɡrætɪtjuːd/): lòng biết ơn'], quiz: { q: 'My mother usually ___ dinner, but today my father ___ it.', opts: ['cooks / is cooking', 'is cooking / cooks', 'cooked / cooks'], ans: 'cooks / is cooking' } },
+      { unit: 'Unit 2: Humans and the Environment', grammar: 'Thì Tương lai (will vs be going to) & Câu bị động (Passive Voice)', vocab: ['carbon footprint: dấu chân carbon', 'sustainable (/səˈsteɪnəbl/): bền vững', 'eco-friendly: thân thiện môi trường'], quiz: { q: 'More trees ___ in our schoolyard next month.', opts: ['will plant', 'will be planted', 'are planting'], ans: 'will be planted' } },
+      { unit: 'Unit 3: Music', grammar: 'Câu ghép (FANBOYS) & Động từ nguyên mẫu có to / không to', vocab: ['talented (/ˈtæləntɪd/): tài năng', 'audience (/ˈɔːdiəns/): khán giả', 'instrument (/ˈɪnstrəmənt/): nhạc cụ'], quiz: { q: 'The concert was exciting, ___ we stayed until the end.', opts: ['so', 'but', 'or'], ans: 'so' } },
+      { unit: 'Unit 4: For a Better Community', grammar: 'Thì Quá khứ đơn vs Quá khứ tiếp diễn (when / while) & Tính từ đuôi -ed / -ing', vocab: ['volunteer (/ˌvɒlənˈtɪə/): tình nguyện viên', 'donate (/dəʊˈneɪt/): quyên góp', 'meaningful: ý nghĩa'], quiz: { q: 'While they ___ clothes, it started to rain.', opts: ['collected', 'were collecting', 'collect'], ans: 'were collecting' } }
+    ]
+  },
+  '11': {
+    vietjackUrl: 'https://www.vietjack.com/tieng-anh-11-global-success/index.jsp',
+    units: [
+      { unit: 'Unit 1: A Long and Healthy Life', grammar: 'Thì Quá khứ đơn (Past Simple) vs Hiện tại hoàn thành (Present Perfect)', vocab: ['balanced diet: chế độ ăn cân bằng', 'life expectancy: tuổi thọ trung bình', 'work out: tập thể dục'], quiz: { q: 'She ___ yoga since she moved to this city.', opts: ['practiced', 'has practiced', 'practices'], ans: 'has practiced' } },
+      { unit: 'Unit 2: The Generation Gap', grammar: 'Động từ khuyết thiếu: must, have to, should (Nghĩa vụ & Lời khuyên)', vocab: ['generation gap: khoảng cách thế hệ', 'nuclear family: gia đình hạt nhân', 'conflict (/ˈkɒnflɪkt/): xung đột'], quiz: { q: 'You ___ respect your grandparents’ experience.', opts: ['should', 'mustn’t', 'don’t have to'], ans: 'should' } },
+      { unit: 'Unit 3: Cities of the Future', grammar: 'Động từ trạng thái (Stative verbs) & Động từ nối (Linking verbs)', vocab: ['skyscraper (/ˈskaɪskreɪpə/): nhà chọc trời', 'infrastructure: cơ sở hạ tầng', 'pedestrian zone: khu đi bộ'], quiz: { q: 'The smart city project ___ very promising.', opts: ['looks', 'is looking', 'looking'], ans: 'looks' } },
+      { unit: 'Unit 4: ASEAN and Viet Nam', grammar: 'Danh động từ (Gerunds: V-ing) làm chủ ngữ & tân ngữ', vocab: ['cultural exchange: giao lưu văn hóa', 'leadership skills: kỹ năng lãnh đạo', 'prosperity: sự thịnh vượng'], quiz: { q: '___ English fluently helps students join ASEAN youth forums.', opts: ['Speak', 'Speaking', 'Spoke'], ans: 'Speaking' } }
+    ]
+  },
+  '12': {
+    vietjackUrl: 'https://www.vietjack.com/tieng-anh-12-global-success/index.jsp',
+    units: [
+      { unit: 'Unit 1: Life Stories We Admire', grammar: 'Thì Quá khứ đơn vs Quá khứ tiếp diễn trong kể chuyện tiểu sử', vocab: ['admire (/ədˈmaɪə/): ngưỡng mộ', 'achievement (/əˈtʃiːvmənt/): thành tựu', 'resilience (/rɪˈzɪliəns/): sự kiên cường'], quiz: { q: 'He ___ a famous novel while he was living in Paris.', opts: ['wrote', 'was writing', 'writes'], ans: 'wrote' } },
+      { unit: 'Unit 2: A Multicultural World', grammar: 'Mạo từ xác định và bất định (a / an / the / zero article)', vocab: ['cultural diversity: đa dạng văn hóa', 'custom (/ˈkʌstəm/): phong tục', 'assimilate: hòa nhập'], quiz: { q: '___ United Kingdom is home to many international festivals.', opts: ['A', 'An', 'The'], ans: 'The' } },
+      { unit: 'Unit 3: Green Living', grammar: 'Động từ đi với giới từ & Mệnh đề quan hệ thay thế cả mệnh đề (, which)', vocab: ['decompose (/ˌdiːkəmˈpəʊz/): phân hủy', 'compost: phân hữu cơ', 'reusable: có thể tái sử dụng'], quiz: { q: 'Students bring reusable bottles, ___ reduces plastic waste.', opts: ['that', 'which', 'what'], ans: 'which' } },
+      { unit: 'Unit 4: Urbanisation', grammar: 'Hiện tại hoàn thành với so sánh nhất & So sánh kép (Double Comparatives)', vocab: ['urbanisation: đô thị hóa', 'affordable housing: nhà ở giá phải chăng', 'expand: mở rộng'], quiz: { q: 'The more crowded the city gets, ___ the traffic becomes.', opts: ['worse', 'the worse', 'the worst'], ans: 'the worse' } }
+    ]
+  }
+};
+function selectThptGrade(grade = '10') {
+  document.querySelectorAll('.thpt-grade-btn').forEach(b => {
+    const on = b.dataset.grade === grade;
+    b.className = 'thpt-grade-btn px-4 py-2 rounded-xl text-xs font-extrabold ' + (on ? 'bg-white text-[#0D7A5F]' : 'bg-white/15 text-white');
+  });
+  const data = THPT_CURRICULUM[grade] || THPT_CURRICULUM['10'];
+  const box = document.getElementById('thptUnitsGrid');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200 p-4 shadow-sm text-xs">
+      <span class="font-bold text-slate-800">Giáo trình Tiếng Anh Lớp ${grade} (Global Success)</span>
+      <a href="${data.vietjackUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0D7A5F] underline">Xem trọn bộ bài giải trên VietJack ↗</a>
+    </div>` + data.units.map(u => `
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs sm:text-sm">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(u.unit)}</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#0D7A5F] text-[11px] font-bold">Lớp ${grade}</span>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><strong>Ngữ pháp trọng tâm:</strong> ${escapeHtml(u.grammar)}</div>
+      <div class="flex flex-wrap gap-1.5">${u.vocab.map(v => { const w = v.split(' (')[0].split(':')[0]; return `<button onclick="speakText('${escapeHtml(w).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-slate-800 hover:border-[#0D7A5F]">🔊 ${escapeHtml(v)}</button>`; }).join('')}</div>
+      <div class="pt-2 border-t border-slate-100 space-y-2 text-xs">
+        <div class="font-bold text-slate-800">Câu hỏi ôn nhanh: ${escapeHtml(u.quiz.q)}</div>
+        <div class="flex flex-wrap gap-1.5">${u.quiz.opts.map(o => `<button onclick="this.className='px-3 py-1.5 rounded-lg border font-bold ' + ('${escapeHtml(o).replace(/'/g, "\\'")}'==='${escapeHtml(u.quiz.ans).replace(/'/g, "\\'")}'?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold">${escapeHtml(o)}</button>`).join('')}</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateSecurityTab() {
+  const el = document.getElementById('secDeviceInfo');
+  if (el) el.textContent = `${navigator.platform || 'Browser'} • ${currentUser ? 'Đã đăng nhập: ' + currentUser.email : 'Chế độ Khách (chưa đăng nhập)'}`;
+  const lbl = document.getElementById('secActionBtnLabel');
+  if (lbl) lbl.textContent = currentUser ? 'Đổi mật khẩu & Quản lý hồ sơ →' : 'Đăng nhập để quản lý →';
 }
 
 setTimeout(() => dismissIntroLoader(false), 2400);
