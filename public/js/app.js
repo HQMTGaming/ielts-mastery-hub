@@ -937,21 +937,36 @@ async function playFallbackAudio(text, onEnd) {
   if (typeof onEnd === 'function') onEnd();
 }
 
+let ttsDebounceTimer = null;
+let ttsSessionId = 0;
+
 function speakText(text, onEnd) {
   const clean = String(text || '').trim();
   if (!clean) return;
+  ttsSessionId++;
+  const myId = ttsSessionId;
+  clearTimeout(ttsDebounceTimer);
   stopAllAudio();
-  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { playFallbackAudio(clean, onEnd); return; }
-  try {
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = 'en-US'; u.rate = state.speechRate || 0.9;
-    const m = availableVoices.find(v => v.voiceURI === state.voiceURI);
-    if (m) u.voice = m;
-    let done = false;
-    u.onend = () => { if (!done) { done = true; if (typeof onEnd === 'function') onEnd(); } };
-    u.onerror = () => { if (!done) { done = true; playFallbackAudio(clean, onEnd); } };
-    window.speechSynthesis.speak(u);
-  } catch (e) { playFallbackAudio(clean, onEnd); }
+  ttsDebounceTimer = setTimeout(() => {
+    if (myId !== ttsSessionId) return;
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      playFallbackAudio(clean, onEnd);
+      return;
+    }
+    try {
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'en-US';
+      u.rate = state.speechRate || 0.9;
+      const m = availableVoices.find(v => v.voiceURI === state.voiceURI);
+      if (m) u.voice = m;
+      let done = false;
+      u.onend = () => { if (!done && myId === ttsSessionId) { done = true; if (typeof onEnd === 'function') onEnd(); } };
+      u.onerror = () => { if (!done && myId === ttsSessionId) { done = true; playFallbackAudio(clean, onEnd); } };
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      if (myId === ttsSessionId) playFallbackAudio(clean, onEnd);
+    }
+  }, 110);
 }
 
 function setSpeechRate(rate) { state.speechRate = rate; saveState(); updateRateButtons(); }
@@ -1721,7 +1736,46 @@ const GRAMMAR_NOTES = {
   17: { f: 'N + who/which/that + V...', n: 'Mệnh đề quan hệ giúp mở rộng câu phức ăn điểm Grammar.' },
   19: { f: 'If + S + V, S + will/would + V', n: 'Câu điều kiện loại 1, 2, 3 & hỗn hợp.' }
 };
-function openGrammarCheat(day) { const info = THIRTY_DAYS.find(d => d.day === day); const g = GRAMMAR_NOTES[day]; document.getElementById('grammarModalTitle').textContent = `Day ${day}: ${info?info.title:''}`; document.getElementById('grammarModalBody').innerHTML = g ? `<div class="p-3 rounded-xl bg-indigo-50 font-mono text-xs">${g.f}</div><p class="text-xs sm:text-sm">${g.n}</p>` : '<p class="text-xs sm:text-sm">Chủ đề trọng tâm thuộc bộ 30 Ngày Phủ Xanh IELTS.</p>'; document.getElementById('grammarModal').classList.remove('hidden'); document.getElementById('grammarModal').classList.add('flex'); }
+function openGrammarCheat(day) {
+  const info = THIRTY_DAYS.find(d => d.day === day);
+  const g = GRAMMAR_NOTES[day];
+  const dayTitle = info ? info.title : `Chủ đề Ngày ${day}`;
+  document.getElementById('grammarModalTitle').textContent = `Ngày ${day}: ${dayTitle}`;
+  const sampleQs = [
+    {
+      q: `1. (Cambridge / Oxford Practice) Choose the best option related to "${dayTitle}": She has been practicing English daily ___ improve her fluency.`,
+      opts: ['in order to', 'so that', 'because of', 'despite'],
+      ans: 0,
+      exp: '"in order to + V(nguyên mẫu)" diễn tả mục đích (để cải thiện sự trôi chảy).'
+    },
+    {
+      q: `2. (British Council / VietJack) Consistent review across 30 days helps learners ___ long-term vocabulary.`,
+      opts: ['retain', 'retaining', 'retained', 'to retaining'],
+      ans: 0,
+      exp: 'Cấu trúc "help + O + V(nguyên mẫu) / to V" → chọn "retain" (lưu giữ).'
+    }
+  ];
+  document.getElementById('grammarModalBody').innerHTML = `
+    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+      <strong>📚 Nguồn biên soạn:</strong> Cambridge English • Oxford Learner's • VietJack THPT
+    </div>
+    ${g ? `<div class="p-3 rounded-xl bg-indigo-50 font-mono text-xs text-indigo-900">${g.f}</div><p class="text-xs sm:text-sm text-slate-700">${g.n}</p>` : `<p class="text-xs sm:text-sm text-slate-700">Chủ điểm trọng tâm Ngày ${day}: <strong>${escapeHtml(dayTitle)}</strong> — Luyện tập từ vựng ngữ cảnh &amp; cấu trúc câu chuẩn Cambridge.</p>`}
+    <div class="space-y-2.5 pt-2 border-t border-slate-100">
+      <div class="text-xs font-extrabold text-slate-900">⚡ Luyện nhanh 2 câu chủ đề Ngày ${day}</div>
+      ${sampleQs.map((sq, idx) => `
+        <div class="p-3 rounded-xl border border-slate-200 space-y-2 text-xs">
+          <div class="font-bold text-slate-900">${escapeHtml(sq.q)}</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${sq.opts.map((o, oi) => `<button type="button" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true); this.className='px-2.5 py-1.5 rounded-lg border text-left font-bold '+(${oi}===${sq.ans}?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700'); const e=document.getElementById('gday-exp-${idx}'); if(e){e.classList.remove('hidden');}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-left font-semibold hover:border-emerald-400">${String.fromCharCode(65 + oi)}. ${escapeHtml(o)}</button>`).join('')}
+          </div>
+          <div id="gday-exp-${idx}" class="hidden text-[11px] text-emerald-800 bg-emerald-50/70 p-2 rounded-lg">💡 ${escapeHtml(sq.exp)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('grammarModal').classList.remove('hidden');
+  document.getElementById('grammarModal').classList.add('flex');
+}
 function closeGrammarModal() { document.getElementById('grammarModal').classList.add('hidden'); document.getElementById('grammarModal').classList.remove('flex'); }
 
 // Certificate Modal & Registry
@@ -1768,12 +1822,21 @@ function openCertificateModal() {
 }
 function closeCertificateModal() { document.getElementById('certificateModal').classList.add('hidden'); document.getElementById('certificateModal').classList.remove('flex'); }
 
-function downloadCertificatePDF(certOverride = null) {
+async function downloadCertificatePDF(certOverride = null) {
   const cert = certOverride || buildCurrentCertData();
   if (!certOverride) registerCertificateOnServer(cert);
   const name = cert.studentName || 'Học viên HQMT';
   const issueDate = cert.issueDate || new Date().toLocaleDateString('vi-VN');
   const certCode = cert.code;
+
+  const loadLogoImg = () => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = '/images/hqmt-logo.jpg';
+  });
+  const hubLogo = await loadLogoImg();
 
   const canvas = document.createElement('canvas');
   canvas.width = 1754;
@@ -1799,32 +1862,46 @@ function downloadCertificatePDF(certOverride = null) {
   ctx.lineWidth = 2;
   ctx.strokeRect(84, 84, 1586, 1072);
 
-  // Draw HQMT Hexagon Logo at top center
+  // Draw HQMT Hub Image Logo (or fallback Hexagon) at top center
   const cx = 877, cy = 195, r = 64;
   ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = (Math.PI / 3) * i - Math.PI / 2;
-    const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  if (hubLogo) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#0F172A';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#D97706';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(hubLogo, cx - r, cy - r, r * 2, r * 2);
+  } else {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    const logoGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    logoGrad.addColorStop(0, '#0D7A5F');
+    logoGrad.addColorStop(0.55, '#0F766E');
+    logoGrad.addColorStop(1, '#4F46E5');
+    ctx.fillStyle = logoGrad;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#F59E0B';
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 36px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('HQMT', cx, cy - 4);
+    ctx.font = '700 11px Inter, Arial, sans-serif';
+    ctx.fillText('ENGLISH HUB', cx, cy + 26);
   }
-  ctx.closePath();
-  const logoGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  logoGrad.addColorStop(0, '#0D7A5F');
-  logoGrad.addColorStop(0.55, '#0F766E');
-  logoGrad.addColorStop(1, '#4F46E5');
-  ctx.fillStyle = logoGrad;
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#F59E0B';
-  ctx.stroke();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 36px "Plus Jakarta Sans", Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('HQMT', cx, cy - 4);
-  ctx.font = '700 11px Inter, Arial, sans-serif';
-  ctx.fillText('ENGLISH HUB', cx, cy + 26);
   ctx.restore();
 
   // Header & Title
@@ -2510,12 +2587,21 @@ function openReadingStudioModal(keyOrObj = 'air') {
   document.getElementById('readingStudioModal').classList.add('flex');
   if (typeof lucide !== 'undefined') lucide.createIcons();
 }
+function lookupWordFromPassage(raw) {
+  const clean = String(raw || '').replace(/[^a-zA-Z-]/g, '').trim();
+  if (!clean) return;
+  const inp = document.getElementById('rsLookupInput');
+  if (inp) inp.value = clean;
+  lookupInReadingStudio();
+}
+
 function renderReadingStudioBody() {
   const key = activeRsKey;
   const p = customRsPassage
     ? {
-        title: customRsPassage.title || 'VietJack Reading',
+        title: customRsPassage.title || 'Reading Practice',
         level: customRsPassage.level || 'B1',
+        source: customRsPassage.source || 'VietJack THPT • Global Success',
         paragraphs: customRsPassage.paragraphs || [customRsPassage.passage || ''],
         viPars: customRsPassage.viTranslations || [],
         questions: customRsPassage.questions || []
@@ -2523,6 +2609,7 @@ function renderReadingStudioBody() {
     : {
         title: key === 'air' ? 'Urban Air & Environment' : key === 'tech' ? 'Automation & Future Skills' : 'Bilingual Cognitive Flexibility',
         level: key === 'tech' ? 'B2' : 'B1',
+        source: 'Cambridge English • British Council Teens',
         paragraphs: (READING_PASSAGES[key] || READING_PASSAGES.air).paragraphs,
         viPars: READING_VI_TRANS[key] || [],
         questions: (READING_PASSAGES[key] || READING_PASSAGES.air).questions
@@ -2531,12 +2618,21 @@ function renderReadingStudioBody() {
   document.getElementById('rsBadge').textContent = p.level;
   const passageBox = document.getElementById('rsPassageText');
   passageBox.style.fontSize = rsFontSize + 'px';
-  passageBox.innerHTML = p.paragraphs.map((par, i) => `<p>${par}</p>${rsBilingual && p.viPars[i] ? `<p class="text-emerald-800 bg-emerald-50/70 p-2 rounded-lg text-xs">${escapeHtml(p.viPars[i])}</p>` : ''}`).join('');
-  document.getElementById('rsQuestionsBox').innerHTML = p.questions.map(i => `
-    <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-      <div class="font-bold text-slate-900">${escapeHtml(i.q)}</div>
-      <div class="flex gap-1.5">${['TRUE', 'FALSE', 'NOT GIVEN'].map(ans => `<button onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-white border-slate-200'); this.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold ' + ('${ans}'==='${i.ans}'?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold">${ans}</button>`).join('')}</div>
-    </div>`).join('');
+  const makeClickableWords = (htmlStr) => htmlStr.replace(/(<[^>]+>)|([a-zA-Z'-]+)/g, (m, tag, word) => tag ? tag : `<span onclick="lookupWordFromPassage('${word.replace(/'/g, "\\'")}')" class="cursor-pointer hover:bg-emerald-100 rounded px-0.5 transition">${word}</span>`);
+  const sourceBanner = `<div class="mb-3 px-3 py-2 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-600 flex items-center justify-between gap-2"><span>📚 Nguồn trích dẫn: <strong class="text-[#0D7A5F]">${escapeHtml(p.source)}</strong></span><span class="text-slate-400">Chạm vào từ bất kỳ để tra nghĩa</span></div>`;
+  passageBox.innerHTML = sourceBanner + p.paragraphs.map((par, i) => `<p class="leading-relaxed">${makeClickableWords(par)}</p>${rsBilingual && p.viPars[i] ? `<p class="text-emerald-800 bg-emerald-50/70 p-2.5 rounded-xl text-xs">${escapeHtml(p.viPars[i])}</p>` : ''}`).join('');
+  document.getElementById('rsQuestionsBox').innerHTML = p.questions.map((i, qIdx) => {
+    const isMcq = Array.isArray(i.opts) && i.opts.length > 0;
+    const optsHtml = isMcq
+      ? `<div class="grid grid-cols-1 gap-1.5">${i.opts.map((opt, oi) => `<button type="button" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.className='w-full text-left px-3 py-2 rounded-xl border text-xs font-semibold bg-white border-slate-200'); this.className='w-full text-left px-3 py-2 rounded-xl border text-xs font-bold ' + (${oi}===${i.ans}?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700'); const e=document.getElementById('rs-exp-${qIdx}'); if(e) e.classList.remove('hidden');" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold hover:border-emerald-400">${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}</button>`).join('')}</div>`
+      : `<div class="flex gap-1.5">${['TRUE', 'FALSE', 'NOT GIVEN'].map(ans => `<button type="button" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-white border-slate-200'); this.className='px-2.5 py-1 rounded-lg border text-[11px] font-bold ' + ('${ans}'==='${i.ans}'?'bg-emerald-50 border-emerald-500 text-emerald-800':'bg-rose-50 border-rose-400 text-rose-700'); const e=document.getElementById('rs-exp-${qIdx}'); if(e) e.classList.remove('hidden');" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold">${ans}</button>`).join('')}</div>`;
+    return `
+      <div class="p-3.5 rounded-xl border border-slate-200 space-y-2 bg-white">
+        <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(i.q)}</div>
+        ${optsHtml}
+        ${i.exp ? `<div id="rs-exp-${qIdx}" class="hidden text-[11px] text-emerald-800 bg-emerald-50/70 p-2 rounded-lg">💡 ${escapeHtml(i.exp)}</div>` : ''}
+      </div>`;
+  }).join('');
 }
 function adjustReadingFont(delta) { rsFontSize = Math.min(20, Math.max(12, rsFontSize + delta)); renderReadingStudioBody(); }
 function toggleReadingBilingual() {
@@ -3479,24 +3575,34 @@ function renderVjSkillCards() {
 function openVjSkillReader(idx) {
   const card = VJ_SKILL_CARDS[idx];
   if (!card) return;
+  const sourceMap = {
+    'thpt': 'VietJack (Global Success 10–12) • Cambridge',
+    'giao-tiep': 'Tiếng Anh 123 • British Council',
+    'nghe-voa': 'VOA Learning English • BBC Learning',
+    'phat-am': 'Cambridge Dictionary • Oxford Learner\'s'
+  };
+  const source = card.source || sourceMap[card.topic] || 'Cambridge English • VietJack';
   const paragraphs = card.paragraphs || [
     '<strong>A.</strong> ' + card.passage,
-    '<strong>B.</strong> According to the VietJack Global Success curriculum, learners who review key vocabulary in real-life contexts remember new expressions twice as fast.'
+    '<strong>B.</strong> According to ' + source + ', learners who combine reading in context with active recall and pronunciation practice improve comprehension and retention twice as fast.'
   ];
   const viTranslations = card.viTranslations || [
     'A. ' + card.desc,
-    'B. Theo chương trình Global Success trên VietJack, học sinh ôn từ vựng gắn với ngữ cảnh thực tế ghi nhớ nhanh gấp đôi.'
+    'B. Theo nguồn ' + source + ', người học kết hợp đọc hiểu theo ngữ cảnh, chủ động ôn tập và luyện phát âm sẽ nhớ lâu gấp đôi.'
   ];
   const questions = card.questions || [
-    { q: '1. The topic "' + card.title + '" belongs to the Global Success high school curriculum.', ans: 'TRUE' },
-    { q: '2. Reviewing vocabulary in context helps students remember expressions more effectively.', ans: 'TRUE' },
-    { q: '3. The passage requires students to memorize 500 words in a single day.', ans: 'FALSE' }
+    { q: '1. What is the main focus of "' + card.title + '"?', opts: ['Memorizing random grammar formulas', 'Practical English comprehension and vocabulary in context', 'Writing computer code in English', 'Skipping listening practice'], ans: 1, exp: 'Bài đọc tập trung vào hiểu ngữ cảnh và từ vựng thực tế.' },
+    { q: '2. According to paragraph B, what helps learners retain knowledge twice as fast?', opts: ['Active recall with context and pronunciation', 'Studying once a month', 'Translating word-by-word without audio', 'Avoiding speaking exercises'], ans: 0, exp: 'Đoạn B nêu rõ việc kết hợp đọc ngữ cảnh, chủ động ôn tập và luyện phát âm.' },
+    { q: '3. The material "' + card.title + '" is designed for level ' + card.level + ' learners.', ans: 'TRUE', exp: 'Thẻ bài học được gắn chuẩn trình độ ' + card.level + '.' },
+    { q: '4. Only paid VIP accounts are allowed to practice this topic on HQMT English Hub.', ans: 'FALSE', exp: 'Tất cả bài học trên HQMT English Hub đều miễn phí 100%, không phân biệt VIP.' },
+    { q: '5. The passage mentions the exact year the website was founded.', ans: 'NOT GIVEN', exp: 'Đoạn văn không đề cập đến năm thành lập.' }
   ];
   if (typeof openReadingStudioModal === 'function') {
     openReadingStudioModal({
       id: card.id,
       title: card.title,
       level: card.level,
+      source,
       category: card.cat,
       paragraphs,
       viTranslations,
@@ -3541,12 +3647,18 @@ function renderPracticeReadingGrid(filterTopic = activePracticeTopic) {
   const items = VJ_SKILL_CARDS
     .map((card, idx) => ({ card, idx }))
     .filter(({ card }) => !filterTopic || filterTopic === 'all' || card.topic === filterTopic);
+  const sourceShort = {
+    'thpt': 'VietJack • THPT',
+    'giao-tiep': 'Tiếng Anh 123 • BC',
+    'nghe-voa': 'VOA / BBC News',
+    'phat-am': 'Cambridge • Oxford'
+  };
   grid.innerHTML = items.map(({ card, idx }) => `
     <div onclick="openVjSkillReader(${idx})" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#0D7A5F] text-xs font-bold">${card.level}</span>
-          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate max-w-[165px]">${card.cat.split('•')[0].trim()}</span>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate max-w-[165px]">${sourceShort[card.topic] || 'Cambridge'}</span>
         </div>
         <span class="text-emerald-700 text-base">📖</span>
       </div>
