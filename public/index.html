@@ -1075,38 +1075,57 @@
       </section>
 
       <!-- TAB 5: PRACTICE CENTER -->
-      <section id="tab-practice" class="tab-panel hidden space-y-5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button onclick="switchPracticeSub('quiz')" data-psub="quiz" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white whitespace-nowrap shadow-sm">1. Trắc nghiệm &amp; Thi thử</button>
-            <button onclick="switchPracticeSub('vocabgames')" data-psub="vocabgames" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">2. Ghép từ &amp; Ngữ cảnh</button>
-            <button onclick="switchPracticeSub('readwrite')" data-psub="readwrite" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">3. Đọc &amp; Viết Tiếng Anh</button>
-            <button onclick="switchPracticeSub('roadmap30')" data-psub="roadmap30" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">4. Lộ trình 30 Ngày</button>
+      <section id="tab-practice" class="tab-panel hidden space-y-6">
+        <!-- Header matching One-Set sample -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Luyện đề</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Chọn đề có sẵn hoặc nhập PDF có đáp án để tự luyện trên thiết bị.</p>
           </div>
-          <button onclick="openImportExamModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
-            <i data-lucide="file-up" class="w-4 h-4 text-[#0D7A5F]"></i> Luyện từ đề của bạn
+          <button onclick="openImportExamModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="file-up" class="w-4 h-4 text-[#0D7A5F]"></i> Luyện từ PDF của bạn
           </button>
         </div>
 
         <!-- Featured VietJack THPT 40-Question Exam Card -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
-          <div class="w-40 h-48 rounded-2xl bg-[#F4F7F4] border border-slate-200 shadow-sm -rotate-2 flex flex-col items-center justify-center p-4 text-center shrink-0">
-            <i data-lucide="clipboard-check" class="w-7 h-7 text-[#0D7A5F] mb-2"></i>
-            <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">ENGLISH PRACTICE</div>
-            <div class="text-4xl font-black text-[#0D7A5F] my-1">40</div>
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-7">
+          <div class="w-44 h-56 rounded-2xl bg-[#F4F7F4] border border-slate-200 shadow-sm -rotate-2 flex flex-col items-center justify-center p-5 text-center shrink-0">
+            <i data-lucide="clipboard-check" class="w-7 h-7 text-[#0D7A5F] mb-3"></i>
+            <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase leading-relaxed">ENGLISH<br>PRACTICE</div>
+            <div class="text-5xl font-black text-[#0D7A5F] my-2">40</div>
             <div class="text-[9px] font-bold tracking-widest text-slate-400 uppercase">QUESTIONS</div>
           </div>
-          <div class="space-y-3 flex-1">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-[#0D7A5F] text-[11px] font-bold uppercase tracking-wider">BÀI LUYỆN TỔNG HỢP • VIETJACK</span>
-            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Ngữ pháp THPT (Lớp 10–12)</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Tổng hợp câu hỏi trắc nghiệm từ ngân hàng đề VietJack THPT, đa dạng chuyên đề từ nền tảng đến nâng cao kèm giải thích tiếng Việt.</p>
-            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 font-semibold">
-              <span>⏱ 40 phút</span>
-              <span>☑ 15–40 câu</span>
-              <span>✓ Giải thích tiếng Việt</span>
+          <div class="space-y-3.5 flex-1">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-[#0D7A5F] text-[11px] font-bold uppercase tracking-wider">BÀI LUYỆN TỔNG HỢP</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Ngữ pháp THPT</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">40 câu từ ngân hàng ngữ pháp VietJack THPT (Global Success 10–12), đa dạng chuyên đề từ nền tảng đến nâng cao.</p>
+            <div class="flex flex-wrap items-center gap-5 text-xs text-slate-500 font-semibold">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="clock-3" class="w-3.5 h-3.5"></i> 40 phút</span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="check-square" class="w-3.5 h-3.5"></i> 40 câu</span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Giải thích tiếng Việt</span>
             </div>
-            <button onclick="switchPracticeSub('quiz'); startMiniExam();" class="px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs sm:text-sm font-bold shadow-sm transition">Bắt đầu làm bài</button>
+            <div class="pt-1">
+              <button onclick="switchPracticeSub('quiz'); startMiniExam();" class="px-6 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs sm:text-sm font-bold shadow-sm transition">Bắt đầu làm bài</button>
+            </div>
+            <p class="text-xs text-slate-500">Bạn có thể làm thử ngay. <button type="button" onclick="openAuthModal('login')" class="font-bold text-[#0D7A5F] hover:underline">Đăng nhập trước khi bắt đầu</button> để lưu kết quả vào tài khoản; bài làm khách không tự chuyển sang.</p>
           </div>
+        </div>
+
+        <!-- Reading Topic Cards Grid matching sample -->
+        <div class="space-y-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Luyện theo bài đọc • Global Success 10–12 (VietJack)</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Luyện tìm bằng chứng và nhận diện True / False / Not Given qua các bài ngắn. Kết quả hiển thị số câu đúng kèm giải thích chi tiết.</p>
+          </div>
+          <div id="practiceReadingGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Sub-tabs for extra practice modes -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 pt-2 border-t border-slate-200">
+          <button onclick="switchPracticeSub('quiz')" data-psub="quiz" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white whitespace-nowrap shadow-sm">1. Trắc nghiệm &amp; Thi thử</button>
+          <button onclick="switchPracticeSub('vocabgames')" data-psub="vocabgames" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">2. Ghép từ &amp; Ngữ cảnh</button>
+          <button onclick="switchPracticeSub('readwrite')" data-psub="readwrite" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">3. Đọc &amp; Viết Tiếng Anh</button>
+          <button onclick="switchPracticeSub('roadmap30')" data-psub="roadmap30" class="psub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">4. Lộ trình 30 Ngày</button>
         </div>
 
         <div id="psub-quiz" class="psub-panel space-y-5">

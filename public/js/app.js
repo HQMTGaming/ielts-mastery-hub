@@ -2747,7 +2747,7 @@ function pickReflex(w) {
 // Tài liệu Tiếng Anh THPT Lớp 10, 11, 12 (Global Success - Tham khảo VietJack)
 const THPT_CURRICULUM = {
   '10': {
-    vietjackUrl: 'https://www.vietjack.com/tieng-anh-10-global-success/index.jsp',
+    vietjackUrl: 'https://vietjack.com/tieng-anh-10-kn/index.jsp',
     units: [
       { unit: 'Unit 1: Family Life', grammar: 'Thì Hiện tại đơn (Present Simple) vs Hiện tại tiếp diễn (Present Continuous)', vocab: ['breadwinner (/ˈbredwɪnə/): trụ cột gia đình', 'homemaker (/ˈhəʊmmeɪkə/): người nội trợ', 'gratitude (/ˈɡrætɪtjuːd/): lòng biết ơn'], quiz: { q: 'My mother usually ___ dinner, but today my father ___ it.', opts: ['cooks / is cooking', 'is cooking / cooks', 'cooked / cooks'], ans: 'cooks / is cooking' } },
       { unit: 'Unit 2: Humans and the Environment', grammar: 'Thì Tương lai (will vs be going to) & Câu bị động (Passive Voice)', vocab: ['carbon footprint: dấu chân carbon', 'sustainable (/səˈsteɪnəbl/): bền vững', 'eco-friendly: thân thiện môi trường'], quiz: { q: 'More trees ___ in our schoolyard next month.', opts: ['will plant', 'will be planted', 'are planting'], ans: 'will be planted' } },
@@ -2756,7 +2756,7 @@ const THPT_CURRICULUM = {
     ]
   },
   '11': {
-    vietjackUrl: 'https://www.vietjack.com/tieng-anh-11-global-success/index.jsp',
+    vietjackUrl: 'https://vietjack.com/tieng-anh-11-moi/index.jsp',
     units: [
       { unit: 'Unit 1: A Long and Healthy Life', grammar: 'Thì Quá khứ đơn (Past Simple) vs Hiện tại hoàn thành (Present Perfect)', vocab: ['balanced diet: chế độ ăn cân bằng', 'life expectancy: tuổi thọ trung bình', 'work out: tập thể dục'], quiz: { q: 'She ___ yoga since she moved to this city.', opts: ['practiced', 'has practiced', 'practices'], ans: 'has practiced' } },
       { unit: 'Unit 2: The Generation Gap', grammar: 'Động từ khuyết thiếu: must, have to, should (Nghĩa vụ & Lời khuyên)', vocab: ['generation gap: khoảng cách thế hệ', 'nuclear family: gia đình hạt nhân', 'conflict (/ˈkɒnflɪkt/): xung đột'], quiz: { q: 'You ___ respect your grandparents’ experience.', opts: ['should', 'mustn’t', 'don’t have to'], ans: 'should' } },
@@ -2765,7 +2765,7 @@ const THPT_CURRICULUM = {
     ]
   },
   '12': {
-    vietjackUrl: 'https://www.vietjack.com/tieng-anh-12-global-success/index.jsp',
+    vietjackUrl: 'https://vietjack.com/tieng-anh-12-moi/index.jsp',
     units: [
       { unit: 'Unit 1: Life Stories We Admire', grammar: 'Thì Quá khứ đơn vs Quá khứ tiếp diễn trong kể chuyện tiểu sử', vocab: ['admire (/ədˈmaɪə/): ngưỡng mộ', 'achievement (/əˈtʃiːvmənt/): thành tựu', 'resilience (/rɪˈzɪliəns/): sự kiên cường'], quiz: { q: 'He ___ a famous novel while he was living in Paris.', opts: ['wrote', 'was writing', 'writes'], ans: 'wrote' } },
       { unit: 'Unit 2: A Multicultural World', grammar: 'Mạo từ xác định và bất định (a / an / the / zero article)', vocab: ['cultural diversity: đa dạng văn hóa', 'custom (/ˈkʌstəm/): phong tục', 'assimilate: hòa nhập'], quiz: { q: '___ United Kingdom is home to many international festivals.', opts: ['A', 'An', 'The'], ans: 'The' } },
@@ -3290,8 +3290,26 @@ function createOrJoinArenaRoom() {
   }
 }
 
+function renderPracticeReadingGrid() {
+  const grid = document.getElementById('practiceReadingGrid');
+  if (!grid) return;
+  grid.innerHTML = VJ_SKILL_CARDS.map((card, i) => `
+    <div onclick="openVjSkillReader(${i})" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">${card.level}</span>
+        <span class="text-emerald-700 text-base">📖</span>
+      </div>
+      <div>
+        <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${card.title}</h4>
+        <p class="text-xs text-slate-500 mt-2">${card.qCount} câu · Bài đọc &amp; giải thích</p>
+      </div>
+    </div>
+  `).join('');
+}
+
 setTimeout(() => dismissIntroLoader(false), 2400);
 renderGrammarLabSidebar();
 selectGlabTopic(0);
 renderVjSkillCards();
+renderPracticeReadingGrid();
 init();
