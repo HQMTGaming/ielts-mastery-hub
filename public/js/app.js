@@ -574,9 +574,14 @@ function updateAuthUI() {
   if (loggedIn) {
     document.getElementById('profileNameLabel').textContent = currentUser.name + (currentUser.role === 'admin' ? ' (Admin)' : '');
     document.getElementById('profileEmailLabel').textContent = currentUser.email;
-    document.getElementById('profileBandLabel').textContent = 'IELTS Target: ' + (currentUser.targetBand || '7.0');
+    document.getElementById('profileBandLabel').textContent = 'Mục tiêu Tiếng Anh: ' + (currentUser.targetBand || 'B1 – THPT');
     document.getElementById('profEditName').value = currentUser.name || '';
-    document.getElementById('profEditBand').value = currentUser.targetBand || '7.0';
+    const bandSel = document.getElementById('profEditBand');
+    if (bandSel) {
+      const targetVal = currentUser.targetBand || 'B1 – THPT';
+      const hasOpt = Array.from(bandSel.options).some(o => o.value === targetVal);
+      bandSel.value = hasOpt ? targetVal : 'B1 – THPT';
+    }
   }
   renderEssayHistory();
 }
@@ -2377,8 +2382,15 @@ const READING_VI_TRANS = {
   tech: ['A. Tự động hóa nhanh chóng đã thay đổi cả ngành sản xuất lẫn dịch vụ, làm tăng nhu cầu kỹ năng phân tích và giao tiếp.', 'B. Lịch sử cho thấy cách mạng công nghệ ban đầu gây gián đoạn việc làm trước khi tạo ra các ngành nghề mới.'],
   edu: ['A. Giáo dục song ngữ giúp trẻ rèn khả năng kiểm soát nhận thức và tư duy linh hoạt vượt trội.', 'B. Tuy nhiên, triển khai hiệu quả đòi hỏi đầu tư đào tạo giáo viên và học liệu phù hợp văn hóa.']
 };
-function openReadingStudioModal(key = 'air') {
-  activeRsKey = key;
+let customRsPassage = null;
+function openReadingStudioModal(keyOrObj = 'air') {
+  if (keyOrObj && typeof keyOrObj === 'object') {
+    customRsPassage = keyOrObj;
+    activeRsKey = keyOrObj.id || 'custom';
+  } else {
+    customRsPassage = null;
+    activeRsKey = keyOrObj || 'air';
+  }
   renderReadingStudioBody();
   document.getElementById('readingStudioModal').classList.remove('hidden');
   document.getElementById('readingStudioModal').classList.add('flex');
@@ -2386,13 +2398,26 @@ function openReadingStudioModal(key = 'air') {
 }
 function renderReadingStudioBody() {
   const key = activeRsKey;
-  const p = READING_PASSAGES[key] || READING_PASSAGES.air;
-  const viPars = READING_VI_TRANS[key] || [];
-  document.getElementById('rsTitle').textContent = key === 'air' ? 'Urban Air & Environment' : key === 'tech' ? 'Automation & Future Skills' : 'Bilingual Cognitive Flexibility';
-  document.getElementById('rsBadge').textContent = key === 'tech' ? 'B2' : 'B1';
+  const p = customRsPassage
+    ? {
+        title: customRsPassage.title || 'VietJack Reading',
+        level: customRsPassage.level || 'B1',
+        paragraphs: customRsPassage.paragraphs || [customRsPassage.passage || ''],
+        viPars: customRsPassage.viTranslations || [],
+        questions: customRsPassage.questions || []
+      }
+    : {
+        title: key === 'air' ? 'Urban Air & Environment' : key === 'tech' ? 'Automation & Future Skills' : 'Bilingual Cognitive Flexibility',
+        level: key === 'tech' ? 'B2' : 'B1',
+        paragraphs: (READING_PASSAGES[key] || READING_PASSAGES.air).paragraphs,
+        viPars: READING_VI_TRANS[key] || [],
+        questions: (READING_PASSAGES[key] || READING_PASSAGES.air).questions
+      };
+  document.getElementById('rsTitle').textContent = p.title;
+  document.getElementById('rsBadge').textContent = p.level;
   const passageBox = document.getElementById('rsPassageText');
   passageBox.style.fontSize = rsFontSize + 'px';
-  passageBox.innerHTML = p.paragraphs.map((par, i) => `<p>${par}</p>${rsBilingual && viPars[i] ? `<p class="text-emerald-800 bg-emerald-50/70 p-2 rounded-lg text-xs">${escapeHtml(viPars[i])}</p>` : ''}`).join('');
+  passageBox.innerHTML = p.paragraphs.map((par, i) => `<p>${par}</p>${rsBilingual && p.viPars[i] ? `<p class="text-emerald-800 bg-emerald-50/70 p-2 rounded-lg text-xs">${escapeHtml(p.viPars[i])}</p>` : ''}`).join('');
   document.getElementById('rsQuestionsBox').innerHTML = p.questions.map(i => `
     <div class="p-3 rounded-xl border border-slate-200 space-y-2">
       <div class="font-bold text-slate-900">${escapeHtml(i.q)}</div>
@@ -2413,8 +2438,8 @@ function openBritishCouncilLookup() {
 }
 function closeReadingStudioModal() { document.getElementById('readingStudioModal').classList.add('hidden'); document.getElementById('readingStudioModal').classList.remove('flex'); }
 function playReadingStudioAudio() {
-  const p = READING_PASSAGES[activeRsKey] || READING_PASSAGES.air;
-  speakText(p.paragraphs.map(x => x.replace(/<[^>]+>/g, '')).join(' '));
+  const pars = customRsPassage ? (customRsPassage.paragraphs || [customRsPassage.passage || '']) : (READING_PASSAGES[activeRsKey] || READING_PASSAGES.air).paragraphs;
+  speakText(pars.map(x => x.replace(/<[^>]+>/g, '')).join(' '));
 }
 function lookupInReadingStudio() {
   const q = (document.getElementById('rsLookupInput')?.value || '').trim().toLowerCase();
@@ -3262,12 +3287,28 @@ function renderVjSkillCards() {
 function openVjSkillReader(idx) {
   const card = VJ_SKILL_CARDS[idx];
   if (!card) return;
+  const paragraphs = card.paragraphs || [
+    '<strong>A.</strong> ' + card.passage,
+    '<strong>B.</strong> According to the VietJack Global Success curriculum, learners who review key vocabulary in real-life contexts remember new expressions twice as fast.'
+  ];
+  const viTranslations = card.viTranslations || [
+    'A. ' + card.desc,
+    'B. Theo chương trình Global Success trên VietJack, học sinh ôn từ vựng gắn với ngữ cảnh thực tế ghi nhớ nhanh gấp đôi.'
+  ];
+  const questions = card.questions || [
+    { q: '1. The topic "' + card.title + '" belongs to the Global Success high school curriculum.', ans: 'TRUE' },
+    { q: '2. Reviewing vocabulary in context helps students remember expressions more effectively.', ans: 'TRUE' },
+    { q: '3. The passage requires students to memorize 500 words in a single day.', ans: 'FALSE' }
+  ];
   if (typeof openReadingStudioModal === 'function') {
     openReadingStudioModal({
+      id: card.id,
       title: card.title,
       level: card.level,
       category: card.cat,
-      passage: card.passage
+      paragraphs,
+      viTranslations,
+      questions
     });
   } else {
     showToast(`Đang mở bài đọc: ${card.title}`);

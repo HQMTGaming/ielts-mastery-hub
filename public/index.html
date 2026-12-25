@@ -114,6 +114,53 @@
     .hqmt-float-badge { animation: hqmtFloatBadge 3.4s ease-in-out infinite; }
     .hqmt-fade-up { animation: hqmtFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+    /* HQMT Refined Cards, Grammar Lab & Skill Grid (Same structure, HQMT signature polish) */
+    .vj-skill-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .vj-skill-card:hover { transform: translateY(-3px); border-color: #10B981; box-shadow: 0 12px 24px rgba(13, 122, 95, 0.10); }
+    .vj-skill-banner { padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; border-bottom: 1px solid rgba(15, 23, 42, 0.05); }
+    .vj-skill-banner::after { content: "Aa"; position: absolute; right: 14px; bottom: -10px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 56px; font-weight: 800; opacity: 0.07; pointer-events: none; line-height: 1; }
+    .vj-pastel-purple { background: linear-gradient(135deg, #F1ECFE 0%, #E7F5FF 100%); color: #5B21B6; }
+    .vj-pastel-mint { background: linear-gradient(135deg, #E3F7F0 0%, #ECFDF5 100%); color: #065F46; }
+    .vj-pastel-amber { background: linear-gradient(135deg, #FEF3E2 0%, #FFFBEB 100%); color: #92400E; }
+    .vj-pastel-sky { background: linear-gradient(135deg, #E6F4FE 0%, #F0F9FF 100%); color: #075985; }
+    .vj-skill-cat { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .vj-skill-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+    .vj-skill-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #64748B; font-weight: 600; }
+    .vj-lvl-pill { padding: 3px 9px; border-radius: 9999px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 800; }
+    .vj-skill-title { font-size: 16px; font-weight: 800; color: #0F172A; line-height: 1.35; }
+    .vj-skill-desc { font-size: 12.5px; color: #475569; line-height: 1.55; flex: 1; }
+    .vj-skill-foot { padding-top: 12px; border-top: 1px dashed #E2E8F0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vj-skill-foot .btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; transition: all 0.18s ease; }
+    .vj-skill-foot .btn:hover { background: #0D7A5F; border-color: #0D7A5F; color: #FFFFFF; }
+
+    /* Grammar Lab Styles */
+    .glab-topic-item { padding: 12px 14px; border-radius: 14px; border: 1px solid transparent; cursor: pointer; transition: all 0.18s ease; }
+    .glab-topic-item:hover { background: #F8FAFC; border-color: #E2E8F0; }
+    .glab-topic-item.active { background: linear-gradient(135deg, #ECFDF5 0%, #EFF6FF 100%); border-color: #10B981; }
+    .glab-topic-title { font-size: 13px; font-weight: 800; color: #0F172A; }
+    .glab-topic-sub { font-size: 11.5px; color: #64748B; margin-top: 2px; line-height: 1.4; }
+    .glab-level { padding: 2px 8px; border-radius: 9999px; background: #F1F5F9; color: #475569; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .glab-mode-tile { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid #E2E8F0; background: #FFFFFF; transition: all 0.18s ease; cursor: pointer; }
+    .glab-mode-tile:hover { border-color: #10B981; background: #F0FDF4; }
+    .glab-mode-tile.active { background: linear-gradient(135deg, #ECFDF5 0%, #E0F2FE 100%); border-color: #0D7A5F; box-shadow: 0 2px 8px rgba(13, 122, 95, 0.10); }
+    .glab-opt-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .glab-opt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .glab-opt-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #E2E8F0; background: #FFFFFF; text-align: left; font-size: 13px; font-weight: 600; color: #0F172A; transition: all 0.15s ease; }
+    .glab-opt-btn:hover:not(:disabled) { border-color: #0D7A5F; background: #F0FDF4; }
+    .glab-opt-btn.correct { border-color: #10B981; background: #ECFDF5; color: #065F46; }
+    .glab-opt-btn.wrong { border-color: #EF4444; background: #FEF2F2; color: #991B1B; }
+    .glab-opt-key { width: 24px; height: 24px; border-radius: 8px; background: #F1F5F9; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #475569; shrink: 0; }
+
+    /* Dark mode support for new cards & Grammar Lab */
+    html.dark .vj-skill-card, html.dark .glab-mode-tile, html.dark .glab-opt-btn { background: #111827 !important; border-color: #1F2937 !important; color: #F1F5F9 !important; }
+    html.dark .vj-skill-title, html.dark .glab-topic-title { color: #F8FAFC !important; }
+    html.dark .vj-skill-desc, html.dark .glab-topic-sub { color: #94A3B8 !important; }
+    html.dark .vj-skill-foot { border-color: #1F2937 !important; }
+    html.dark .vj-skill-foot .btn { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; }
+    html.dark .vj-lvl-pill, html.dark .glab-level, html.dark .glab-opt-key { background: #1E293B !important; color: #CBD5E1 !important; }
+    html.dark .glab-topic-item:hover { background: #1E293B !important; border-color: #334155 !important; }
+    html.dark .glab-topic-item.active, html.dark .glab-mode-tile.active { background: rgba(16, 185, 129, 0.16) !important; border-color: #10B981 !important; }
+
     /* Anti-print protection */
     @media print {
       body * { display: none !important; }
@@ -1625,11 +1672,11 @@
             <button type="button" onclick="togglePassVisibility('regPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-semibold" data-i18n="showPass">Hiện</button>
           </div>
           <select id="regTargetBand" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
-            <option value="6.0">IELTS 6.0</option>
-            <option value="6.5">IELTS 6.5</option>
-            <option value="7.0" selected>IELTS 7.0</option>
-            <option value="7.5">IELTS 7.5+</option>
-            <option value="8.0">IELTS 8.0+</option>
+            <option value="A2 – Cơ bản">Mục tiêu: A2 – Cơ bản</option>
+            <option value="B1 – THPT" selected>Mục tiêu: B1 – Trung cấp (THPT)</option>
+            <option value="B2 – Khá">Mục tiêu: B2 – Khá / Đại học</option>
+            <option value="C1 – Thành thạo">Mục tiêu: C1 – Thành thạo</option>
+            <option value="C2 – Chuyên sâu">Mục tiêu: C2 – Chuyên sâu</option>
           </select>
           <button id="regSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition" data-i18n="authRegBtn">Tạo tài khoản Học viên</button>
         </form>
@@ -1646,7 +1693,11 @@
           <div class="grid grid-cols-2 gap-2">
             <input id="profEditName" placeholder="Tên hiển thị" class="px-3 py-2 rounded-lg border border-slate-200">
             <select id="profEditBand" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
-              <option value="6.0">IELTS 6.0</option><option value="6.5">IELTS 6.5</option><option value="7.0">IELTS 7.0</option><option value="7.5">IELTS 7.5+</option><option value="8.0">IELTS 8.0+</option>
+              <option value="A2 – Cơ bản">A2 – Cơ bản</option>
+              <option value="B1 – THPT">B1 – Trung cấp (THPT)</option>
+              <option value="B2 – Khá">B2 – Khá / Đại học</option>
+              <option value="C1 – Thành thạo">C1 – Thành thạo</option>
+              <option value="C2 – Chuyên sâu">C2 – Chuyên sâu</option>
             </select>
           </div>
           <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white font-semibold">Lưu Hồ sơ</button>
@@ -1942,6 +1993,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=4.4"></script>
+  <script src="/js/app.js?v=4.6"></script>
 </body>
 </html>
