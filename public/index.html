@@ -786,8 +786,14 @@
         </div>
       </section>
 
-      <!-- TAB 3: SPEAKING & LISTENING STUDIO -->
+      <!-- TAB 3: SPEAKING & LISTENING STUDIO (REAL ENGLISH, EVERY DAY) -->
       <section id="tab-speaking" class="tab-panel hidden space-y-6">
+        <div class="space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-[#0D7A5F]">REAL ENGLISH, EVERY DAY</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Đưa tiếng Anh vào cuộc sống.</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Luyện đọc, nghe, nói và viết theo tình huống &amp; chuyên đề Tiếng Anh THPT VietJack.</p>
+        </div>
+        <div id="vjSkillCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
             <div class="flex items-center justify-between flex-wrap gap-2">
@@ -919,8 +925,53 @@
         </div>
       </section>
 
-      <!-- TAB 4: GRAMMAR, IDIOMS, IRREGULAR VERBS, ROOTS & ANALYZER -->
+      <!-- TAB 4: GRAMMAR LAB + IDIOMS, IRREGULAR VERBS, ROOTS & ANALYZER -->
       <section id="tab-roots" class="tab-panel hidden space-y-6">
+        <!-- Grammar Lab (Sample Layout + VietJack THPT Topics) -->
+        <div class="space-y-3">
+          <div class="flex items-end justify-between flex-wrap gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-widest text-[#0D7A5F]">GRAMMAR LAB • VIETJACK THPT</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Hiểu quy tắc. Dùng đúng câu.</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Tổng hợp chuyên đề ngữ pháp trọng tâm từ VietJack. Bắt đầu vừa sức, tiến thêm mỗi ngày.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">8 chủ điểm trọng tâm</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left Topic List -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+              <div class="text-xs font-bold text-slate-700 px-1 pb-1">Chọn chủ điểm</div>
+              <div id="glabTopicList" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Right Knowledge + Modes + Practice -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">KIẾN THỨC NỀN</div>
+                  <span id="glabLevelBadge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-bold">A2–B2</span>
+                </div>
+                <h3 id="glabTopicTitle" class="text-lg font-extrabold text-slate-900">Thì &amp; dòng thời gian</h3>
+                <div id="glabFormulaBox" class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 font-mono text-xs font-bold text-indigo-800"></div>
+                <p id="glabDescBox" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                <div id="glabSignalBox" class="text-xs text-slate-500"></div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                <button onclick="setGlabMode('practice')" class="glab-mode-btn p-3 rounded-xl border border-indigo-400 bg-indigo-50/60 text-left space-y-0.5" data-mode="practice"><div class="font-bold text-indigo-800">Luyện chủ điểm</div><div class="text-[11px] text-slate-500">Hiểu quy tắc từng câu</div></button>
+                <button onclick="switchTab('arena')" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-[#0D7A5F] text-left space-y-0.5"><div class="font-bold text-slate-800">Đánh bại Boss</div><div class="text-[11px] text-slate-500">100 HP • Anime Đại Chiến</div></button>
+                <button onclick="switchTab('practice'); switchPracticeSub('vocabgames');" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-[#0D7A5F] text-left space-y-0.5"><div class="font-bold text-slate-800">Xây câu</div><div class="text-[11px] text-slate-500">Ghép câu ngữ cảnh</div></button>
+                <button onclick="switchTab('mistakes')" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-[#0D7A5F] text-left space-y-0.5"><div class="font-bold text-slate-800">Săn lỗi sai</div><div class="text-[11px] text-slate-500">Tìm lỗi và tự sửa</div></button>
+                <button onclick="document.getElementById('sentenceTransformBox')?.scrollIntoView({behavior:'smooth'})" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-[#0D7A5F] text-left space-y-0.5"><div class="font-bold text-slate-800">Biến đổi câu</div><div class="text-[11px] text-slate-500">Giữ ý, đổi cấu trúc</div></button>
+                <button onclick="switchTab('arena'); document.getElementById('reflexBox')?.scrollIntoView({behavior:'smooth'});" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-[#0D7A5F] text-left space-y-0.5"><div class="font-bold text-slate-800">Chớp nhoáng</div><div class="text-[11px] text-slate-500">Phản xạ nhanh 45s</div></button>
+              </div>
+
+              <div id="glabQuestionPanel" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1035,6 +1086,27 @@
           <button onclick="openImportExamModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
             <i data-lucide="file-up" class="w-4 h-4 text-[#0D7A5F]"></i> Luyện từ đề của bạn
           </button>
+        </div>
+
+        <!-- Featured VietJack THPT 40-Question Exam Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
+          <div class="w-40 h-48 rounded-2xl bg-[#F4F7F4] border border-slate-200 shadow-sm -rotate-2 flex flex-col items-center justify-center p-4 text-center shrink-0">
+            <i data-lucide="clipboard-check" class="w-7 h-7 text-[#0D7A5F] mb-2"></i>
+            <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">ENGLISH PRACTICE</div>
+            <div class="text-4xl font-black text-[#0D7A5F] my-1">40</div>
+            <div class="text-[9px] font-bold tracking-widest text-slate-400 uppercase">QUESTIONS</div>
+          </div>
+          <div class="space-y-3 flex-1">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-[#0D7A5F] text-[11px] font-bold uppercase tracking-wider">BÀI LUYỆN TỔNG HỢP • VIETJACK</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Ngữ pháp THPT (Lớp 10–12)</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Tổng hợp câu hỏi trắc nghiệm từ ngân hàng đề VietJack THPT, đa dạng chuyên đề từ nền tảng đến nâng cao kèm giải thích tiếng Việt.</p>
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 font-semibold">
+              <span>⏱ 40 phút</span>
+              <span>☑ 15–40 câu</span>
+              <span>✓ Giải thích tiếng Việt</span>
+            </div>
+            <button onclick="switchPracticeSub('quiz'); startMiniExam();" class="px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs sm:text-sm font-bold shadow-sm transition">Bắt đầu làm bài</button>
+          </div>
         </div>
 
         <div id="psub-quiz" class="psub-panel space-y-5">
@@ -1247,6 +1319,35 @@
           <div class="text-center px-6 py-4 rounded-2xl bg-white/10 border border-white/15 shrink-0">
             <div class="text-xs font-bold text-amber-300">KAI (BẠN) vs AKARI (AI)</div>
             <div class="text-lg font-black mt-1" id="battleStatusPreview">100 HP • 100 HP</div>
+          </div>
+        </div>
+
+        <!-- 2-Card Duel Mode Selector (SOLO + Friends Room) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="gamepad-2" class="w-5 h-5"></i></div>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">SOLO</span>
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-base font-extrabold text-slate-900">Thách đấu chiến binh máy</h4>
+              <p class="text-xs text-slate-500">Luyện kiến thức và phản xạ bất cứ lúc nào. Đối thủ Akari được điều khiển bởi máy.</p>
+            </div>
+            <button onclick="startAnimeBattle()" class="w-full py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white text-xs font-bold">Bắt đầu thử thách</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">2–8 NGƯỜI</span>
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-base font-extrabold text-slate-900">Phòng đấu cùng bạn bè</h4>
+              <p class="text-xs text-slate-500">Tạo mã PIN 6 số để thi đấu cùng bạn học hoặc tham gia phòng luyện nhóm.</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="arenaPinInput" maxlength="6" placeholder="Mã PIN 6 số" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono">
+              <button onclick="createOrJoinArenaRoom()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">+ Tạo / Vào</button>
+            </div>
           </div>
         </div>
 
@@ -1822,6 +1923,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=4.2"></script>
+  <script src="/js/app.js?v=4.4"></script>
 </body>
 </html>

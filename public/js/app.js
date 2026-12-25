@@ -2956,5 +2956,342 @@ async function disable2faNow(e) {
   } catch (err) { showToast('Lỗi kết nối máy chủ.'); }
 }
 
+// ── GRAMMAR LAB • VIETJACK THPT (GLOBAL SUCCESS 10-12) ──
+const GLAB_TOPICS = [
+  {
+    title: 'Thì & dòng thời gian',
+    shortDesc: 'Xác định thời điểm trước khi chia động từ.',
+    level: 'A2–B2',
+    formula: 'S + V(s/es) · S + am/is/are + V-ing · S + have/has + V3 · S + had + V3',
+    desc: 'Hiện tại đơn diễn tả thói quen; hiện tại tiếp diễn diễn tả việc đang xảy ra hoặc tình huống tạm thời. Hiện tại hoàn thành nối quá khứ với hiện tại. Quá khứ hoàn thành đặt một việc trước một mốc quá khứ khác (Global Success 10-12 • VietJack).',
+    signal: 'usually → thói quen; now/at the moment → đang diễn ra; since/for + mốc thời gian → HTHT; by the time + quá khứ → QKHT.',
+    questions: [
+      { q: 'Hiện tại tiếp diễn (Unit 1 • Lớp 10): Lan usually walks to school, but today she ___ the bus.', opts: ['takes', 'is taking', 'took', 'has taken'], ans: 1, exp: 'Today diễn tả hành động tạm thời khác với thói quen hàng ngày → dùng Hiện tại tiếp diễn (is taking).' },
+      { q: 'Quá khứ hoàn thành (Unit 1 • Lớp 12): By the time we arrived at the station, the train ___.', opts: ['left', 'has left', 'had left', 'was leaving'], ans: 2, exp: 'By the time + V2/ed (quá khứ đơn) → mệnh đề chính chia Quá khứ hoàn thành (had + V3).' }
+    ]
+  },
+  {
+    title: 'Hòa hợp chủ ngữ – động từ',
+    shortDesc: 'Tìm danh từ trung tâm, bỏ qua phần chen giữa.',
+    level: 'A2–B2',
+    formula: 'N1 + of/with/as well as + N2 + V(theo N1) · Neither A nor B + V(theo B)',
+    desc: 'Động từ chia theo chủ ngữ chính. Các cụm như "along with, as well as, together with" không làm thay đổi số ít/số nhiều của chủ ngữ đầu tiên (VietJack Ngữ pháp THPT).',
+    signal: 'Each/Every/Either/Neither + N(số ít) → V số ít; The number of + N(số nhiều) → V số ít; A number of + N(số nhiều) → V số nhiều.',
+    questions: [
+      { q: 'Ngữ pháp THPT: The number of students participating in the green campaign ___ increasing.', opts: ['are', 'is', 'were', 'have been'], ans: 1, exp: '"The number of + N(số nhiều)" luôn đi với động từ chia số ít (is).' },
+      { q: 'Ngữ pháp THPT: Neither my classmates nor my teacher ___ satisfied with the test result.', opts: ['was', 'were', 'are', 'have'], ans: 0, exp: 'Cấu trúc Neither A nor B chia động từ theo chủ ngữ B (my teacher → số ít → was).' }
+    ]
+  },
+  {
+    title: 'Câu bị động (Passive Voice)',
+    shortDesc: 'Đưa người hoặc vật chịu tác động lên đầu câu.',
+    level: 'B1–B2',
+    formula: 'S + be (chia theo thì) + V3/ed (+ by O) · S + modal + be + V3/ed',
+    desc: 'Dùng khi muốn nhấn mạnh hành động hoặc đối tượng chịu tác động hơn là người thực hiện. Rất hay gặp trong bài đọc & viết lại câu Global Success Lớp 10-12.',
+    signal: 'by + tác nhân; chủ ngữ là vật không tự thực hiện hành động; cấu trúc bị động kép (It is said that... / S is said to...).',
+    questions: [
+      { q: 'Unit 2 • Lớp 10 (Your Body & You / Humans & Environment): More trees ___ in our schoolyard next Sunday.', opts: ['will plant', 'will be planted', 'are planting', 'planted'], ans: 1, exp: 'Chủ ngữ "More trees" chịu tác động + "next Sunday" → Bị động thì tương lai đơn (will be planted).' },
+      { q: 'Unit 6 • Lớp 11: Heritage sites should ___ carefully for future generations.', opts: ['preserve', 'be preserved', 'preserving', 'be preserving'], ans: 1, exp: 'Bị động với động từ khuyết thiếu: should + be + V3/ed (be preserved).' }
+    ]
+  },
+  {
+    title: 'Câu điều kiện (Conditionals)',
+    shortDesc: 'Phân biệt điều có thể xảy ra và điều trái thực tế.',
+    level: 'B1–B2',
+    formula: 'Loại 1: If S + V(HTĐ), S + will V · Loại 2: If S + V2/ed, S + would V · Loại 3: If S + had V3, S + would have V3',
+    desc: 'Loại 1 nói về khả năng có thật ở hiện tại/tương lai. Loại 2 giả định trái hiện tại (dùng "were" cho mọi ngôi). Loại 3 giả định trái quá khứ (VietJack Ôn thi THPT QG).',
+    signal: 'Unless = If... not; Provided that / As long as (miễn là); Đảo ngữ: Should / Were / Had...',
+    questions: [
+      { q: 'Ngữ pháp Lớp 11-12: If I ___ you, I would apply for that English scholarship immediately.', opts: ['am', 'was', 'were', 'had been'], ans: 2, exp: 'Câu điều kiện loại 2 diễn tả lời khuyên trái hiện tại → luôn dùng "were" với mọi chủ ngữ.' },
+      { q: 'Đảo ngữ điều kiện loại 3: ___ harder last semester, he would have passed the final exam.', opts: ['If he studied', 'Had he studied', 'Were he to study', 'Should he study'], ans: 1, exp: 'Đảo ngữ điều kiện loại 3: Had + S + V3/ed, S + would have + V3/ed.' }
+    ]
+  },
+  {
+    title: 'Mệnh đề quan hệ (Relative Clauses)',
+    shortDesc: 'Nối ý và thêm thông tin chính xác về danh từ.',
+    level: 'B1–B2',
+    formula: 'who (người) · which (vật) · whose + N (sở hữu) · where/when/why · that (xác định)',
+    desc: 'Mệnh đề xác định không có dấu phẩy (có thể dùng "that"). Mệnh đề không xác định có dấu phẩy (không dùng "that"). Rút gọn dùng V-ing (chủ động) hoặc V3/ed (bị động).',
+    signal: 'Dấu phẩy (,) → không dùng "that"; giới từ + whom/which; all/some/most of + whom/which.',
+    questions: [
+      { q: 'Global Success 11 • Unit 8: Hoi An Ancient Town, ___ attracts millions of tourists, is a UNESCO heritage site.', opts: ['that', 'which', 'where', 'who'], ans: 1, exp: 'Sau dấu phẩy (mệnh đề không xác định) chỉ vật làm chủ ngữ → bắt buộc dùng "which", không dùng "that".' },
+      { q: 'Rút gọn MĐQH: The girl ___ next to the window is our class monitor.', opts: ['sits', 'sitting', 'sat', 'to sit'], ans: 1, exp: 'Rút gọn mệnh đề quan hệ mang nghĩa chủ động (who is sitting) → dùng V-ing (sitting).' }
+    ]
+  },
+  {
+    title: 'Câu tường thuật (Reported Speech)',
+    shortDesc: 'Đổi góc nhìn, lùi thì và trật tự câu hỏi.',
+    level: 'B1–B2',
+    formula: 'S + said/told + (O) + (that) S + V(lùi 1 thì) · asked + (O) + if/whether/Wh- + S + V',
+    desc: 'Khi động từ tường thuật ở quá khứ (said, told, asked), cần lùi thì (HTĐ→QKĐ, HTHT→QKHT, will→would), đổi đại từ và trạng từ thời gian/nơi chốn (today→that day, here→there).',
+    signal: 'said to O → told O; asked if/whether; advised/promised/warned + O + (not) to V.',
+    questions: [
+      { q: 'Global Success 10 • Unit 9: Nam asked me if I ___ the environmental project the next day.', opts: ['will join', 'would join', 'joined', 'have joined'], ans: 1, exp: 'Câu tường thuật lùi thì: tomorrow → the next day; will → would join.' },
+      { q: 'Tường thuật đặc biệt: The teacher reminded the students ___ their homework before Friday.', opts: ['submit', 'submitting', 'to submit', 'submitted'], ans: 2, exp: 'Cấu trúc remind + O + to V (nhắc nhở ai làm gì).' }
+    ]
+  },
+  {
+    title: 'V-ing hay to V? (Gerunds & Infinitives)',
+    shortDesc: 'Học mẫu đi cùng động từ và giới từ.',
+    level: 'A2–B2',
+    formula: 'avoid/enjoy/mind/suggest + V-ing · decide/hope/manage/plan + to V · remember/stop/try + V-ing / to V',
+    desc: 'Một số động từ chỉ đi với V-ing (thói quen/đã xảy ra) hoặc to V (mục đích/tương lai). Lưu ý nhóm động từ đổi nghĩa như remember, forget, regret, stop, try (VietJack Lớp 10-12).',
+    signal: 'Sau giới từ (in, on, at, about, of, without...) và cụm "look forward to, be used to" luôn dùng V-ing.',
+    questions: [
+      { q: 'Global Success 11 • Unit 1: Teenagers should avoid ___ too much fast food late at night.', opts: ['eat', 'to eat', 'eating', 'eaten'], ans: 2, exp: 'Động từ "avoid" luôn đi kèm danh động từ (V-ing → eating).' },
+      { q: 'Phân biệt nghĩa: Please remember ___ off the lights before you leave the classroom.', opts: ['turn', 'turning', 'to turn', 'turned'], ans: 2, exp: 'remember + to V: nhớ phải làm việc gì đó (chưa làm).' }
+    ]
+  },
+  {
+    title: 'Mạo từ a · an · the & Ø',
+    shortDesc: 'Xác định danh từ mới, đã biết hoặc khái niệm chung.',
+    level: 'A1–B1',
+    formula: 'a/an + N(đếm được số ít, chưa xác định) · the + N(đã xác định/duy nhất/so sánh nhất)',
+    desc: 'Dùng "an" trước âm nguyên âm (/æ/, /e/, /ɪ/, /ɒ/, /ʌ/, ví dụ: an hour, an honest person). Dùng "the" với nhạc cụ, so sánh nhất, tên quốc gia số nhiều (the USA) và danh từ nhắc lại lần 2.',
+    signal: 'play the piano; in the morning; the + adj (chỉ nhóm người); Ø trước bữa ăn/môn học/thể thao.',
+    questions: [
+      { q: 'Ôn thi THPT QG: She is ___ honest volunteer who always helps elderly people in her town.', opts: ['a', 'an', 'the', 'Ø'], ans: 1, exp: '"honest" bắt đầu bằng âm câm /h/, đọc là /ˈɒnɪst/ (nguyên âm) → dùng "an".' },
+      { q: 'Cụm cố định: My younger brother is learning to play ___ guitar in his free time.', opts: ['a', 'an', 'the', 'Ø'], ans: 2, exp: 'Trước tên nhạc cụ khi đi với động từ "play" luôn dùng mạo từ "the" (play the guitar).' }
+    ]
+  }
+];
+
+let activeGlabIdx = 0;
+
+function renderGrammarLabSidebar() {
+  const list = document.getElementById('glabTopicList');
+  if (!list) return;
+  list.innerHTML = GLAB_TOPICS.map((t, i) => `
+    <div class="glab-topic-item ${i === activeGlabIdx ? 'active' : ''}" onclick="selectGlabTopic(${i})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div class="glab-topic-title">${t.title}</div>
+          <div class="glab-topic-sub">${t.shortDesc}</div>
+        </div>
+        <span class="glab-level">${t.level}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectGlabTopic(idx) {
+  activeGlabIdx = idx;
+  renderGrammarLabSidebar();
+  const t = GLAB_TOPICS[idx];
+  if (!t) return;
+  const titleEl = document.getElementById('glabTopicTitle');
+  const levelEl = document.getElementById('glabLevelBadge');
+  const formulaEl = document.getElementById('glabFormulaBox');
+  const descEl = document.getElementById('glabDescBox');
+  const sigEl = document.getElementById('glabSignalBox');
+  const qPanel = document.getElementById('glabQuestionPanel');
+  if (titleEl) titleEl.textContent = t.title;
+  if (levelEl) levelEl.textContent = t.level;
+  if (formulaEl) formulaEl.textContent = t.formula;
+  if (descEl) descEl.textContent = t.desc;
+  if (sigEl) sigEl.innerHTML = `✨ <b>Dấu hiệu cần nhớ:</b> ${t.signal}`;
+  if (qPanel) {
+    qPanel.innerHTML = t.questions.map((item, qIdx) => `
+      <div style="padding-bottom:14px;border-bottom:1px dashed var(--border);margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">Luyện chủ điểm • Câu ${qIdx + 1}/${t.questions.length}</span>
+          <span style="font-size:11px;color:var(--text3);">VietJack THPT</span>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.5;">${item.q}</div>
+        <div class="glab-opt-grid">
+          ${item.opts.map((opt, oIdx) => `
+            <button type="button" class="glab-opt-btn" onclick="answerGlabQuestion(${idx}, ${qIdx}, ${oIdx}, this)">
+              <span class="glab-opt-key">${String.fromCharCode(65 + oIdx)}</span>
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="glab-exp-${idx}-${qIdx}" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;"></div>
+      </div>
+    `).join('');
+  }
+}
+
+function answerGlabQuestion(topicIdx, qIdx, optIdx, btn) {
+  const t = GLAB_TOPICS[topicIdx];
+  const item = t?.questions[qIdx];
+  if (!item) return;
+  const parent = btn.closest('.glab-opt-grid');
+  const buttons = parent ? Array.from(parent.querySelectorAll('.glab-opt-btn')) : [];
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('correct');
+  });
+  const expEl = document.getElementById(`glab-exp-${topicIdx}-${qIdx}`);
+  if (optIdx === item.ans) {
+    if (typeof awardXp === 'function') awardXp(10);
+    if (expEl) {
+      expEl.style.display = 'block';
+      expEl.style.background = 'rgba(16,185,129,0.12)';
+      expEl.style.color = '#065f46';
+      expEl.innerHTML = `✅ <b>Chính xác (+10 XP):</b> ${item.exp}`;
+    }
+  } else {
+    btn.classList.add('wrong');
+    if (expEl) {
+      expEl.style.display = 'block';
+      expEl.style.background = 'rgba(239,68,68,0.12)';
+      expEl.style.color = '#991b1b';
+      expEl.innerHTML = `❌ <b>Chưa đúng:</b> Đáp án đúng là <b>${String.fromCharCode(65 + item.ans)}. ${item.opts[item.ans]}</b>. ${item.exp}`;
+    }
+  }
+}
+
+function setGlabMode(mode) {
+  document.querySelectorAll('.glab-mode-tile').forEach((el, idx) => {
+    const map = ['practice', 'boss', 'build', 'error', 'transform', 'flash'];
+    el.classList.toggle('active', map[idx] === mode);
+  });
+  if (mode === 'error') {
+    const target = document.getElementById('grammarQuizBox');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('Đã chuyển tới bài tập Săn lỗi sai & Trắc nghiệm VietJack!');
+  } else if (mode === 'transform') {
+    const target = document.getElementById('sentenceTransformBox');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('Đã chuyển tới phần Biến đổi câu (Sentence Transformation)!');
+  } else if (mode === 'boss') {
+    if (typeof switchTab === 'function') switchTab('tab-arena');
+    showToast('Sẵn sàng vào Đấu trường Đánh bại Boss ngữ pháp!');
+  } else {
+    const panel = document.getElementById('glabQuestionPanel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// ── REAL ENGLISH SKILL CARDS (VIETJACK GLOBAL SUCCESS 10-12) ──
+const VJ_SKILL_CARDS = [
+  {
+    id: 'vj-10-u1',
+    bannerClass: 'vj-pastel-purple',
+    cat: 'GIA ĐÌNH & CUỘC SỐNG • LỚP 10',
+    level: 'B1',
+    time: '9 phút',
+    title: 'Family Life & Shared Responsibilities',
+    desc: 'Bài đọc Global Success 10 (Unit 1): Phân chia việc nhà giúp gắn kết gia đình và rèn luyện kỹ năng sống tự lập.',
+    qCount: 5,
+    passage: 'In many modern Vietnamese families, household chores are no longer the sole responsibility of mothers. According to VietJack Global Success Unit 1, when parents and children share daily tasks such as cooking, doing the laundry, and tidying up, family bonds become much stronger. Teenagers who help at home also develop gratitude, time-management skills, and a deep sense of responsibility.'
+  },
+  {
+    id: 'vj-11-u2',
+    bannerClass: 'vj-pastel-mint',
+    cat: 'KHOẢNG CÁCH THẾ HỆ • LỚP 11',
+    level: 'B1',
+    time: '9 phút',
+    title: 'Bridging the Generation Gap',
+    desc: 'Bài đọc Global Success 11 (Unit 2): Hiểu sự khác biệt về quan điểm sống, công nghệ và cách lắng nghe giữa hai thế hệ.',
+    qCount: 5,
+    passage: 'The generation gap often appears when parents and teenagers hold different views on career choices, fashion, and screen time. However, open communication can bridge this gap. When parents listen with empathy and teenagers explain their perspectives respectfully, both sides learn to appreciate each other.'
+  },
+  {
+    id: 'vj-12-u3',
+    bannerClass: 'vj-pastel-amber',
+    cat: 'MÔI TRƯỜNG & SỐNG XANH • LỚP 12',
+    level: 'B2',
+    time: '10 phút',
+    title: 'Green Living at School',
+    desc: 'Bài đọc Global Success 12 (Unit 3): Các sáng kiến giảm rác thải nhựa, tái chế và tiết kiệm năng lượng trong trường THPT.',
+    qCount: 5,
+    passage: 'Many high schools across Vietnam have launched Green Living campaigns inspired by Global Success 12 Unit 3. Students bring reusable water bottles, sort plastic waste into labeled bins, and turn off classroom lights before leaving. Small daily habits gradually create a cleaner, healthier learning environment for everyone.'
+  },
+  {
+    id: 'vj-11-u3',
+    bannerClass: 'vj-pastel-sky',
+    cat: 'CÔNG NGHỆ & ĐÔ THỊ THÔNG MINH',
+    level: 'B2',
+    time: '10 phút',
+    title: 'Cities of the Future',
+    desc: 'Bài đọc Global Success 11 (Unit 3): Thành phố thông minh ứng dụng cảm biến giao thông, năng lượng sạch và không gian xanh.',
+    qCount: 5,
+    passage: 'Future cities will rely heavily on smart infrastructure and renewable energy. Sensors will monitor air quality and adjust traffic lights in real time to reduce congestion. Rooftop gardens and electric public transport will make urban areas cleaner and more sustainable for residents.'
+  },
+  {
+    id: 'vj-12-u6',
+    bannerClass: 'vj-pastel-purple',
+    cat: 'TRÍ TUỆ NHÂN TẠO • LỚP 12',
+    level: 'B2',
+    time: '10 phút',
+    title: 'Artificial Intelligence in Daily Study',
+    desc: 'Bài đọc Global Success 12 (Unit 6): Cách học sinh THPT sử dụng công cụ AI để luyện phát âm và tra cứu từ vựng hiệu quả.',
+    qCount: 5,
+    passage: 'Artificial Intelligence is transforming how high school students learn English. Smart apps can analyze pronunciation mistakes instantly and suggest personalized vocabulary exercises. Still, teachers remind learners that AI is a supportive tool, not a replacement for critical thinking and real conversation.'
+  },
+  {
+    id: 'vj-10-u6',
+    bannerClass: 'vj-pastel-mint',
+    cat: 'BÌNH ĐẲNG GIỚI & NGHỀ NGHIỆP',
+    level: 'B1',
+    time: '9 phút',
+    title: 'Equal Opportunities for Everyone',
+    desc: 'Bài đọc Global Success 10 (Unit 6): Khẳng định vai trò của cả nam và nữ trong khoa học, giáo dục và lãnh đạo cộng đồng.',
+    qCount: 5,
+    passage: 'Gender equality means that men and women receive the same respect, education, and career opportunities. Today, more women are leading technology startups and scientific research, while men actively participate in childcare and education. Equality benefits the entire society.'
+  }
+];
+
+function renderVjSkillCards() {
+  const grid = document.getElementById('vjSkillCardsGrid');
+  if (!grid) return;
+  grid.innerHTML = VJ_SKILL_CARDS.map((card, i) => `
+    <div class="vj-skill-card">
+      <div class="vj-skill-banner ${card.bannerClass}">
+        <span style="font-size:18px;">📖</span>
+        <div class="vj-skill-cat">${card.cat}</div>
+      </div>
+      <div class="vj-skill-body">
+        <div class="vj-skill-meta">
+          <span class="vj-lvl-pill">${card.level}</span>
+          <span>⏱ ${card.time}</span>
+        </div>
+        <h3 class="vj-skill-title">${card.title}</h3>
+        <p class="vj-skill-desc">${card.desc}</p>
+        <div class="vj-skill-foot">
+          <span style="font-size:12px;color:var(--text3);">${card.qCount} câu hỏi • VietJack</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openVjSkillReader(${i})">Đọc bài</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openVjSkillReader(idx) {
+  const card = VJ_SKILL_CARDS[idx];
+  if (!card) return;
+  if (typeof openReadingStudioModal === 'function') {
+    openReadingStudioModal({
+      title: card.title,
+      level: card.level,
+      category: card.cat,
+      passage: card.passage
+    });
+  } else {
+    showToast(`Đang mở bài đọc: ${card.title}`);
+  }
+}
+
+// ── ARENA ROOM PIN & DUEL HANDLER ──
+function createOrJoinArenaRoom() {
+  const pinInput = document.getElementById('arenaPinInput');
+  const pin = pinInput ? pinInput.value.trim() : '';
+  if (pin && /^\d{6}$/.test(pin)) {
+    showToast(`Đã tham gia phòng đấu mã PIN #${pin}! Bắt đầu trận đấu.`);
+  } else {
+    const newPin = Math.floor(100000 + Math.random() * 900000);
+    if (pinInput) pinInput.value = String(newPin);
+    showToast(`Đã tạo phòng đấu mới! Mã PIN của bạn: #${newPin}`);
+  }
+  if (typeof startAnimeBattle === 'function') {
+    startAnimeBattle();
+  }
+}
+
 setTimeout(() => dismissIntroLoader(false), 2400);
+renderGrammarLabSidebar();
+selectGlabTopic(0);
+renderVjSkillCards();
 init();
