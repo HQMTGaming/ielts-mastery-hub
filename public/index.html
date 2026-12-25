@@ -372,6 +372,17 @@
     </header>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Web Security Alert Banner -->
+      <div id="webSecurityAlertBanner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-center justify-between gap-3">
+        <div class="flex items-start gap-3 text-xs sm:text-sm">
+          <i data-lucide="shield-alert" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+          <div>
+            <strong class="text-rose-900">Cảnh báo bảo mật trên web</strong>
+            <p id="webSecurityAlertMsg" class="text-rose-800 mt-0.5"></p>
+          </div>
+        </div>
+        <button onclick="clearWebSecurityAlerts()" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-bold shrink-0">Đã xem</button>
+      </div>
 
       <!-- TAB 1: OVERVIEW (One-Set Inspired Bento Home) -->
       <section id="tab-overview" class="tab-panel space-y-6">
@@ -1274,21 +1285,29 @@
           <div class="space-y-2.5 max-w-xl">
             <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300"><i data-lucide="shield-check" class="w-4 h-4"></i> HQMT • English Hub</div>
             <h2 class="text-2xl sm:text-3xl font-extrabold">Bảo mật tài khoản</h2>
-            <p class="text-xs sm:text-sm text-emerald-100">Kiểm soát ai có thể truy cập bài làm và tiến độ học của bạn trên hệ thống.</p>
-            <button onclick="openAuthModal()" class="mt-1 px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-emerald-50 text-xs font-extrabold inline-flex items-center gap-1.5">
-              <span id="secActionBtnLabel">Quản lý tài khoản →</span>
-            </button>
+            <p class="text-xs sm:text-sm text-emerald-100">Thêm bước xác nhận bằng Google Authenticator / Microsoft Authenticator, theo dõi thiết bị và cảnh báo trên web.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="open2faModal()" id="sec2faActionBtn" class="px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-emerald-50 text-xs font-extrabold inline-flex items-center gap-1.5">
+                Bật xác thực hai lớp →
+              </button>
+              <button onclick="openAuthModal()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold">
+                <span id="secActionBtnLabel">Quản lý tài khoản</span>
+              </button>
+            </div>
           </div>
           <div class="w-20 h-20 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-            <i data-lucide="lock-keyhole" class="w-10 h-10 text-emerald-300"></i>
+            <i data-lucide="shield-check" class="w-10 h-10 text-emerald-300"></i>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="key-round" class="w-4 h-4"></i></div>
-            <h3 class="text-sm font-bold text-slate-900">Mã hóa mật khẩu</h3>
-            <p class="text-slate-600 leading-relaxed">Mật khẩu được băm an toàn trên máy chủ bằng <strong>scrypt / bcrypt</strong> và xác thực phiên qua token ký HMAC.</p>
+          <div onclick="open2faModal()" class="bg-white rounded-2xl border border-slate-200 hover:border-[#0D7A5F] cursor-pointer p-5 shadow-sm space-y-2 transition">
+            <div class="flex items-center justify-between">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="scan-line" class="w-4 h-4"></i></div>
+              <span id="sec2faStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Chưa bật</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Xác thực hai lớp (2FA)</h3>
+            <p class="text-slate-600 leading-relaxed">Hỗ trợ <strong>Google Authenticator, Microsoft Authenticator, Authy</strong> với mã 6 số mỗi 30 giây.</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
             <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="monitor" class="w-4 h-4"></i></div>
@@ -1296,9 +1315,26 @@
             <p id="secDeviceInfo" class="text-slate-600 leading-relaxed">Trình duyệt hiện tại • Phiên hoạt động đang được bảo vệ.</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="history" class="w-4 h-4"></i></div>
-            <h3 class="text-sm font-bold text-slate-900">Sao lưu dữ liệu độc lập</h3>
-            <p class="text-slate-600 leading-relaxed">Tiến độ học &amp; mã chứng nhận được lưu ngoài thư mục mã nguồn, đảm bảo an toàn khi cập nhật web.</p>
+            <div class="flex items-center justify-between">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0D7A5F] flex items-center justify-center"><i data-lucide="bell-ring" class="w-4 h-4"></i></div>
+              <button onclick="clearWebSecurityAlerts()" class="text-[11px] font-bold text-[#0D7A5F]">Đánh dấu đã đọc</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Cảnh báo trên web</h3>
+            <p id="secAlertSummary" class="text-slate-600 leading-relaxed">Nhận thông báo ngay khi có thiết bị lạ hoặc lần nhập sai mật khẩu.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Hoạt động &amp; Lịch sử đăng nhập gần đây</h3>
+              <button onclick="loadSecurityOverview()" class="text-[11px] font-bold text-[#0D7A5F]">Làm mới</button>
+            </div>
+            <div id="securityLogsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+          </div>
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Cảnh báo bảo mật chưa đọc</h3>
+            <div id="securityAlertsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
           </div>
         </div>
       </section>
@@ -1346,6 +1382,10 @@
           <div class="relative">
             <input id="loginPassword" type="password" required placeholder="Mật khẩu" data-i18n-placeholder="phPassword" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 pr-16">
             <button type="button" onclick="togglePassVisibility('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-semibold" data-i18n="showPass">Hiện</button>
+          </div>
+          <div id="login2faGroup" class="hidden space-y-1.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <label class="text-xs font-bold text-[#0D7A5F]">Mã xác thực 2 lớp (Google / Microsoft Authenticator)</label>
+            <input id="login2faCode" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập mã 6 số (VD: 123456)" class="w-full px-3 py-2 rounded-lg border border-emerald-300 font-mono text-center tracking-widest">
           </div>
           <button id="loginSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition" data-i18n="authLoginBtn">Đăng nhập &amp; Đồng bộ</button>
         </form>
@@ -1663,6 +1703,17 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=4.1"></script>
+  <!-- 2FA Setup Modal (Google / Microsoft Authenticator) -->
+  <div id="twoFactorModal" onclick="if(event.target===this) close2faModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Xác thực hai lớp (2FA)</h3>
+        <button onclick="close2faModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="twoFaBody" class="space-y-3 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=4.2"></script>
 </body>
 </html>

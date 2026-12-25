@@ -599,12 +599,13 @@ async function handleLogin(e) {
   if (!email || !email.includes('@')) return showAuthError(state.lang === 'en' ? 'Please enter a valid email address.' : 'Vui lòng nhập email hợp lệ.');
   if (!password) return showAuthError(state.lang === 'en' ? 'Please enter your password.' : 'Vui lòng nhập mật khẩu.');
 
+  const totpCode = (document.getElementById('login2faCode')?.value || '').trim();
   const btn = document.getElementById('loginSubmitBtn');
   btn.disabled = true; btn.textContent = state.lang === 'en' ? 'Signing in...' : 'Đang đăng nhập...';
   try {
     const res = await apiFetch('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, totpCode })
     });
     const parsed = await parseJsonSafe(res);
     if (!parsed.isJson) {
@@ -615,13 +616,24 @@ async function handleLogin(e) {
       return;
     }
     const data = parsed.data;
+    if (data.requires2fa) {
+      const grp = document.getElementById('login2faGroup');
+      if (grp) grp.classList.remove('hidden');
+      document.getElementById('login2faCode')?.focus();
+      showAuthError(data.message || 'Vui lòng nhập mã 6 số từ Google / Microsoft Authenticator.');
+      return;
+    }
     if (!res.ok) { showAuthError(data.error || (state.lang === 'en' ? 'Incorrect email or password.' : 'Email hoặc mật khẩu không đúng.')); return; }
     if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
     currentUser = data.user;
+    const grp = document.getElementById('login2faGroup');
+    if (grp) grp.classList.add('hidden');
+    if (document.getElementById('login2faCode')) document.getElementById('login2faCode').value = '';
     if (data.progress) Object.assign(state, data.progress);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     await fetchVocabFromServer();
-    updateAuthUI(); updateKPIs(); renderVocab(); renderThirtyDays(); loadLeaderboard();
+    updateAuthUI(); updateKPIs(); renderVocab(); renderThirtyDays(); loadLeaderboard(); loadSecurityOverview();
+    if (Array.isArray(data.securityAlerts) && data.securityAlerts.length) renderWebSecurityAlerts(data.securityAlerts);
     closeAuthModal();
     showToast((state.lang === 'en' ? 'Welcome back, ' : 'Chào mừng ') + currentUser.name + '!');
   } catch (err) {
@@ -1999,6 +2011,7 @@ async function init() {
   selectTierPath('basic');
   selectThptGrade('10');
   updateSecurityTab();
+  loadSecurityOverview();
   renderRoleplay();
   loadSentenceTransform('basic');
   renderMyClasses();
@@ -2792,7 +2805,155 @@ function updateSecurityTab() {
   const el = document.getElementById('secDeviceInfo');
   if (el) el.textContent = `${navigator.platform || 'Browser'} • ${currentUser ? 'Đã đăng nhập: ' + currentUser.email : 'Chế độ Khách (chưa đăng nhập)'}`;
   const lbl = document.getElementById('secActionBtnLabel');
-  if (lbl) lbl.textContent = currentUser ? 'Đổi mật khẩu & Quản lý hồ sơ →' : 'Đăng nhập để quản lý →';
+  if (lbl) lbl.textContent = currentUser ? 'Đổi mật khẩu & Hồ sơ' : 'Đăng nhập để quản lý';
+  const badge = document.getElementById('sec2faStatusBadge');
+  const actBtn = document.getElementById('sec2faActionBtn');
+  const enabled = Boolean(currentUser && currentUser.twoFactorEnabled);
+  if (badge) {
+    badge.textContent = enabled ? 'Đã bật' : 'Chưa bật';
+    badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + (enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600');
+  }
+  if (actBtn) {
+    actBtn.textContent = enabled ? 'Quản lý / Tắt xác thực 2 lớp →' : 'Bật xác thực hai lớp →';
+  }
+}
+
+function renderWebSecurityAlerts(alerts = []) {
+  const banner = document.getElementById('webSecurityAlertBanner');
+  const msg = document.getElementById('webSecurityAlertMsg');
+  const listBox = document.getElementById('securityAlertsList');
+  if (banner && msg) {
+    if (alerts.length) {
+      msg.textContent = `${alerts[0].action}: ${alerts[0].detail || ''} (${alerts[0].device || ''})`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+  if (listBox) {
+    listBox.innerHTML = alerts.length ? alerts.map(a => `
+      <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-0.5">
+        <div class="font-bold text-rose-800">${escapeHtml(a.action)}</div>
+        <div class="text-rose-700">${escapeHtml(a.detail)} • ${escapeHtml(a.device)}</div>
+        <div class="text-[10px] text-rose-500 font-mono">${escapeHtml((a.time || '').replace('T', ' ').slice(0, 19))}</div>
+      </div>`).join('') : '<p class="text-slate-400">Không có cảnh báo bảo mật nào chưa đọc.</p>';
+  }
+}
+
+async function clearWebSecurityAlerts() {
+  const banner = document.getElementById('webSecurityAlertBanner');
+  if (banner) banner.classList.add('hidden');
+  if (!currentUser) return;
+  try {
+    await apiFetch('/api/security/clear-alerts', { method: 'POST' });
+    loadSecurityOverview();
+    showToast('Đã đánh dấu đã đọc toàn bộ cảnh báo.');
+  } catch (e) {}
+}
+
+async function loadSecurityOverview() {
+  updateSecurityTab();
+  const logsBox = document.getElementById('securityLogsList');
+  if (!currentUser) {
+    if (logsBox) logsBox.innerHTML = '<p class="text-slate-400">Đăng nhập để xem lịch sử thiết bị và hoạt động bảo mật.</p>';
+    renderWebSecurityAlerts([]);
+    return;
+  }
+  try {
+    const res = await apiFetch('/api/security/overview');
+    if (!res.ok) return;
+    const data = await res.json();
+    currentUser.twoFactorEnabled = Boolean(data.twoFactorEnabled);
+    updateSecurityTab();
+    if (data.currentDevice && document.getElementById('secDeviceInfo')) {
+      document.getElementById('secDeviceInfo').textContent = `${data.currentDevice} • Phiên này đang hoạt động`;
+    }
+    if (logsBox) {
+      const logs = data.logs || [];
+      logsBox.innerHTML = logs.length ? logs.map(lg => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-900">${escapeHtml(lg.action)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(lg.device)} ${lg.detail ? '• ' + escapeHtml(lg.detail) : ''}</div>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400 shrink-0">${escapeHtml((lg.time || '').replace('T', ' ').slice(0, 16))}</span>
+        </div>`).join('') : '<p class="text-slate-400">Chưa có hoạt động nào được ghi nhận.</p>';
+    }
+    renderWebSecurityAlerts(data.alerts || []);
+  } catch (e) {}
+}
+
+function open2faModal() {
+  if (!currentUser) { openAuthModal(); return showToast('Vui lòng đăng nhập để cài đặt xác thực hai lớp.'); }
+  const body = document.getElementById('twoFaBody');
+  if (!body) return;
+  if (currentUser.twoFactorEnabled) {
+    body.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">✓ Xác thực hai lớp (Google / Microsoft Authenticator) đang BẬT.</div>
+      <form onsubmit="disable2faNow(event)" class="space-y-3">
+        <input id="disable2faPass" type="password" required placeholder="Nhập mật khẩu hiện tại để tắt 2FA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Tắt xác thực hai lớp</button>
+      </form>`;
+  } else {
+    body.innerHTML = `
+      <p class="text-slate-600">Nhập lại mật khẩu, sau đó thêm <strong>HQMT • English Hub</strong> vào <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong> hoặc ứng dụng tạo mã TOTP.</p>
+      <form onsubmit="request2faSetup(event)" class="space-y-3">
+        <input id="setup2faPass" type="password" required placeholder="Mật khẩu hiện tại" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white font-bold">Tiếp tục</button>
+      </form>`;
+  }
+  document.getElementById('twoFactorModal').classList.remove('hidden');
+  document.getElementById('twoFactorModal').classList.add('flex');
+}
+function close2faModal() { document.getElementById('twoFactorModal').classList.add('hidden'); document.getElementById('twoFactorModal').classList.remove('flex'); }
+
+async function request2faSetup(e) {
+  e.preventDefault();
+  const password = document.getElementById('setup2faPass')?.value || '';
+  try {
+    const res = await apiFetch('/api/auth/2fa/setup', { method: 'POST', body: JSON.stringify({ password }) });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || 'Mật khẩu không đúng');
+    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(data.otpauthUrl);
+    document.getElementById('twoFaBody').innerHTML = `
+      <div class="text-center space-y-2">
+        <img src="${qrUrl}" alt="QR 2FA" class="w-40 h-40 mx-auto rounded-xl border border-slate-200 p-1 bg-white">
+        <div class="text-[11px] text-slate-500">Quét mã QR bằng Google / Microsoft Authenticator hoặc nhập khóa thủ công:</div>
+        <div class="p-2 rounded-lg bg-slate-100 font-mono text-xs font-bold select-all break-all">${escapeHtml(data.secret)}</div>
+      </div>
+      <form onsubmit="verifyAndEnable2fa(event)" class="space-y-3 pt-2">
+        <input id="verify2faCode" type="text" inputmode="numeric" maxlength="6" required placeholder="Nhập mã 6 số để kích hoạt" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-center tracking-widest">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A624C] text-white font-bold">Xác nhận &amp; Bật 2FA</button>
+      </form>`;
+  } catch (err) { showToast('Lỗi kết nối máy chủ.'); }
+}
+
+async function verifyAndEnable2fa(e) {
+  e.preventDefault();
+  const code = document.getElementById('verify2faCode')?.value || '';
+  try {
+    const res = await apiFetch('/api/auth/2fa/verify', { method: 'POST', body: JSON.stringify({ code }) });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || 'Mã 6 số không đúng');
+    currentUser.twoFactorEnabled = true;
+    close2faModal();
+    loadSecurityOverview();
+    showToast('Đã bật xác thực hai lớp thành công!');
+  } catch (err) { showToast('Lỗi kết nối máy chủ.'); }
+}
+
+async function disable2faNow(e) {
+  e.preventDefault();
+  const password = document.getElementById('disable2faPass')?.value || '';
+  try {
+    const res = await apiFetch('/api/auth/2fa/disable', { method: 'POST', body: JSON.stringify({ password }) });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || 'Không thể tắt 2FA');
+    currentUser.twoFactorEnabled = false;
+    close2faModal();
+    loadSecurityOverview();
+    showToast('Đã tắt xác thực hai lớp.');
+  } catch (err) { showToast('Lỗi kết nối máy chủ.'); }
 }
 
 setTimeout(() => dismissIntroLoader(false), 2400);

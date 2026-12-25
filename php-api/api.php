@@ -73,10 +73,87 @@ function sanitize_user(array $u): array {
         'name' => $u['name'],
         'role' => $u['role'],
         'targetBand' => $u['targetBand'],
+        'twoFactorEnabled' => !empty($u['twoFactorEnabled']),
         'xp' => compute_xp($u['progress']),
         'createdAt' => $u['createdAt'],
         'updatedAt' => $u['updatedAt']
     ];
+}
+
+function b32_generate(int $len = 20): string {
+    $alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $bytes = random_bytes($len);
+    $bits = 0; $val = 0; $out = '';
+    for ($i = 0; $i < strlen($bytes); $i++) {
+        $val = ($val << 8) | ord($bytes[$i]);
+        $bits += 8;
+        while ($bits >= 5) {
+            $out .= $alpha[($val >> ($bits - 5)) & 31];
+            $bits -= 5;
+        }
+    }
+    if ($bits > 0) $out .= $alpha[($val << (5 - $bits)) & 31];
+    return $out;
+}
+
+function b32_decode(string $str): string {
+    $alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $clean = preg_replace('/[^A-Z2-7]/', '', strtoupper($str));
+    $bits = 0; $val = 0; $out = '';
+    for ($i = 0; $i < strlen($clean); $i++) {
+        $idx = strpos($alpha, $clean[$i]);
+        if ($idx === false) continue;
+        $val = ($val << 5) | $idx;
+        $bits += 5;
+        if ($bits >= 8) {
+            $out .= chr(($val >> ($bits - 8)) & 0xff);
+            $bits -= 8;
+        }
+    }
+    return $out;
+}
+
+function verify_totp(?string $secret, ?string $code): bool {
+    $clean = preg_replace('/\s+/', '', (string)$code);
+    if (!preg_match('/^\d{6}$/', $clean) || !$secret) return false;
+    $key = b32_decode($secret);
+    $step = (int)floor(time() / 30);
+    foreach ([-1, 0, 1] as $d) {
+        $cnt = $step + $d;
+        $msg = pack('N*', 0, $cnt);
+        $hash = hash_hmac('sha1', $msg, $key, true);
+        $off = ord($hash[19]) & 0x0f;
+        $bin = ((ord($hash[$off]) & 0x7f) << 24) | ((ord($hash[$off + 1]) & 0xff) << 16) | ((ord($hash[$off + 2]) & 0xff) << 8) | (ord($hash[$off + 3]) & 0xff);
+        if (str_pad((string)($bin % 1000000), 6, '0', STR_PAD_LEFT) === $clean) return true;
+    }
+    return false;
+}
+
+function parse_device_label(): string {
+    $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+    $b = str_contains($ua, 'Edg/') ? 'Edge' : (str_contains($ua, 'Chrome/') ? 'Chrome' : (str_contains($ua, 'Firefox/') ? 'Firefox' : (str_contains($ua, 'Safari/') ? 'Safari' : 'Browser')));
+    $os = str_contains($ua, 'Windows') ? 'Windows' : (str_contains($ua, 'Android') ? 'Android' : ((str_contains($ua, 'iPhone') || str_contains($ua, 'iPad')) ? 'iOS' : (str_contains($ua, 'Mac OS') ? 'macOS' : 'Device')));
+    return "$b • $os";
+}
+
+function record_security_event(array &$user, string $action, string $detail = '', bool $isAlert = false): void {
+    $entry = [
+        'id' => 'sec_' . time() . '_' . mt_rand(100, 999),
+        'action' => $action,
+        'detail' => $detail,
+        'device' => parse_device_label(),
+        'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? ''),
+        'time' => gmdate('c')
+    ];
+    $logs = is_array($user['securityLogs'] ?? null) ? $user['securityLogs'] : [];
+    array_unshift($logs, $entry);
+    $user['securityLogs'] = array_slice($logs, 0, 20);
+    if ($isAlert) {
+        $entry['read'] = false;
+        $alerts = is_array($user['securityAlerts'] ?? null) ? $user['securityAlerts'] : [];
+        array_unshift($alerts, $entry);
+        $user['securityAlerts'] = array_slice($alerts, 0, 10);
+    }
 }
 
 function set_session_cookie(array $user): string {
@@ -133,6 +210,8 @@ if ($uriPath === '/api/auth/register' && $method === 'POST') {
     if (strlen($password) < 6) send_json(400, ['error' => 'Mật khẩu tối thiểu 6 ký tự.']);
     try {
         $user = create_user($email, $password, $name, 'student', $targetBand);
+        record_security_event($user, 'Tạo tài khoản', 'Đăng ký học viên mới', false);
+        save_user($user);
         $token = set_session_cookie($user);
         send_json(201, ['user' => sanitize_user($user), 'progress' => $user['progress'], 'token' => $token]);
     } catch (RuntimeException $e) {
@@ -147,10 +226,34 @@ if ($uriPath === '/api/auth/login' && $method === 'POST') {
     $password = (string)($body['password'] ?? '');
     $user = get_user_by_email($email);
     if (!$user || !password_verify($password, $user['passwordHash'])) {
+        if ($user) {
+            record_security_event($user, 'Đăng nhập thất bại', 'Nhập sai mật khẩu', true);
+            save_user($user);
+        }
         send_json(401, ['error' => 'Email hoặc mật khẩu không đúng.']);
     }
+    if (!empty($user['twoFactorEnabled'])) {
+        $totpCode = trim((string)($body['totpCode'] ?? ''));
+        if (!$totpCode) {
+            send_json(200, ['requires2fa' => true, 'message' => 'Vui lòng nhập mã 6 số từ Google / Microsoft Authenticator.']);
+        }
+        if (!verify_totp($user['twoFactorSecret'] ?? '', $totpCode)) {
+            record_security_event($user, 'Xác thực 2 lớp thất bại', 'Mã 6 số không đúng', true);
+            save_user($user);
+            send_json(401, ['error' => 'Mã xác thực 2 lớp (6 số) không đúng hoặc đã hết hạn.']);
+        }
+    }
+    $curDev = parse_device_label();
+    $prev = null;
+    foreach (($user['securityLogs'] ?? []) as $lg) {
+        if (($lg['action'] ?? '') === 'Đăng nhập thành công') { $prev = $lg; break; }
+    }
+    $isNewDev = $prev && !empty($prev['device']) && $prev['device'] !== $curDev;
+    record_security_event($user, 'Đăng nhập thành công', $isNewDev ? "Thiết bị mới: $curDev" : 'Xác thực hợp lệ', $isNewDev);
+    save_user($user);
     $token = set_session_cookie($user);
-    send_json(200, ['user' => sanitize_user($user), 'progress' => $user['progress'], 'token' => $token]);
+    $unread = array_values(array_filter($user['securityAlerts'] ?? [], fn($a) => empty($a['read'])));
+    send_json(200, ['user' => sanitize_user($user), 'progress' => $user['progress'], 'token' => $token, 'securityAlerts' => $unread]);
 }
 
 if ($uriPath === '/api/auth/logout' && $method === 'POST') {
@@ -174,8 +277,75 @@ if ($uriPath === '/api/auth/change-password' && $method === 'POST') {
     $newPass = (string)($body['newPassword'] ?? '');
     if (strlen($newPass) < 6) send_json(400, ['error' => 'Mật khẩu mới tối thiểu 6 ký tự.']);
     $user['passwordHash'] = password_hash($newPass, PASSWORD_DEFAULT);
+    record_security_event($user, 'Đổi mật khẩu', 'Cập nhật mật khẩu tài khoản', true);
     save_user($user);
     send_json(200, ['ok' => true]);
+}
+
+if ($uriPath === '/api/security/overview' && $method === 'GET') {
+    $user = get_auth_user();
+    if (!$user) send_json(401, ['error' => 'Vui lòng đăng nhập']);
+    $unread = array_values(array_filter($user['securityAlerts'] ?? [], fn($a) => empty($a['read'])));
+    send_json(200, [
+        'twoFactorEnabled' => !empty($user['twoFactorEnabled']),
+        'currentDevice' => parse_device_label(),
+        'logs' => $user['securityLogs'] ?? [],
+        'alerts' => $unread
+    ]);
+}
+
+if ($uriPath === '/api/security/clear-alerts' && $method === 'POST') {
+    $user = get_auth_user();
+    if (!$user) send_json(401, ['error' => 'Vui lòng đăng nhập']);
+    $user['securityAlerts'] = array_map(function($a) { $a['read'] = true; return $a; }, $user['securityAlerts'] ?? []);
+    save_user($user);
+    send_json(200, ['ok' => true]);
+}
+
+if ($uriPath === '/api/auth/2fa/setup' && $method === 'POST') {
+    $user = get_auth_user();
+    if (!$user) send_json(401, ['error' => 'Vui lòng đăng nhập']);
+    $body = read_json_body();
+    if (!password_verify((string)($body['password'] ?? ''), $user['passwordHash'])) {
+        send_json(400, ['error' => 'Mật khẩu hiện tại không đúng.']);
+    }
+    $secret = b32_generate(20);
+    $user['pendingTwoFactorSecret'] = $secret;
+    save_user($user);
+    $label = rawurlencode('HQMT English Hub:' . $user['email']);
+    $otpauthUrl = "otpauth://totp/{$label}?secret={$secret}&issuer=" . rawurlencode('HQMT English Hub');
+    send_json(200, ['secret' => $secret, 'otpauthUrl' => $otpauthUrl]);
+}
+
+if ($uriPath === '/api/auth/2fa/verify' && $method === 'POST') {
+    $user = get_auth_user();
+    if (!$user) send_json(401, ['error' => 'Vui lòng đăng nhập']);
+    $body = read_json_body();
+    $secret = $user['pendingTwoFactorSecret'] ?? ($user['twoFactorSecret'] ?? '');
+    if (!verify_totp($secret, (string)($body['code'] ?? ''))) {
+        send_json(400, ['error' => 'Mã 6 số không đúng. Vui lòng kiểm tra lại ứng dụng Authenticator.']);
+    }
+    $user['twoFactorSecret'] = $secret;
+    $user['pendingTwoFactorSecret'] = '';
+    $user['twoFactorEnabled'] = true;
+    record_security_event($user, 'Bật xác thực 2 lớp', 'Google / Microsoft Authenticator', false);
+    save_user($user);
+    send_json(200, ['ok' => true, 'twoFactorEnabled' => true]);
+}
+
+if ($uriPath === '/api/auth/2fa/disable' && $method === 'POST') {
+    $user = get_auth_user();
+    if (!$user) send_json(401, ['error' => 'Vui lòng đăng nhập']);
+    $body = read_json_body();
+    if (!password_verify((string)($body['password'] ?? ''), $user['passwordHash'])) {
+        send_json(400, ['error' => 'Mật khẩu hiện tại không đúng.']);
+    }
+    $user['twoFactorEnabled'] = false;
+    $user['twoFactorSecret'] = '';
+    $user['pendingTwoFactorSecret'] = '';
+    record_security_event($user, 'Tắt xác thực 2 lớp', 'Đã tắt 2FA', true);
+    save_user($user);
+    send_json(200, ['ok' => true, 'twoFactorEnabled' => false]);
 }
 
 if ($uriPath === '/api/profile' && $method === 'PUT') {

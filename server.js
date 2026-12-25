@@ -152,10 +152,81 @@ function sanitizeUser(u) {
     name: u.name,
     role: u.role,
     targetBand: u.targetBand,
+    twoFactorEnabled: Boolean(u.twoFactorEnabled),
     xp: storage.computeXP(u.progress),
     createdAt: u.createdAt,
     updatedAt: u.updatedAt
   };
+}
+
+// RFC 6238 TOTP (Google Authenticator / Microsoft Authenticator)
+const B32_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function generateBase32Secret(len = 20) {
+  const bytes = crypto.randomBytes(len);
+  let bits = 0, value = 0, out = '';
+  for (const b of bytes) {
+    value = (value << 8) | b;
+    bits += 8;
+    while (bits >= 5) {
+      out += B32_ALPHA[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += B32_ALPHA[(value << (5 - bits)) & 31];
+  return out;
+}
+
+function decodeBase32(str) {
+  const clean = String(str || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = 0, value = 0;
+  const bytes = [];
+  for (const ch of clean) {
+    const idx = B32_ALPHA.indexOf(ch);
+    if (idx === -1) continue;
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(bytes);
+}
+
+function computeTotpAt(secret, counter) {
+  const key = decodeBase32(secret);
+  const msg = Buffer.alloc(8);
+  msg.writeUInt32BE(Math.floor(counter / 0x100000000), 0);
+  msg.writeUInt32BE(counter >>> 0, 4);
+  const digest = crypto.createHmac('sha1', key).update(msg).digest();
+  const offset = digest[19] & 0x0f;
+  const bin = ((digest[offset] & 0x7f) << 24) | ((digest[offset + 1] & 0xff) << 16) | ((digest[offset + 2] & 0xff) << 8) | (digest[offset + 3] & 0xff);
+  return String(bin % 1000000).padStart(6, '0');
+}
+
+function verifyTotp(secret, code) {
+  const clean = String(code || '').replace(/\s+/g, '');
+  if (!/^\d{6}$/.test(clean) || !secret) return false;
+  const step = Math.floor(Date.now() / 1000 / 30);
+  return [-1, 0, 1].some((d) => computeTotpAt(secret, step + d) === clean);
+}
+
+function parseDeviceLabel(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Device';
+  return `${browser} • ${os}`;
+}
+
+function recordSecurityEvent(user, req, action, detail = '', isAlert = false) {
+  const device = parseDeviceLabel(req);
+  const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const entry = { id: 'sec_' + Date.now() + '_' + Math.floor(Math.random() * 999), action, detail, device, ip, time: new Date().toISOString() };
+  user.securityLogs = [entry, ...(Array.isArray(user.securityLogs) ? user.securityLogs : [])].slice(0, 20);
+  if (isAlert) {
+    user.securityAlerts = [{ ...entry, read: false }, ...(Array.isArray(user.securityAlerts) ? user.securityAlerts : [])].slice(0, 10);
+  }
+  return entry;
 }
 
 function setSessionCookie(user) {
@@ -255,6 +326,8 @@ async function handleApi(req, res, pathname) {
       if (!email || !email.includes('@')) return sendJSON(res, 400, { error: 'Email không hợp lệ.' });
       if (password.length < 6) return sendJSON(res, 400, { error: 'Mật khẩu tối thiểu 6 ký tự.' });
       const user = storage.createUser({ email, password, name, targetBand });
+      recordSecurityEvent(user, req, 'Tạo tài khoản', 'Đăng ký học viên mới', false);
+      storage.saveUser(user);
       const { token, cookie } = setSessionCookie(user);
       return sendJSON(res, 201, { user: sanitizeUser(user), progress: user.progress, token }, { 'Set-Cookie': cookie });
     } catch (e) {
@@ -270,10 +343,35 @@ async function handleApi(req, res, pathname) {
       const password = String(body.password || '');
       const user = storage.getUserByEmail(email);
       if (!user || !storage.verifyPassword(password, user.passwordHash)) {
+        if (user) {
+          recordSecurityEvent(user, req, 'Đăng nhập thất bại', 'Nhập sai mật khẩu', true);
+          storage.saveUser(user);
+        }
         return sendJSON(res, 401, { error: 'Email hoặc mật khẩu không đúng.' });
       }
+      if (user.twoFactorEnabled) {
+        const totpCode = String(body.totpCode || '').trim();
+        if (!totpCode) {
+          return sendJSON(res, 200, { requires2fa: true, message: 'Vui lòng nhập mã 6 số từ Google / Microsoft Authenticator.' });
+        }
+        if (!verifyTotp(user.twoFactorSecret, totpCode)) {
+          recordSecurityEvent(user, req, 'Xác thực 2 lớp thất bại', 'Mã 6 số không đúng', true);
+          storage.saveUser(user);
+          return sendJSON(res, 401, { error: 'Mã xác thực 2 lớp (6 số) không đúng hoặc đã hết hạn.' });
+        }
+      }
+      const curDev = parseDeviceLabel(req);
+      const prevLogin = (Array.isArray(user.securityLogs) ? user.securityLogs : []).find((x) => x.action === 'Đăng nhập thành công');
+      const isNewDevice = prevLogin && prevLogin.device && prevLogin.device !== curDev;
+      recordSecurityEvent(user, req, 'Đăng nhập thành công', isNewDevice ? 'Thiết bị mới: ' + curDev : 'Xác thực hợp lệ', Boolean(isNewDevice));
+      storage.saveUser(user);
       const { token, cookie } = setSessionCookie(user);
-      return sendJSON(res, 200, { user: sanitizeUser(user), progress: user.progress, token }, { 'Set-Cookie': cookie });
+      return sendJSON(res, 200, {
+        user: sanitizeUser(user),
+        progress: user.progress,
+        token,
+        securityAlerts: (user.securityAlerts || []).filter((a) => !a.read)
+      }, { 'Set-Cookie': cookie });
     } catch (e) {
       return sendJSON(res, 400, { error: 'Yêu cầu không hợp lệ.' });
     }
@@ -301,7 +399,75 @@ async function handleApi(req, res, pathname) {
     const newPass = String(body.newPassword || '');
     if (newPass.length < 6) return sendJSON(res, 400, { error: 'Mật khẩu mới tối thiểu 6 ký tự.' });
     storage.updatePassword(user, newPass);
+    recordSecurityEvent(user, req, 'Đổi mật khẩu', 'Cập nhật mật khẩu tài khoản', true);
+    storage.saveUser(user);
     return sendJSON(res, 200, { ok: true });
+  }
+
+  // Security & 2FA (Google / Microsoft Authenticator)
+  if (pathname === '/api/security/overview' && req.method === 'GET') {
+    const user = getAuthUser(req);
+    if (!user) return sendJSON(res, 401, { error: 'Vui lòng đăng nhập' });
+    return sendJSON(res, 200, {
+      twoFactorEnabled: Boolean(user.twoFactorEnabled),
+      currentDevice: parseDeviceLabel(req),
+      logs: user.securityLogs || [],
+      alerts: (user.securityAlerts || []).filter((a) => !a.read)
+    });
+  }
+
+  if (pathname === '/api/security/clear-alerts' && req.method === 'POST') {
+    const user = getAuthUser(req);
+    if (!user) return sendJSON(res, 401, { error: 'Vui lòng đăng nhập' });
+    user.securityAlerts = (user.securityAlerts || []).map((a) => ({ ...a, read: true }));
+    storage.saveUser(user);
+    return sendJSON(res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/auth/2fa/setup' && req.method === 'POST') {
+    const user = getAuthUser(req);
+    if (!user) return sendJSON(res, 401, { error: 'Vui lòng đăng nhập' });
+    const body = await readBody(req);
+    if (!storage.verifyPassword(String(body.password || ''), user.passwordHash)) {
+      return sendJSON(res, 400, { error: 'Mật khẩu hiện tại không đúng.' });
+    }
+    const secret = generateBase32Secret(20);
+    user.pendingTwoFactorSecret = secret;
+    storage.saveUser(user);
+    const label = encodeURIComponent(`HQMT English Hub:${user.email}`);
+    const otpauthUrl = `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent('HQMT English Hub')}`;
+    return sendJSON(res, 200, { secret, otpauthUrl });
+  }
+
+  if (pathname === '/api/auth/2fa/verify' && req.method === 'POST') {
+    const user = getAuthUser(req);
+    if (!user) return sendJSON(res, 401, { error: 'Vui lòng đăng nhập' });
+    const body = await readBody(req);
+    const secret = user.pendingTwoFactorSecret || user.twoFactorSecret;
+    if (!verifyTotp(secret, body.code)) {
+      return sendJSON(res, 400, { error: 'Mã 6 số không đúng. Vui lòng kiểm tra lại ứng dụng Authenticator.' });
+    }
+    user.twoFactorSecret = secret;
+    user.pendingTwoFactorSecret = '';
+    user.twoFactorEnabled = true;
+    recordSecurityEvent(user, req, 'Bật xác thực 2 lớp', 'Google / Microsoft Authenticator', false);
+    storage.saveUser(user);
+    return sendJSON(res, 200, { ok: true, twoFactorEnabled: true });
+  }
+
+  if (pathname === '/api/auth/2fa/disable' && req.method === 'POST') {
+    const user = getAuthUser(req);
+    if (!user) return sendJSON(res, 401, { error: 'Vui lòng đăng nhập' });
+    const body = await readBody(req);
+    if (!storage.verifyPassword(String(body.password || ''), user.passwordHash)) {
+      return sendJSON(res, 400, { error: 'Mật khẩu hiện tại không đúng.' });
+    }
+    user.twoFactorEnabled = false;
+    user.twoFactorSecret = '';
+    user.pendingTwoFactorSecret = '';
+    recordSecurityEvent(user, req, 'Tắt xác thực 2 lớp', 'Đã tắt 2FA', true);
+    storage.saveUser(user);
+    return sendJSON(res, 200, { ok: true, twoFactorEnabled: false });
   }
 
   if (pathname === '/api/profile' && req.method === 'PUT') {
